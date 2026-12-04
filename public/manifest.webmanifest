@@ -1,6 +1,6 @@
 {
-  "name": "NewScope",
-  "short_name": "NewScope",
+  "name": "Simon Site Searcher",
+  "short_name": "Simon Site Searcher",
   "description": "What's new right now in games, food, stores, tech, movies, music, sport, cars and Canada.",
   "start_url": "./?app=1",
   "scope": "./",

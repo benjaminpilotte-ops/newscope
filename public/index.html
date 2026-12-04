@@ -3,25 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NewScope: find what's new, live in 3D</title>
-<meta name="description" content="NewScope: what's new and big right now in gaming, fast food, stores, tech, movies, music, sport, cars and Canada, with a daily what's-new brief. Fresh from the biggest news sites every few hours, shown in 3D.">
+<title>Simon Site Searcher: find what's new, live in 3D</title>
+<meta name="description" content="Simon Site Searcher: what's new and big right now in gaming, fast food, stores, tech, movies, music, sport, cars and Canada, with a daily what's-new brief. Fresh from the biggest news sites every few hours, shown in 3D.">
 <meta name="theme-color" content="#1c1916">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NewScope">
+<meta name="apple-mobile-web-app-title" content="Simon Site Searcher">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="NewScope">
-<meta property="og:url" content="https://benjaminpilotte-ops.github.io/newscope/">
-<meta property="og:title" content="NewScope · made for Simon">
+<meta property="og:site_name" content="Simon Site Searcher">
+<meta property="og:title" content="Simon Site Searcher · made for Simon">
 <meta property="og:description" content="What's new right now in games, food, stores, tech, movies, music, sport, cars and Canada. Live 3D, with Simon's G35.">
-<meta property="og:image" content="https://benjaminpilotte-ops.github.io/newscope/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://benjaminpilotte-ops.github.io/newscope/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%229%22 fill=%22none%22 stroke=%22%23ffb35c%22 stroke-width=%224%22/%3E%3Cpath d=%22M21 21l7 7%22 stroke=%22%23ffb35c%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -293,7 +290,7 @@
 <div id="hud" class="mono" aria-hidden="true"></div>
 
 <header class="top layer">
-  <a class="logo" href="#" aria-label="NewScope home"><b>NEWSCOPE</b><span class="mono">// fresh news · every 15 minutes</span></a>
+  <a class="logo" href="#" aria-label="Simon Site Searcher home"><b>SIMON SITE SEARCHER</b><span class="mono">// fresh news · every 15 minutes</span></a>
   <button class="pill" id="motion" type="button" aria-pressed="false">Pause motion</button>
 </header>
 
@@ -375,7 +372,7 @@
 <footer class="layer">
   <canvas id="pfx" aria-hidden="true"></canvas>
   <div class="morphs" id="morphs" role="group" aria-label="Jump to a category"></div>
-  <p>NewScope · Every story comes from the public news feeds of well-known sites and links to its source. New stories every 15 minutes.</p>
+  <p>Simon Site Searcher · Every story comes from the public news feeds of well-known sites and links to its source. New stories every 15 minutes.</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
@@ -497,7 +494,7 @@
   /* ---------- search ---------- */
   function uuid(){ return crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g,function(){return (Math.random()*16|0).toString(16);}); }
   function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-  // every story opens on NewScope's own reader page (/read)
+  // every story opens on Simon Site Searcher's own reader page (/read)
   function readHref(it){ return "read.html?id=" + encodeURIComponent(it.id || "") + "&u=" + encodeURIComponent(it.url); }
   var readItems = {};
   function rememberItems(list){ (list || []).forEach(function(it){ if (it && it.url) readItems[it.url] = it; }); }
@@ -524,7 +521,7 @@
 
     newsReady.then(function(){
       if (!NEWS) return fail("The news isn't available right now.", text);
-      if (MONEY_RE.test(text)) return fail("NewScope doesn't do investing, trading or crypto searches. Try games, food, stores, tech, movies, music, sport, cars or Canada news.", text);
+      if (MONEY_RE.test(text)) return fail("Simon Site Searcher doesn't do investing, trading or crypto searches. Try games, food, stores, tech, movies, music, sport, cars or Canada news.", text);
       var r = localSearch(auto ? "" : text, cat, opts);
       // Gaming is the default section: when it has little on a topic, show the rest of the news too
       if (!auto && cat === "gaming" && r.items.length < 3) {
@@ -882,7 +879,7 @@
         (it.popular ? '<span class="pop mono"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
         (it.brand ? '<p class="brand mono">' + esc(it.brand) + '</p>' : '') +
         '<h3>' + hl(it.title, HITS[it.url]) + '</h3><p class="what">' + hl(it.what, HITS[it.url]) + '</p>' +
-        '<a class="open mono" data-read="' + esc(it.url) + '" href="' + readHref(it) + '">Read on NewScope →</a></div></li>';
+        '<a class="open mono" data-read="' + esc(it.url) + '" href="' + readHref(it) + '">Read on Simon Site Searcher →</a></div></li>';
     }).join("");
   }
 
@@ -1123,7 +1120,7 @@
     function M(g, m, x, y, z){ var o = new THREE.Mesh(g, m); o.position.set(x||0, y||0, z||0); return o; }
 
     var BUILD = {
-      all: function(g){ /* magnifying glass: the NewScope "scope" */
+      all: function(g){ /* magnifying glass: the Simon Site Searcher "scope" */
         g.add(M(new THREE.TorusGeometry(1.25, .2, 24, 80), chrome()));
         var lens = M(new THREE.CircleGeometry(1.12, 64), new THREE.MeshBasicMaterial({ map:holo, transparent:true, opacity:.85, toneMapped:false })); g.add(lens);
         g.add(M(new THREE.SphereGeometry(1.12, 48, 24, 0, Math.PI*2, 0, .5), glass(), 0, 0, -.82).rotateX(Math.PI/2));

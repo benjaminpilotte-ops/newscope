@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reading · NewScope</title>
+<title>Reading · Simon Site Searcher</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1c1916">
 <link rel="manifest" href="manifest.webmanifest">
@@ -51,8 +51,8 @@
 </head>
 <body>
 <header>
-  <a class="logo" href="./">NEWSCOPE</a>
-  <button class="back mono" id="back" type="button">← Back to NewScope</button>
+  <a class="logo" href="./">SIMON SITE SEARCHER</a>
+  <button class="back mono" id="back" type="button">← Back to Simon Site Searcher</button>
 </header>
 <main id="main">
   <p class="kicker mono" id="kicker"></p>
@@ -85,17 +85,17 @@
   }
 
   if (!/^https?:\/\//.test(url)) { $("title").textContent = "Nothing to read here"; $("body").innerHTML = ""; return; }
-  if (item.title) { $("title").textContent = item.title; document.title = item.title + " · NewScope"; $("lede").textContent = item.what || ""; }
+  if (item.title) { $("title").textContent = item.title; document.title = item.title + " · Simon Site Searcher"; $("lede").textContent = item.what || ""; }
   kicker(item.source, item.date);
 
   var json = function(u){ return fetch(u).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); };
-  // the story's info (if the visitor didn't come from a NewScope page) and its reader copy
+  // the story's info (if the visitor didn't come from a Simon Site Searcher page) and its reader copy
   Promise.all([item.title ? null : json("data/news.json"), sid ? json("data/read/" + sid + ".json") : null]).then(function(r){
     if (r[0]) Object.keys(r[0].categories || {}).forEach(function(k){ r[0].categories[k].forEach(function(it){ if (it.url === url && !item.title) item = { title:it.title, what:it.what, date:it.date, source:it.source, image:it.image }; }); });
     return r[1] || { url:url, blocks:[], error:"unreadable" };
   }).then(function(p){
     var title = item.title || p.title || host(url);
-    $("title").textContent = title; document.title = title + " · NewScope";
+    $("title").textContent = title; document.title = title + " · Simon Site Searcher";
     if (!item.what && p.description) $("lede").textContent = p.description;
     kicker(p.site || item.source, item.date || p.date);
     if (/^https:\/\//.test(p.image || item.image || "")) { $("hero").src = p.image || item.image; $("hero").hidden = false; }
@@ -117,9 +117,9 @@
 
     if (words < 2) {
       $("note").hidden = false;
-      $("note").textContent = "NewScope couldn't get the full story from this site (it may need a subscription or block readers). Here's the summary.";
+      $("note").textContent = "Simon Site Searcher couldn't get the full story from this site (it may need a subscription or block readers). Here's the summary.";
     }
-    original(words >= 2 ? "Story from " + (p.site || host(url)) + (p.byline ? " · " + p.byline : "") + ". Shown on NewScope in reader view." : "Full story:");
+    original(words >= 2 ? "Story from " + (p.site || host(url)) + (p.byline ? " · " + p.byline : "") + ". Shown on Simon Site Searcher in reader view." : "Full story:");
   }).catch(function(){
     $("body").innerHTML = "";
     $("note").hidden = false; $("note").textContent = "The story couldn't be loaded right now. Try again in a moment.";

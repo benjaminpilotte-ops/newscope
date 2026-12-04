@@ -118,7 +118,7 @@ const reader = `
         else if (x.t === "quote") b.appendChild(el("blockquote", x.text));
         else if (x.t === "li") { if (!ul) { ul = document.createElement("ul"); b.appendChild(ul); } ul.appendChild(el("li", x.text)); }
       });
-    } else b.appendChild(el("p", "This site doesn't let NewScope show the full story here. The summary is above; the full story is on the original page below.")).className = "rd-n";
+    } else b.appendChild(el("p", "This site doesn't let Simon Site Searcher show the full story here. The summary is above; the full story is on the original page below.")).className = "rd-n";
     var s = $("rdS"); s.textContent = "Story from " + (it.source || "the web") + (r && r.byline ? " · " + r.byline : "") + ". ";
     if (/^https:\\/\\//.test(it.url)) { var a = el("a", "Original page ↗"); a.href = it.url; a.target = "_blank"; a.rel = "noopener noreferrer"; s.appendChild(a); }
     var R = $("rd"); clearTimeout(R._t); R.classList.remove("leave"); R.classList.add("enter"); R.hidden = false; R.scrollTop = 0;

@@ -1,5 +1,4 @@
 .env
-.netlify/
 node_modules/
 public/data/
 public/app.html

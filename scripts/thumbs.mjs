@@ -13,7 +13,7 @@ const OUT = P + "data/thumbs/";
 const W = 320, H = 180, COLS = 8, ROWS = 6, PER = COLS * ROWS, MAX = 900;
 const HW = 576, HH = 324, HCOLS = 4, HROWS = 4, HPER = HCOLS * HROWS;
 const FEATURED = (cat) => cat === "gaming" ? 36 : 10;
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 NewScopeReader/2.0";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Reader/2.0";
 
 const LOOK = {
   gaming: ["Gaming", "#7c5cff", "#2a1d66"], food: ["Fast food", "#ff7a3d", "#6b2410"], store: ["Stores", "#ffcf3f", "#6b4d00"],

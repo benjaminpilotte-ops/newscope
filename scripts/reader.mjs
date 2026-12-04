@@ -1,13 +1,13 @@
 // Reader: opens a news page on the server and turns it into plain blocks of
 // text (title, paragraphs, sub-titles, list items, pictures) so the visitor can
-// read it on NewScope. No HTML, scripts or styles from the page are kept.
+// read it on Simon Site Searcher. No HTML, scripts or styles from the page are kept.
 import dns from "node:dns/promises";
 import net from "node:net";
 import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
 
 const MAX_BYTES = 3 * 1024 * 1024;
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 NewScopeReader/2.0";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 Reader/2.0";
 
 function privateIp(ip) {
   if (net.isIPv4(ip)) {

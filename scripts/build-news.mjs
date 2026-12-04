@@ -1,4 +1,4 @@
-// NewScope news builder (free: no AI, no paid service).
+// Simon Site Searcher news builder (free: no AI, no paid service).
 // Runs on GitHub Actions every few hours. It reads public news feeds (RSS/Atom),
 // keeps the newest stories per section, prepares a reader copy of each story,
 // writes the daily "What's new today" page, and saves everything as JSON files
@@ -13,7 +13,7 @@ const TZ = "America/Toronto";
 const MAX_AGE_DAYS = 10, PER_CAT = 40, READ_PER_CAT = 14, KEEP_DAYS = 30;
 // Simon is here for games first: gaming keeps the most stories and the most reader copies
 const LIMIT = (cat) => cat === "gaming" ? 110 : PER_CAT, READ_LIMIT = (cat) => cat === "gaming" ? 36 : READ_PER_CAT;
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 NewScope/2.0";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
 // Sections and their free news feeds. ca = Canadian source, qc = Québec source.
 export const FEEDS = {
