@@ -497,50 +497,87 @@
         var c = M(new THREE.CylinderGeometry(.26, .26, .3, 32), chrome(), 1.02, -1.02, 0); c.rotation.z = Math.PI/4; g.add(c);
         g.rotation.z = .12;
       },
-      gaming: function(g){ /* Simon's car: black coupe, black multi-spoke wheels, SIMON plates */
-        var paint = new THREE.MeshPhysicalMaterial({ color:0x030304, metalness:.15, roughness:.3, clearcoat:1, clearcoatRoughness:.04, envMapIntensity:.9 });
-        var tint = new THREE.MeshPhysicalMaterial({ color:0x0b0d10, metalness:.3, roughness:.03, clearcoat:1, envMapIntensity:1.1 });
-        var ext = { depth:1.12, bevelEnabled:true, bevelThickness:.16, bevelSize:.1, bevelSegments:6, curveSegments:28 };
-        // body side profile (front at +x)
-        var b = new THREE.Shape();
-        b.moveTo(-1.78, .34); b.lineTo(-1.55, .32); b.absarc(-1.15, .3, .4, Math.PI, 0, true);
-        b.lineTo(.75, .32); b.absarc(1.15, .3, .4, Math.PI, 0, true); b.lineTo(1.8, .34);
-        b.lineTo(1.86, .52); b.quadraticCurveTo(1.84, .7, 1.55, .76); b.lineTo(.55, .9);
-        b.lineTo(-1.05, .93); b.lineTo(-1.6, .9); b.quadraticCurveTo(-1.82, .86, -1.8, .62); b.closePath();
-        var bg = new THREE.ExtrudeGeometry(b, ext); bg.translate(0, 0, -.56); g.add(M(bg, paint));
-        // cabin: windshield, roof and fastback in dark tinted glass
-        var c = new THREE.Shape();
-        c.moveTo(.62, .88); c.quadraticCurveTo(.2, 1.2, -.05, 1.31); c.quadraticCurveTo(-.35, 1.36, -.62, 1.31);
-        c.quadraticCurveTo(-1.0, 1.15, -1.26, .92); c.lineTo(.62, .88);
-        var cg = new THREE.ExtrudeGeometry(c, { depth:1.06, bevelEnabled:true, bevelThickness:.06, bevelSize:.05, bevelSegments:3, curveSegments:20 });
-        cg.translate(0, 0, -.53); g.add(M(cg, tint));
-        // lights, grille, mirrors
-        var head = new THREE.MeshBasicMaterial({ color:0xfff0d8, toneMapped:false }), tail = new THREE.MeshBasicMaterial({ color:0xff2a22, toneMapped:false });
-        [-.5, .5].forEach(function(z){
-          var h = M(new THREE.BoxGeometry(.3, .08, .3), head, 1.72, .66, z); h.rotation.z = -.35; g.add(h);
-          g.add(M(new THREE.BoxGeometry(.06, .07, .34), tail, -1.84, .74, z));
-          var m = M(new THREE.BoxGeometry(.14, .08, .12), paint, .42, .98, z * 1.5); g.add(m);
+      gaming: function(g){ /* Simon's car: black G35-style coupe (1 unit = 1 m), SIMON plates */
+        function smooth(keys, x, k){ // smooth interpolation through keyframes [x, v1, v2...] (keys sorted by x descending)
+          if (x >= keys[0][0]) return keys[0][k]; if (x <= keys[keys.length-1][0]) return keys[keys.length-1][k];
+          for (var i = 0; i < keys.length - 1; i++){ var a = keys[i], b = keys[i+1];
+            if (x <= a[0] && x >= b[0]){ // Catmull-Rom: smooth curve through every key, no flat steps
+              var t = (a[0] - x) / (a[0] - b[0]), p0 = (keys[i-1] || a)[k], p1 = a[k], p2 = b[k], p3 = (keys[i+2] || b)[k];
+              return .5 * (2*p1 + (-p0 + p2)*t + (2*p0 - 5*p1 + 4*p2 - p3)*t*t + (-p0 + 3*p1 - 3*p2 + p3)*t*t*t); } }
+        }
+        function sp(v, e){ return (v < 0 ? -1 : 1) * Math.pow(Math.abs(v), e); }
+        function loft(xs, ring, section, closed){ // sweep a cross-section along the car's length
+          var pos = [], idx = [], n = ring + (closed ? 0 : 1);
+          xs.forEach(function(x){ for (var j = 0; j < n; j++){ var p = section(x, j / ring); pos.push(x, p[0], p[1]); } });
+          for (var i = 0; i < xs.length - 1; i++) for (var j = 0; j < ring; j++){
+            var a = i*n + j, b = i*n + (j + 1) % n, c = (i+1)*n + j, d = (i+1)*n + (j + 1) % n;
+            idx.push(a, c, b, b, c, d);
+          }
+          var geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); return geo;
+        }
+        var paint = new THREE.MeshPhysicalMaterial({ color:0x020203, metalness:.1, roughness:.3, clearcoat:1, clearcoatRoughness:.02, envMapIntensity:.55, side:THREE.DoubleSide });
+        var glassM = new THREE.MeshPhysicalMaterial({ color:0x0b0e13, metalness:.35, roughness:.02, clearcoat:1, envMapIntensity:1.4, side:THREE.DoubleSide });
+        var trim = new THREE.MeshStandardMaterial({ color:0x0a0a0b, roughness:.6, metalness:.3 });
+        var silver = new THREE.MeshPhysicalMaterial({ color:0xd8dee4, metalness:1, roughness:.08, clearcoat:1 });
+        // ---- body: side profile (top, bottom) and plan width, front (+x) to rear
+        var BODY = [[2.36,.4,.36,.04],[2.35,.45,.31,.36],[2.32,.5,.27,.6],[2.24,.58,.23,.78],[2.05,.68,.2,.87],[1.7,.76,.2,.9],
+                    [1.2,.83,.2,.91],[.75,.9,.2,.92],[0,.95,.2,.92],[-.8,.98,.2,.92],[-1.5,1.0,.21,.91],[-1.9,1.0,.22,.89],
+                    [-2.15,.96,.26,.84],[-2.28,.83,.31,.73],[-2.33,.66,.38,.56],[-2.36,.56,.44,.3],[-2.375,.5,.48,.04]];
+        var WHEELS = [1.42, -1.43];
+        function bodySec(x, t){
+          var top = smooth(BODY, x, 1), bot = smooth(BODY, x, 2), w = smooth(BODY, x, 3);
+          WHEELS.forEach(function(cx){ var dx = x - cx; if (Math.abs(dx) < .41) bot = Math.max(bot, .33 + Math.sqrt(.41*.41 - dx*dx)); });
+          var a = t * Math.PI * 2, py = sp(Math.sin(a), .45), pz = sp(Math.cos(a), .45);
+          var mid = (top + bot) / 2, hh = (top - bot) / 2;
+          return [mid + py*hh, w * pz * (py > 0 ? 1 - .16*py : 1)];
+        }
+        var xs = []; for (var i = 0; i <= 180; i++) xs.push(2.375 - i * 4.75 / 180);
+        g.add(new THREE.Mesh(loft(xs, 56, bodySec, true), paint));
+        // ---- greenhouse: windshield, roof, long fastback glass
+        var CAB = [[.82,.93],[.55,1.06],[.25,1.24],[0,1.33],[-.3,1.385],[-.65,1.375],[-.95,1.3],[-1.25,1.17],[-1.55,1.04],[-1.78,.99]];
+        function cabSec(x, t){
+          var base = smooth(BODY, x, 1) - .02, top = Math.max(base + .002, smooth(CAB, x, 1));
+          var a = t * Math.PI, py = Math.pow(Math.sin(a), .5), pz = sp(Math.cos(a), .45);
+          return [base + py * (top - base), pz * (.79 - .22*py)];
+        }
+        var cx = []; for (i = 0; i <= 90; i++) cx.push(.82 - i * 2.6 / 90);
+        g.add(new THREE.Mesh(loft(cx, 40, cabSec, false), glassM));
+        // painted roof panel, so the side windows read as real windows
+        var rx = []; for (i = 0; i <= 50; i++) rx.push(.05 - i * 1.25 / 50);
+        g.add(new THREE.Mesh(loft(rx, 24, function(x, t){ var q = cabSec(x, .3 + t * .4); return [q[0] + .006, q[1] * 1.012]; }, false), paint));
+        // ---- front: swept silver headlights, slatted grille, intake, fog lights
+        [-1, 1].forEach(function(sd){
+          var h = M(new THREE.SphereGeometry(1, 32, 16), silver, 2.11, .6, sd*.55); h.scale.set(.3, .05, .12); h.rotation.y = -sd*.6; h.rotation.z = -.22; g.add(h);
+          g.add(M(new THREE.SphereGeometry(.045, 16, 10), new THREE.MeshBasicMaterial({ color:0xfff2dc, toneMapped:false }), 2.2, .6, sd*.52));
+          g.add(M(new THREE.SphereGeometry(.05, 16, 10), new THREE.MeshBasicMaterial({ color:0xffb24a, toneMapped:false }), 2.27, .37, sd*.6));
+          // taillights and exhaust
+          var tl = M(new THREE.BoxGeometry(.04, .08, .36), new THREE.MeshBasicMaterial({ color:0xd8201a, toneMapped:false }), -2.25, .86, sd*.52); tl.rotation.y = sd*.45; g.add(tl);
+          var ex = M(new THREE.CylinderGeometry(.045, .045, .12, 20), silver, -2.32, .3, sd*.45); ex.rotation.z = Math.PI/2; g.add(ex);
+          // mirrors and door handles
+          var mr = M(new THREE.SphereGeometry(1, 20, 12), paint, .58, .97, sd*.83); mr.scale.set(.09, .06, .1); g.add(mr);
+          g.add(M(new THREE.BoxGeometry(.12, .02, .015), silver, -.25, .88, sd*.905));
         });
-        g.add(M(new THREE.BoxGeometry(.08, .14, .62), gloss(0x020203, { roughness:.5 }), 1.88, .5, 0));
-        // licence plates
+        g.add(M(new THREE.BoxGeometry(.05, .17, .6), trim, 2.28, .56, 0));
+        for (i = 0; i < 4; i++) g.add(M(new THREE.BoxGeometry(.06, .012, .58), silver, 2.3, .5 + i*.04, 0));
+        g.add(M(new THREE.BoxGeometry(.05, .1, .86), trim, 2.3, .36, 0));
+        // ---- plates
         var pc = document.createElement("canvas"); pc.width = 256; pc.height = 80; var px = pc.getContext("2d");
         px.fillStyle = "#f4efe6"; px.fillRect(0, 0, 256, 80); px.strokeStyle = "#1c3f8f"; px.lineWidth = 6; px.strokeRect(3, 3, 250, 74);
         px.fillStyle = "#1c3f8f"; px.font = "bold 50px Arial, sans-serif"; px.textAlign = "center"; px.textBaseline = "middle"; px.fillText("SIMON", 128, 44);
-        var plate = new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(pc), toneMapped:false });
-        var fp = M(new THREE.PlaneGeometry(.42, .13), plate, 1.895, .38, 0); fp.rotation.y = Math.PI/2; g.add(fp);
-        var rp = M(new THREE.PlaneGeometry(.42, .13), plate, -1.865, .5, 0); rp.rotation.y = -Math.PI/2; g.add(rp);
-        // wheels: tyre, black rim, 5 spokes, centre cap
-        var tyre = new THREE.MeshStandardMaterial({ color:0x111111, roughness:.85 }), rim = gloss(0x16171a, { metalness:.7, roughness:.25 });
-        [[-1.15, .72], [-1.15, -.72], [1.15, .72], [1.15, -.72]].forEach(function(w){
-          var side = w[1] > 0 ? 1 : -1, wz = w[1];
-          var t = M(new THREE.CylinderGeometry(.34, .34, .24, 40), tyre, w[0], .3, wz); t.rotation.x = Math.PI/2; g.add(t);
-          var r = M(new THREE.CylinderGeometry(.25, .25, .25, 36), rim, w[0], .3, wz); r.rotation.x = Math.PI/2; g.add(r);
-          for (var k = 0; k < 5; k++){
-            var sp = M(new THREE.BoxGeometry(.05, .44, .03), rim, w[0], .3, wz + side*.13); sp.rotation.z = k * Math.PI/5; g.add(sp);
-          }
-          g.add(M(new THREE.CylinderGeometry(.05, .05, .03, 16), chrome(), w[0], .3, wz + side*.14).rotateX(Math.PI/2));
-        });
-        g.position.y = -.78; g.rotation.y = -.55; g.scale.setScalar(1.12);
+        var plate = new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(pc), toneMapped:false, side:THREE.DoubleSide });
+        var fp = M(new THREE.PlaneGeometry(.38, .12), plate, 2.335, .42, 0); fp.rotation.y = Math.PI/2; g.add(fp);
+        var rp = M(new THREE.PlaneGeometry(.38, .12), plate, -2.345, .6, 0); rp.rotation.y = -Math.PI/2; g.add(rp);
+        // ---- wheels: tyre, black 10-spoke rim, lip, centre cap
+        var tyre = new THREE.MeshStandardMaterial({ color:0x080808, roughness:.95, envMapIntensity:.3 }), rim = new THREE.MeshPhysicalMaterial({ color:0x0b0b0d, metalness:.6, roughness:.3, clearcoat:1, envMapIntensity:.6 });
+        WHEELS.forEach(function(wx){ [-1, 1].forEach(function(sd){
+          var wz = sd*.79;
+          var t = M(new THREE.CylinderGeometry(.33, .33, .23, 48), tyre, wx, .33, wz); t.rotation.x = Math.PI/2; g.add(t);
+          g.add(M(new THREE.TorusGeometry(.235, .014, 10, 48), rim, wx, .33, wz + sd*.116));
+          for (var k = 0; k < 10; k++){ var a = k * Math.PI / 5;
+            var s = M(new THREE.BoxGeometry(.034, .2, .02), rim, wx + Math.cos(a)*.135, .33 + Math.sin(a)*.135, wz + sd*.118); s.rotation.z = a - Math.PI/2; g.add(s); }
+          g.add(M(new THREE.CylinderGeometry(.045, .045, .03, 20), silver, wx, .33, wz + sd*.12).rotateX(Math.PI/2));
+        }); });
+        g.position.y = -.66; g.rotation.y = -.55; g.scale.setScalar(.95);
       },
       food: function(g){
         g.add(M(new THREE.SphereGeometry(1.3, 40, 20, 0, Math.PI*2, 0, Math.PI/2), gloss(0xa9541a, { clearcoatRoughness:.3 }), 0, .45, 0));
@@ -621,7 +658,7 @@
         var dir = new THREE.Vector3(rnd()-.5, rnd()-.2, rnd()-.5).normalize().multiplyScalar(5 + rnd()*6);
         m.userData.to = { p:m.position.clone(), q:m.quaternion.clone(), s:m.scale.clone() };
         m.userData.from = { p:m.position.clone().add(dir), q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd()*6, rnd()*6, rnd()*6)) };
-        m.userData.delay = k * .045;
+        m.userData.delay = k * Math.min(.045, 1.6 / parts.length);
       });
       group.userData = { parts:parts, t0:now };
     }
