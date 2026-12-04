@@ -40,7 +40,7 @@ rep('function readHref(it){ return "read.html?id=" + encodeURIComponent(it.id ||
 // no separate Simon page here: the car is on the main page
 rep('$("simonLink").hidden = id !== "cars";', '$("simonLink").hidden = true;');
 s = s.replace(/<link rel="manifest"[^>]*>\n/, "").replace(/<link rel="apple-touch-icon"[^>]*>\n/, "").replace(/href="simon\/"/g, 'href="#"');
-s = s.split("every 15 minutes").join("every hour");
+s = s.split("aux 15 minutes").join("chaque heure");
 
 // story pictures: a few packed sheets (see thumbs.mjs), one class per sheet
 let thumbs = null, sheetCss = "";
@@ -55,7 +55,7 @@ s = s.replace("<style>", data + "<style>");
 const reader = `
 <div id="rd" class="rd" hidden role="dialog" aria-modal="true" aria-labelledby="rdT">
   <div class="rd-in">
-    <button type="button" class="rd-x mono" id="rdX">← Back</button>
+    <button type="button" class="rd-x mono" id="rdX">← Retour</button>
     <div class="rd-p" id="rdP" aria-hidden="true"></div>
     <p class="rd-k mono" id="rdK"></p>
     <h2 id="rdT"></h2>
@@ -93,16 +93,16 @@ const reader = `
   function add(l){ (l || []).forEach(function(it){ byUrl[it.url] = it; }); }
   Object.keys(NS.news.categories).forEach(function(k){ add(NS.news.categories[k]); });
   Object.keys(NS.days).forEach(function(d){ add(NS.days[d].items); });
-  var LBL = { gaming:"Gaming", food:"Fast food", store:"Stores", tech:"Tech", movies:"Movies", music:"Music", sport:"Sport", cars:"Cars", canada:"Canada" };
+  var LBL = { gaming:"Jeux vidéo", food:"Resto rapide", store:"Magasins", tech:"Techno", movies:"Films", music:"Musique", sport:"Sport", cars:"Autos", canada:"Canada" };
   function el(tag, text){ var e = document.createElement(tag); e.textContent = text; return e; }
   var back = null;
   // full date and time the story came out, in the reader's own time zone
   function stamp(it){
     var t = Date.parse(it.iso || ""); if (!isFinite(t)) return it.date || "";
     var d = new Date(t), m = (Date.now() - t) / 6e4;
-    var s = d.toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) +
-      " at " + d.toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" });
-    return s + (m < 1 ? " (just now)" : m < 60 ? " (" + Math.floor(m) + " min ago)" : m < 1440 ? " (" + Math.floor(m / 60) + " h ago)" : "");
+    var s = d.toLocaleDateString("fr-CA", { weekday:"long", month:"long", day:"numeric", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) +
+      " à " + d.toLocaleTimeString("fr-CA", { hour:"numeric", minute:"2-digit" });
+    return s + (m < 1 ? " (à l’instant)" : m < 60 ? " (il y a " + Math.floor(m) + " min)" : m < 1440 ? " (il y a " + Math.floor(m / 60) + " h)" : "");
   }
   function open(it){
     var r = NS.read[it.id], b = $("rdB"); back = document.activeElement;
@@ -118,9 +118,9 @@ const reader = `
         else if (x.t === "quote") b.appendChild(el("blockquote", x.text));
         else if (x.t === "li") { if (!ul) { ul = document.createElement("ul"); b.appendChild(ul); } ul.appendChild(el("li", x.text)); }
       });
-    } else b.appendChild(el("p", "This site doesn't let Simon Site Searcher show the full story here. The summary is above; the full story is on the original page below.")).className = "rd-n";
-    var s = $("rdS"); s.textContent = "Story from " + (it.source || "the web") + (r && r.byline ? " · " + r.byline : "") + ". ";
-    if (/^https:\\/\\//.test(it.url)) { var a = el("a", "Original page ↗"); a.href = it.url; a.target = "_blank"; a.rel = "noopener noreferrer"; s.appendChild(a); }
+    } else b.appendChild(el("p", "Ce site ne permet pas à Simon Site Searcher d’afficher la nouvelle au complet ici. Le résumé est plus haut; la nouvelle complète est sur la page d’origine plus bas.")).className = "rd-n";
+    var s = $("rdS"); s.textContent = "Nouvelle de " + (it.source || "le Web") + (r && r.byline ? " · " + r.byline : "") + ". ";
+    if (/^https:\\/\\//.test(it.url)) { var a = el("a", "Page d’origine ↗"); a.href = it.url; a.target = "_blank"; a.rel = "noopener noreferrer"; s.appendChild(a); }
     var R = $("rd"); clearTimeout(R._t); R.classList.remove("leave"); R.classList.add("enter"); R.hidden = false; R.scrollTop = 0;
     void R.offsetWidth; requestAnimationFrame(function(){ R.classList.remove("enter"); }); document.documentElement.classList.add("rd-open"); $("rdX").focus();
   }

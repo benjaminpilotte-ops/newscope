@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Simon Site Searcher: find what's new, live in 3D</title>
-<meta name="description" content="Simon Site Searcher: what's new and big right now in gaming, fast food, stores, tech, movies, music, sport, cars and Canada, with a daily what's-new brief. Fresh from the biggest news sites every few hours, shown in 3D.">
+<title>Simon Site Searcher : quoi de neuf, en 3D</title>
+<meta name="description" content="Simon Site Searcher : les nouveautés en jeux vidéo, restauration rapide, magasins, techno, films, musique, sport, autos et Canada, avec un résumé chaque jour. Des plus grands sites de nouvelles, en 3D.">
 <meta name="theme-color" content="#1c1916">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Simon Site Searcher">
-<meta property="og:title" content="Simon Site Searcher · made for Simon">
-<meta property="og:description" content="What's new right now in games, food, stores, tech, movies, music, sport, cars and Canada. Live 3D, with Simon's G35.">
+<meta property="og:title" content="Simon Site Searcher · fait pour Simon">
+<meta property="og:description" content="Quoi de neuf en jeux vidéo, bouffe, magasins, techno, films, musique, sport, autos et Canada. En 3D, avec la G35 de Simon.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -285,85 +285,85 @@
 </style>
 </head>
 <body>
-<a class="skip" href="#q">Skip to search</a>
+<a class="skip" href="#q">Aller à la recherche</a>
 <canvas id="world" aria-hidden="true"></canvas>
 <div id="hud" class="mono" aria-hidden="true"></div>
 
 <header class="top layer">
-  <a class="logo" href="#" aria-label="Simon Site Searcher home"><b>SIMON SITE SEARCHER</b><span class="mono">// fresh news · every 15 minutes</span></a>
-  <button class="pill" id="motion" type="button" aria-pressed="false">Pause motion</button>
+  <a class="logo" href="#" aria-label="Accueil Simon Site Searcher"><b>SIMON SITE SEARCHER</b><span class="mono">// nouvelles fraîches · aux 15 minutes</span></a>
+  <button class="pill" id="motion" type="button" aria-pressed="false">Pause animation</button>
 </header>
 
 <main class="layer">
   <section class="hero">
     <div class="hero-in">
-      <p class="kicker mono fade">// 01 — what's new, right now · <a href="simon/">made for Simon</a></p>
-      <h1 class="fade d2">New<em>Scope</em></h1>
-      <p class="tagline fade d3">Games first: the newest releases, trailers, updates, deals and leaks. Plus fast food, stores, tech, movies, music, sport, cars and Canada news. From the biggest news sites, updated all day.</p>
+      <p class="kicker mono fade">// 01 — quoi de neuf, en ce moment · <a href="simon/">fait pour Simon</a></p>
+      <h1 class="fade d2">Simon Site<em>Searcher</em></h1>
+      <p class="tagline fade d3">Les jeux vidéo d'abord : les dernières sorties, bandes-annonces, mises à jour, aubaines et fuites. Et aussi la restauration rapide, les magasins, la techno, les films, la musique, le sport, les autos et les nouvelles du Canada. Des plus grands sites de nouvelles, mis à jour toute la journée.</p>
       <form id="f" role="search" autocomplete="off" class="fade d4">
-        <label for="q" class="sr-only">Search what's new</label>
+        <label for="q" class="sr-only">Chercher les nouveautés</label>
         <div class="carstage" aria-hidden="true"><canvas id="carcv"></canvas></div>
         <div class="bar">
           <canvas class="barrefl" aria-hidden="true"></canvas>
-          <input id="q" name="q" type="search" maxlength="200" placeholder="Type anything, or just press Search" aria-describedby="qhint">
-          <button class="go" id="go" type="submit">Search</button>
+          <input id="q" name="q" type="search" maxlength="200" placeholder="Ex. : GTA 6, Switch 2…" aria-describedby="qhint">
+          <button class="go" id="go" type="submit">Chercher</button>
         </div>
-        <fieldset id="cats"><legend>Category</legend></fieldset>
+        <fieldset id="cats"><legend>Catégorie</legend></fieldset>
         <details class="opts" id="opts">
-          <summary class="mono">More options <span id="optsCount"></span></summary>
+          <summary class="mono">Plus d’options <span id="optsCount"></span></summary>
           <div class="optgrid" id="optsBody"></div>
-          <button type="button" class="optreset mono" id="optsReset">Clear options</button>
+          <button type="button" class="optreset mono" id="optsReset">Effacer les options</button>
         </details>
-        <a class="simon pill" id="simonLink" href="simon/" hidden>▶ See Simon's G35 live</a>
-        <p class="ideas" id="qhint">Leave it empty and press Search: you get the newest news for the section you pick.</p>
-        <p class="ideas">Try:
-          <button type="button" data-q="new games" data-c="gaming">new games</button>
-          <button type="button" data-q="new menu" data-c="food">new fast-food items</button>
-          <button type="button" data-q="sale" data-c="store">store sales</button>
-          <button type="button" data-q="new car reveal" data-c="cars">new cars</button>
-          <button type="button" data-q="today" data-c="canada">Canada today</button>
+        <a class="simon pill" id="simonLink" href="simon/" hidden>▶ Voir la G35 de Simon en direct</a>
+        <p class="ideas" id="qhint">Laisse vide et appuie sur Chercher : tu obtiens les dernières nouvelles de la section choisie.</p>
+        <p class="ideas">Essaie :
+          <button type="button" data-q="nouveaux jeux" data-c="gaming">nouveaux jeux</button>
+          <button type="button" data-q="nouveau menu" data-c="food">nouveautés resto rapide</button>
+          <button type="button" data-q="rabais" data-c="store">rabais en magasin</button>
+          <button type="button" data-q="nouvelle voiture" data-c="cars">nouvelles autos</button>
+          <button type="button" data-q="aujourd'hui" data-c="canada">Canada aujourd’hui</button>
         </p>
         <p class="ideas" id="hot" hidden></p>
       </form>
-      <p class="scroll mono fade d4">↓ scroll to fly through what's big right now</p>
+      <p class="scroll mono fade d4">↓ fais défiler pour voir ce qui est gros en ce moment</p>
     </div>
   </section>
 
   <div id="welcome" class="welcome" role="status" aria-live="polite" hidden>
     <div class="welcome-in">
       <p class="welcome-k mono" id="welcomeWhen"></p>
-      <p class="welcome-t">Welcome back, <b>Simon</b></p>
-      <p class="welcome-s" id="welcomeSub">Here's what's new.</p>
-      <button type="button" class="welcome-x mono" id="welcomeGo">Let's go →</button>
+      <p class="welcome-t">Bon retour, <b>Simon</b></p>
+      <p class="welcome-s" id="welcomeSub">Voici les nouveautés.</p>
+      <button type="button" class="welcome-x mono" id="welcomeGo">C’est parti →</button>
     </div>
   </div>
 
-  <section id="results" class="panelwrap" tabindex="-1" aria-label="Search results" hidden>
+  <section id="results" class="panelwrap" tabindex="-1" aria-label="Résultats de recherche" hidden>
     <p class="mono" id="status" role="status" aria-live="polite"></p>
     <p class="manifesto" id="summary"></p>
     <ul class="gallery" id="grid"></ul>
   </section>
 
   <section id="now" class="panelwrap" aria-labelledby="nowTitle">
-    <p class="mono kicker">// 02 — big right now</p>
-    <h2 class="sect" id="nowTitle">Big right now <span id="nowCat">everywhere</span></h2>
-    <p class="meta" id="nowMeta">Loading what's new…</p>
+    <p class="mono kicker">// 02 — gros en ce moment</p>
+    <h2 class="sect" id="nowTitle">Gros en ce moment <span id="nowCat">partout</span></h2>
+    <p class="meta" id="nowMeta">Chargement des nouveautés…</p>
     <ul class="gallery" id="feedGrid"></ul>
-    <p class="feedmore"><button type="button" class="retry mono" id="feedMore" hidden>See everything in this section →</button></p>
+    <p class="feedmore"><button type="button" class="retry mono" id="feedMore" hidden>Tout voir dans cette section →</button></p>
   </section>
   <section id="today" class="panelwrap" aria-labelledby="todayTitle">
-    <p class="mono kicker">// 03 — every day</p>
-    <h2 class="sect" id="todayTitle">What's new <span id="todayWhen">today</span></h2>
+    <p class="mono kicker">// 03 — chaque jour</p>
+    <h2 class="sect" id="todayTitle">Quoi de neuf <span id="todayWhen">aujourd’hui</span></h2>
     <div class="daynav">
-      <button type="button" class="pill" id="dayPrev">← Day before</button>
-      <button type="button" class="pill" id="dayNext" disabled>Day after →</button>
+      <button type="button" class="pill" id="dayPrev">← Jour d’avant</button>
+      <button type="button" class="pill" id="dayNext" disabled>Jour d’après →</button>
     </div>
-    <p class="brief" id="todayBrief">Loading today's news…</p>
+    <p class="brief" id="todayBrief">Chargement des nouvelles du jour…</p>
     <p class="meta mono" id="todayMeta"></p>
     <div class="dayrail">
-      <ul class="daylist" id="todayList" tabindex="0" aria-label="The day's highlights (scroll sideways)"></ul>
-      <button type="button" class="railbtn prev" id="railPrev" aria-label="Previous highlights">←</button>
-      <button type="button" class="railbtn next" id="railNext" aria-label="Next highlights">→</button>
+      <ul class="daylist" id="todayList" tabindex="0" aria-label="Les faits saillants du jour (défiler de côté)"></ul>
+      <button type="button" class="railbtn prev" id="railPrev" aria-label="Faits saillants précédents">←</button>
+      <button type="button" class="railbtn next" id="railNext" aria-label="Faits saillants suivants">→</button>
     </div>
   </section>
 
@@ -371,8 +371,8 @@
 
 <footer class="layer">
   <canvas id="pfx" aria-hidden="true"></canvas>
-  <div class="morphs" id="morphs" role="group" aria-label="Jump to a category"></div>
-  <p>Simon Site Searcher · Every story comes from the public news feeds of well-known sites and links to its source. New stories every 15 minutes.</p>
+  <div class="morphs" id="morphs" role="group" aria-label="Aller à une catégorie"></div>
+  <p>Simon Site Searcher · Chaque nouvelle vient des fils publics de sites connus et mène à sa source. Nouvelles aux 15 minutes.</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
@@ -380,15 +380,15 @@
 (function(){
   "use strict";
   var CATS = [
-    {id:"gaming",label:"Gaming",     accent:"#8b6bff"},
-    {id:"all",   label:"Everything", accent:"#ffb35c"},
-    {id:"food",  label:"Fast food",  accent:"#ff8a3d"},
-    {id:"store", label:"Stores",     accent:"#21d39a"},
-    {id:"tech",  label:"Tech",       accent:"#3d7bff"},
-    {id:"movies",label:"Movies",     accent:"#ff4d6d"},
-    {id:"music", label:"Music",      accent:"#ff5fd2"},
+    {id:"gaming",label:"Jeux vidéo", accent:"#8b6bff"},
+    {id:"all",   label:"Tout",       accent:"#ffb35c"},
+    {id:"food",  label:"Resto rapide",accent:"#ff8a3d"},
+    {id:"store", label:"Magasins",   accent:"#21d39a"},
+    {id:"tech",  label:"Techno",     accent:"#3d7bff"},
+    {id:"movies",label:"Films",      accent:"#ff4d6d"},
+    {id:"music", label:"Musique",    accent:"#ff5fd2"},
     {id:"sport", label:"Sport",      accent:"#f5b800"},
-    {id:"cars",  label:"Cars",       accent:"#5fd0ff"},
+    {id:"cars",  label:"Autos",      accent:"#5fd0ff"},
     {id:"canada",label:"Canada",     accent:"#ff4f4f"}
   ];
   var ACC = {}, LABEL = {}; CATS.forEach(function(c){ ACC[c.id] = c.accent; LABEL[c.id] = c.label; });
@@ -402,7 +402,7 @@
   var pfx = { calmChanged:function(){} };
   function setCalm(v){
     calm = v; root.classList.toggle("calm", v);
-    $("motion").textContent = v ? "Play motion" : "Pause motion";
+    $("motion").textContent = v ? "Lancer l’animation" : "Pause animation";
     $("motion").setAttribute("aria-pressed", String(v));
     world.redraw(); pfx.calmChanged();
   }
@@ -430,28 +430,28 @@
 
   /* ---------- more search options (the server accepts only these values) ---------- */
   var OPTS = [
-    {k:"when",     for:"*",      label:"When",     v:[["","Any time"],["today","Today"],["week","This week"],["month","This month"]]},
-    {k:"where",    for:"*",      label:"Where",    v:[["","Worldwide"],["canada","Canada"],["quebec","Québec"],["usa","USA"],["europe","Europe"]]},
-    {k:"platform", for:"gaming", label:"Platform", v:[["","Any platform"],["pc","PC"],["ps5","PlayStation 5"],["xbox","Xbox / Game Pass"],["switch","Nintendo Switch / 2"],["mobile","Mobile"],["vr","VR"]]},
-    {k:"gtype",    for:"gaming", label:"What",     v:[["","Everything"],["releases","New releases"],["updates","Updates & seasons"],["deals","Deals & free games"],["upcoming","Upcoming & trailers"],["esports","Esports & events"],["hardware","Consoles & hardware"]]},
-    {k:"genre",    for:"gaming", label:"Genre",    v:[["","Any genre"],["shooter","Shooter"],["rpg","RPG"],["sports","Sports"],["racing","Racing"],["battleroyale","Battle royale"],["horror","Horror"],["adventure","Action-adventure"],["strategy","Strategy"],["indie","Indie"],["family","Family & kids"]]},
-    {k:"store",    for:"store",  label:"Store",    v:[["","Any store"],["amazon","Amazon"],["walmart","Walmart"],["costco","Costco"],["bestbuy","Best Buy"],["canadiantire","Canadian Tire"],["ikea","IKEA"],["homedepot","Home Depot"],["rona","RONA / Réno-Dépôt"],["loblaw","Loblaws / Provigo / Maxi / No Frills"],["metro","Metro / Super C"],["iga","IGA / Sobeys"],["shoppers","Shoppers Drug Mart / Pharmaprix"],["jeancoutu","Jean Coutu"],["dollarama","Dollarama"],["gianttiger","Giant Tiger"],["winners","Winners / HomeSense"],["simons","Simons"],["sportchek","Sport Chek / Sports Experts"],["staples","Staples / Bureau en Gros"],["apple","Apple Store"],["nike","Nike"],["lululemon","Lululemon"],["sephora","Sephora"],["lego","LEGO"],["target","Target"],["gamestop","GameStop / EB Games"],["shein","Shein"],["temu","Temu"],["furniture","Leon's / The Brick / Structube"],["toysrus","Toys R Us"]]},
-    {k:"stype",    for:"store",  label:"What",     v:[["","Everything"],["deals","Sales & deals"],["drops","New products & drops"],["openings","Openings & closings"],["recalls","Recalls"],["prices","Price changes"]]},
-    {k:"product",  for:"store",  label:"Products", v:[["","Any product"],["electronics","Electronics"],["clothing","Clothing & shoes"],["home","Home & furniture"],["beauty","Beauty"],["toys","Toys & games"],["grocery","Groceries"],["outdoor","Sports & outdoor"]]},
-    {k:"chain",    for:"food",   label:"Chain",    v:[["","Any chain"],["mcdonalds","McDonald's"],["timhortons","Tim Hortons"],["starbucks","Starbucks"],["aw","A&W"],["burgerking","Burger King"],["subway","Subway"],["tacobell","Taco Bell"],["popeyes","Popeyes"],["kfc","KFC"],["wendys","Wendy's"],["dominos","Domino's"],["sthubert","St-Hubert"],["chickfila","Chick-fil-A"],["fiveguys","Five Guys"],["pizzahut","Pizza Hut"],["chipotle","Chipotle"]]},
-    {k:"ftype",    for:"food",   label:"What",     v:[["","Everything"],["menu","New menu items"],["limited","Limited time"],["deals","Deals & promos"],["openings","Openings & closings"],["prices","Price changes"],["recalls","Recalls"]]},
-    {k:"tbrand",   for:"tech",   label:"Brand",    v:[["","Any brand"],["apple","Apple"],["samsung","Samsung"],["google","Google / Pixel"],["microsoft","Microsoft / Windows"],["meta","Meta"],["amazon","Amazon / Alexa"],["nvidia","Nvidia / AMD / Intel"],["sony","Sony"],["openai","OpenAI / ChatGPT"],["tesla","Tesla / SpaceX"]]},
-    {k:"ttype",    for:"tech",   label:"What",     v:[["","Everything"],["phones","Phones"],["computers","Laptops & PCs"],["ai","AI"],["apps","Apps & software"],["gadgets","Gadgets & wearables"],["tvaudio","TVs & audio"],["deals","Deals"],["security","Security & privacy"]]},
-    {k:"mtype",    for:"movies", label:"What",     v:[["","Everything"],["trailers","Trailers"],["releases","Release dates"],["boxoffice","Box office"],["reviews","Reviews"],["casting","Casting & sequels"],["awards","Awards"]]},
-    {k:"mplat",    for:"movies", label:"Where",    v:[["","Anywhere"],["theatres","In theatres"],["netflix","Netflix"],["disney","Disney+"],["prime","Prime Video"],["max","HBO / Max"],["apple","Apple TV+"],["crave","Crave"],["paramount","Paramount+"]]},
-    {k:"mutype",   for:"music",  label:"What",     v:[["","Everything"],["albums","New albums"],["singles","New songs"],["videos","Music videos"],["tours","Tours & concerts"],["awards","Awards"],["charts","Charts"]]},
-    {k:"mugenre",  for:"music",  label:"Style",    v:[["","Any style"],["hiphop","Hip-hop / Rap"],["pop","Pop"],["rock","Rock / Metal"],["country","Country"],["electronic","Electronic"],["rnb","R&B"],["kpop","K-pop"],["latin","Latin"],["quebec","Québec / French"]]},
-    {k:"league",   for:"sport",  label:"League",   v:[["","Any sport"],["nhl","NHL / Hockey"],["nba","NBA / Basketball"],["nfl","NFL"],["cfl","CFL"],["mlb","MLB / Baseball"],["soccer","Soccer"],["f1","F1 / Racing"],["ufc","UFC / Boxing"],["tennis","Tennis"],["golf","Golf"]]},
-    {k:"sptype",   for:"sport",  label:"What",     v:[["","Everything"],["scores","Scores & results"],["trades","Trades & signings"],["injuries","Injuries"],["playoffs","Standings & playoffs"],["highlights","Highlights"]]},
-    {k:"prov",     for:"canada", label:"Province", v:[["","All of Canada"],["qc","Québec"],["on","Ontario"],["bc","British Columbia"],["ab","Alberta"],["prairies","Manitoba / Saskatchewan"],["atlantic","Atlantic"],["north","The North"]]},
-    {k:"ctopic",   for:"canada", label:"Topic",    v:[["","Everything"],["politics","Politics"],["weather","Weather"],["crime","Crime & police"],["health","Health"],["housing","Housing"],["jobs","Jobs & economy"],["roads","Roads & transit"],["school","Schools"],["environment","Environment"]]},
-    {k:"carbrand", for:"cars",   label:"Brand",    v:[["","Any brand"],["toyota","Toyota"],["honda","Honda"],["ford","Ford"],["chevrolet","Chevrolet / GM"],["tesla","Tesla"],["hyundai","Hyundai"],["kia","Kia"],["nissan","Nissan"],["infiniti","Infiniti"],["subaru","Subaru"],["mazda","Mazda"],["bmw","BMW"],["mercedes","Mercedes-Benz"],["audi","Audi"],["porsche","Porsche"],["ferrari","Ferrari"],["volkswagen","Volkswagen"]]},
-    {k:"ctype",    for:"cars",   label:"What",     v:[["","Everything"],["models","New models"],["recalls","Recalls"],["ev","Electric & hybrid"],["deals","Prices & deals"],["racing","Motorsport"],["reviews","Reviews"],["mods","Mods & car culture"]]}
+    {k:"when",     for:"*",      label:"Quand",    v:[["","N’importe quand"],["today","Aujourd’hui"],["week","Cette semaine"],["month","Ce mois-ci"]]},
+    {k:"where",    for:"*",      label:"Où",       v:[["","Partout"],["canada","Canada"],["quebec","Québec"],["usa","États-Unis"],["europe","Europe"]]},
+    {k:"platform", for:"gaming", label:"Plateforme", v:[["","Toutes"],["pc","PC"],["ps5","PlayStation 5"],["xbox","Xbox / Game Pass"],["switch","Nintendo Switch / 2"],["mobile","Mobile"],["vr","Réalité virtuelle"]]},
+    {k:"gtype",    for:"gaming", label:"Quoi",     v:[["","Tout"],["releases","Nouvelles sorties"],["updates","Mises à jour et saisons"],["deals","Aubaines et jeux gratuits"],["upcoming","À venir et bandes-annonces"],["esports","Esports et événements"],["hardware","Consoles et matériel"]]},
+    {k:"genre",    for:"gaming", label:"Genre",    v:[["","Tous"],["shooter","Tir"],["rpg","RPG"],["sports","Sports"],["racing","Course"],["battleroyale","Battle royale"],["horror","Horreur"],["adventure","Action-aventure"],["strategy","Stratégie"],["indie","Indépendant"],["family","Famille et enfants"]]},
+    {k:"store",    for:"store",  label:"Magasin",  v:[["","Tous"],["amazon","Amazon"],["walmart","Walmart"],["costco","Costco"],["bestbuy","Best Buy"],["canadiantire","Canadian Tire"],["ikea","IKEA"],["homedepot","Home Depot"],["rona","RONA / Réno-Dépôt"],["loblaw","Loblaws / Provigo / Maxi / No Frills"],["metro","Metro / Super C"],["iga","IGA / Sobeys"],["shoppers","Shoppers Drug Mart / Pharmaprix"],["jeancoutu","Jean Coutu"],["dollarama","Dollarama"],["gianttiger","Giant Tiger"],["winners","Winners / HomeSense"],["simons","Simons"],["sportchek","Sport Chek / Sports Experts"],["staples","Staples / Bureau en Gros"],["apple","Apple Store"],["nike","Nike"],["lululemon","Lululemon"],["sephora","Sephora"],["lego","LEGO"],["target","Target"],["gamestop","GameStop / EB Games"],["shein","Shein"],["temu","Temu"],["furniture","Leon's / The Brick / Structube"],["toysrus","Toys R Us"]]},
+    {k:"stype",    for:"store",  label:"Quoi",     v:[["","Tout"],["deals","Soldes et rabais"],["drops","Nouveaux produits"],["openings","Ouvertures et fermetures"],["recalls","Rappels"],["prices","Changements de prix"]]},
+    {k:"product",  for:"store",  label:"Produits", v:[["","Tous"],["electronics","Électronique"],["clothing","Vêtements et chaussures"],["home","Maison et meubles"],["beauty","Beauté"],["toys","Jouets et jeux"],["grocery","Épicerie"],["outdoor","Sports et plein air"]]},
+    {k:"chain",    for:"food",   label:"Chaîne",   v:[["","Toutes"],["mcdonalds","McDonald's"],["timhortons","Tim Hortons"],["starbucks","Starbucks"],["aw","A&W"],["burgerking","Burger King"],["subway","Subway"],["tacobell","Taco Bell"],["popeyes","Popeyes"],["kfc","KFC"],["wendys","Wendy's"],["dominos","Domino's"],["sthubert","St-Hubert"],["chickfila","Chick-fil-A"],["fiveguys","Five Guys"],["pizzahut","Pizza Hut"],["chipotle","Chipotle"]]},
+    {k:"ftype",    for:"food",   label:"Quoi",     v:[["","Tout"],["menu","Nouveautés au menu"],["limited","Durée limitée"],["deals","Aubaines et promos"],["openings","Ouvertures et fermetures"],["prices","Changements de prix"],["recalls","Rappels"]]},
+    {k:"tbrand",   for:"tech",   label:"Marque",   v:[["","Toutes"],["apple","Apple"],["samsung","Samsung"],["google","Google / Pixel"],["microsoft","Microsoft / Windows"],["meta","Meta"],["amazon","Amazon / Alexa"],["nvidia","Nvidia / AMD / Intel"],["sony","Sony"],["openai","OpenAI / ChatGPT"],["tesla","Tesla / SpaceX"]]},
+    {k:"ttype",    for:"tech",   label:"Quoi",     v:[["","Tout"],["phones","Cellulaires"],["computers","Portables et PC"],["ai","IA"],["apps","Applis et logiciels"],["gadgets","Gadgets et montres"],["tvaudio","Télés et audio"],["deals","Aubaines"],["security","Sécurité et vie privée"]]},
+    {k:"mtype",    for:"movies", label:"Quoi",     v:[["","Tout"],["trailers","Bandes-annonces"],["releases","Dates de sortie"],["boxoffice","Box-office"],["reviews","Critiques"],["casting","Distribution et suites"],["awards","Prix"]]},
+    {k:"mplat",    for:"movies", label:"Où",       v:[["","Partout"],["theatres","Au cinéma"],["netflix","Netflix"],["disney","Disney+"],["prime","Prime Video"],["max","HBO / Max"],["apple","Apple TV+"],["crave","Crave"],["paramount","Paramount+"]]},
+    {k:"mutype",   for:"music",  label:"Quoi",     v:[["","Tout"],["albums","Nouveaux albums"],["singles","Nouvelles chansons"],["videos","Vidéoclips"],["tours","Tournées et spectacles"],["awards","Prix"],["charts","Palmarès"]]},
+    {k:"mugenre",  for:"music",  label:"Style",    v:[["","Tous"],["hiphop","Hip-hop / Rap"],["pop","Pop"],["rock","Rock / Metal"],["country","Country"],["electronic","Électro"],["rnb","R&B"],["kpop","K-pop"],["latin","Latino"],["quebec","Québec / francophone"]]},
+    {k:"league",   for:"sport",  label:"Ligue",    v:[["","Tous"],["nhl","NHL / Hockey"],["nba","NBA / Basketball"],["nfl","NFL"],["cfl","CFL"],["mlb","MLB / Baseball"],["soccer","Soccer"],["f1","F1 / Course"],["ufc","UFC / Boxe"],["tennis","Tennis"],["golf","Golf"]]},
+    {k:"sptype",   for:"sport",  label:"Quoi",     v:[["","Tout"],["scores","Pointages et résultats"],["trades","Échanges et signatures"],["injuries","Blessures"],["playoffs","Classements et séries"],["highlights","Faits saillants"]]},
+    {k:"prov",     for:"canada", label:"Province", v:[["","Tout le Canada"],["qc","Québec"],["on","Ontario"],["bc","Colombie-Britannique"],["ab","Alberta"],["prairies","Manitoba / Saskatchewan"],["atlantic","Atlantique"],["north","Le Nord"]]},
+    {k:"ctopic",   for:"canada", label:"Sujet",    v:[["","Tout"],["politics","Politique"],["weather","Météo"],["crime","Crime et police"],["health","Santé"],["housing","Logement"],["jobs","Emploi et économie"],["roads","Routes et transport"],["school","Écoles"],["environment","Environnement"]]},
+    {k:"carbrand", for:"cars",   label:"Marque",   v:[["","Toutes"],["toyota","Toyota"],["honda","Honda"],["ford","Ford"],["chevrolet","Chevrolet / GM"],["tesla","Tesla"],["hyundai","Hyundai"],["kia","Kia"],["nissan","Nissan"],["infiniti","Infiniti"],["subaru","Subaru"],["mazda","Mazda"],["bmw","BMW"],["mercedes","Mercedes-Benz"],["audi","Audi"],["porsche","Porsche"],["ferrari","Ferrari"],["volkswagen","Volkswagen"]]},
+    {k:"ctype",    for:"cars",   label:"Quoi",     v:[["","Tout"],["models","Nouveaux modèles"],["recalls","Rappels"],["ev","Électrique et hybride"],["deals","Prix et aubaines"],["racing","Sport automobile"],["reviews","Essais"],["mods","Modifs et culture auto"]]}
   ];
   var optState = {}, optsBody = $("optsBody");
   function shownOpts(cat){ return OPTS.filter(function(o){ return o.for === "*" || o.for === cat; }); }
@@ -488,7 +488,7 @@
   function updateHud(){
     var n = feed && feed.categories ? (currentCat === "all" ? feed.published : ((feed.categories[currentCat] || []).length)) : 0;
     hud.textContent = "OBJ // " + LABEL[currentCat].toUpperCase().replace(/ /g, "_") + "_01\n" +
-      (searching ? "SEARCHING ▮▮▮▯▯" : "STATUS: " + (n ? n + " FRESH STORIES" : "READY")) + "\nSRC: NEWS FEEDS";
+      (searching ? "RECHERCHE ▮▮▮▯▯" : "ÉTAT : " + (n ? n + " NOUVELLES FRAÎCHES" : "PRÊT")) + "\nSRC : FILS DE NOUVELLES";
   }
 
   /* ---------- search ---------- */
@@ -511,17 +511,17 @@
     if (busy) return;
     var cat = category(), text = q.value.trim(), auto = text.length < 2;
     // nothing typed: search the newest news of the chosen section
-    if (auto) text = cat === "all" ? "the biggest new things right now everywhere" : cat === "canada" ? "the biggest news in Canada right now" : "the newest " + LABEL[cat].toLowerCase() + " news right now";
+    if (auto) text = cat === "all" ? "les plus grosses nouveautés partout" : cat === "canada" ? "les plus grosses nouvelles au Canada" : "les dernières nouvelles " + LABEL[cat].toLowerCase();
     var opts = chosenOpts(), filt = optsText();
     busy = true; go.disabled = true;
     $("results").hidden = false; grid.innerHTML = new Array(7).join('<li class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></li>'); summary.innerHTML = "";
-    statusEl.textContent = (auto ? "// getting the newest in " + (cat === "all" ? "everything" : LABEL[cat].toLowerCase()) : "// searching the newest news for “" + text + "”") +
+    statusEl.textContent = (auto ? "// on va chercher le plus récent en " + (cat === "all" ? "tout" : LABEL[cat].toLowerCase()) : "// recherche des dernières nouvelles pour « " + text + " »") +
                            (filt ? " · " + filt : "") + "…";
     useCategory(cat); setSearching(true);
 
     newsReady.then(function(){
-      if (!NEWS) return fail("The news isn't available right now.", text);
-      if (MONEY_RE.test(text)) return fail("Simon Site Searcher doesn't do investing, trading or crypto searches. Try games, food, stores, tech, movies, music, sport, cars or Canada news.", text);
+      if (!NEWS) return fail("Les nouvelles ne sont pas disponibles en ce moment.", text);
+      if (MONEY_RE.test(text)) return fail("Simon Site Searcher ne fait pas de recherches sur les placements, la bourse ou la crypto. Essaie les jeux, la bouffe, les magasins, la techno, les films, la musique, le sport, les autos ou le Canada.", text);
       var r = localSearch(auto ? "" : text, cat, opts);
       // Gaming is the default section: when it has little on a topic, show the rest of the news too
       if (!auto && cat === "gaming" && r.items.length < 3) {
@@ -756,12 +756,12 @@
   function fail(msg, text, extra){
     done(); statusEl.textContent = "";
     var n = Object.keys(chosenOpts()).length;
-    grid.innerHTML = '<li class="notice">' + esc(msg) + (extra || "") + '<div class="acts">' + (text && !/^the (biggest|newest)/.test(text) ? '<button type="button" class="retry mono" data-retry data-clearq>See the newest instead</button>' : '<button type="button" class="retry mono" data-retry>Try again</button>') +
-      (n ? ' <button type="button" class="retry mono" data-clear>Search without the ' + n + ' option' + (n > 1 ? 's' : '') + '</button>' : '') + '</div></li>';
+    grid.innerHTML = '<li class="notice">' + esc(msg) + (extra || "") + '<div class="acts">' + (text && !/^les (plus grosses|dernières)/.test(text) ? '<button type="button" class="retry mono" data-retry data-clearq>Voir le plus récent à la place</button>' : '<button type="button" class="retry mono" data-retry>Réessayer</button>') +
+      (n ? ' <button type="button" class="retry mono" data-clear>Chercher sans ' + (n > 1 ? 'les ' + n + ' options' : 'l’option') + '</button>' : '') + '</div></li>';
     $("results").focus({ preventScroll:true }); $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }
   function manifesto(text){
-    summary.innerHTML = String(text || "").split(/\s+/).filter(Boolean).map(function(w, i){
+    summary.innerHTML = String(text || "").split(/[ \t\n]+/).filter(Boolean).map(function(w, i){
       return '<span class="w"><span style="--i:' + i + '">' + esc(w) + '</span></span>';
     }).join(" ");
   }
@@ -795,19 +795,19 @@
     document.addEventListener("pointerleave", function(){ if (tiltEl) { tiltEl.classList.remove("tilt"); tiltEl = null; } });
   }
   var RES = null, HITS = {};
-  var WHEN_LABEL = { today:"from today", yesterday:"from yesterday", week:"from this week", month:"from this month" };
+  var WHEN_LABEL = { today:"d’aujourd’hui", yesterday:"d’hier", week:"de cette semaine", month:"de ce mois-ci" };
   function chipsHTML(list, cls){ return list.map(function(w){ return '<button type="button" class="qchip" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(""); }
   function show(r, text, cat){
-    var where = cat === "all" ? "" : " in " + LABEL[cat];
+    var where = cat === "all" ? "" : " en " + LABEL[cat];
     RES = { r:r, text:text, cat:cat, sort: r.words.length ? "best" : "new", shown:12 };
     if (!r.items.length) {
       done(); statusEl.textContent = "";
       var extra = "";
       if (r.close.length) { RES.closeOnly = true; }
       var hot = trending(cat, 8);
-      extra += hot.length ? '<p class="sugg">People are reading about: ' + chipsHTML(hot) + '</p>' : "";
-      if (!r.close.length) return fail(text ? "No story" + where + " matches “" + text + "”" + (r.when ? " " + WHEN_LABEL[r.when] : "") + ". Try fewer or different words" + (cat !== "all" ? ", or search everything." : ".") : "Nothing new" + where + " right now.", text,
-        (cat !== "all" ? '<p class="sugg"><button type="button" class="qchip" data-all="1">Search everything for “' + esc(text) + '”</button></p>' : "") + extra);
+      extra += hot.length ? '<p class="sugg">Les gens lisent sur : ' + chipsHTML(hot) + '</p>' : "";
+      if (!r.close.length) return fail(text ? "Aucune nouvelle" + where + " ne correspond à « " + text + " »" + (r.when ? " " + WHEN_LABEL[r.when] : "") + ". Essaie moins de mots ou d’autres mots" + (cat !== "all" ? ", ou cherche partout." : ".") : "Rien de nouveau" + where + " en ce moment.", text,
+        (cat !== "all" ? '<p class="sugg"><button type="button" class="qchip" data-all="1">Chercher « ' + esc(text) + ' » partout</button></p>' : "") + extra);
       r.items = r.close; RES.closeOnly = true;
     }
     if (window.simonCar) simonCar.found();
@@ -819,19 +819,19 @@
     var r = RES.r, text = RES.text, cat = RES.cat, list = r.items.slice();
     if (RES.sort === "new") list.sort(function(a, b){ return b.iso > a.iso ? 1 : -1; });
     var total = list.length, where = cat === "all" ? "" : " · " + LABEL[cat], when = r.when ? " · " + WHEN_LABEL[r.when] : "";
-    statusEl.textContent = "// " + total + (total === 1 ? " story" : " stories") + (RES.closeOnly ? " that come close" : "") + where + when;
+    statusEl.textContent = "// " + total + (total === 1 ? " nouvelle" : " nouvelles") + (RES.closeOnly ? (total === 1 ? " qui s’en approche" : " qui s’en approchent") : "") + where + when;
     var head = "";
-    if (r.fixed.length) head += '<p class="fixnote">Showing results for <b>' + esc(r.fixed.reduce(function(t, f){ return t.replace(new RegExp(f[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), f[1]); }, text)) + '</b> (you typed “' + esc(text) + '”)</p>';
-    if (r.widened) head += '<p class="fixnote">Not much about this in gaming, so here is all the news about it.</p>';
-    if (RES.closeOnly) head += '<p class="fixnote">No story has all of “' + esc(text) + '”. These have some of the words.</p>';
-    manifesto(text && r.words.length ? total + (total === 1 ? " story" : " stories") + " about “" + text + "”" : "The newest in " + (cat === "all" ? "everything" : LABEL[cat].toLowerCase()) + (r.when ? " " + WHEN_LABEL[r.when] : " right now"));
-    var bar = '<li class="rbar">' + head + '<div class="sortbar mono" role="group" aria-label="Order">' +
-      (r.words.length ? '<button type="button" data-sort="best" aria-pressed="' + (RES.sort === "best") + '">Best match</button>' : '') +
-      '<button type="button" data-sort="new" aria-pressed="' + (RES.sort === "new") + '">Newest first</button></div>' +
-      (r.refine && r.refine.length && !RES.closeOnly ? '<p class="refine">Narrow it down: ' + r.refine.map(function(w){ return '<button type="button" class="qchip" data-add="' + esc(w) + '">+ ' + esc(w) + '</button>'; }).join("") + '</p>' : '') + '</li>';
+    if (r.fixed.length) head += '<p class="fixnote">Résultats pour <b>' + esc(r.fixed.reduce(function(t, f){ return t.replace(new RegExp(f[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), f[1]); }, text)) + '</b> (tu as tapé « ' + esc(text) + ' »)</p>';
+    if (r.widened) head += '<p class="fixnote">Pas grand-chose là-dessus dans les jeux vidéo, alors voici toutes les nouvelles sur le sujet.</p>';
+    if (RES.closeOnly) head += '<p class="fixnote">Aucune nouvelle n’a tous les mots de « ' + esc(text) + ' ». Celles-ci en ont quelques-uns.</p>';
+    manifesto(text && r.words.length ? total + (total === 1 ? " nouvelle" : " nouvelles") + " sur « " + text + " »" : "Le plus récent en " + (cat === "all" ? "tout" : LABEL[cat].toLowerCase()) + (r.when ? " " + WHEN_LABEL[r.when] : " en ce moment"));
+    var bar = '<li class="rbar">' + head + '<div class="sortbar mono" role="group" aria-label="Ordre">' +
+      (r.words.length ? '<button type="button" data-sort="best" aria-pressed="' + (RES.sort === "best") + '">Meilleur résultat</button>' : '') +
+      '<button type="button" data-sort="new" aria-pressed="' + (RES.sort === "new") + '">Plus récent d’abord</button></div>' +
+      (r.refine && r.refine.length && !RES.closeOnly ? '<p class="refine">Préciser : ' + r.refine.map(function(w){ return '<button type="button" class="qchip" data-add="' + esc(w) + '">+ ' + esc(w) + '</button>'; }).join("") + '</p>' : '') + '</li>';
     HITS = {}; list.forEach(function(x){ HITS[x.it.url] = x.hits; });
     var items = list.slice(0, RES.shown).map(function(x){ return x.it; });
-    grid.innerHTML = bar + cardsHTML(items) + (total > RES.shown ? '<li class="more"><button type="button" class="retry mono" data-more>Show ' + Math.min(12, total - RES.shown) + ' more (' + (total - RES.shown) + ' left)</button></li>' : "");
+    grid.innerHTML = bar + cardsHTML(items) + (total > RES.shown ? '<li class="more"><button type="button" class="retry mono" data-more>Voir ' + Math.min(12, total - RES.shown) + ' de plus (encore ' + (total - RES.shown) + ')</button></li>' : "");
     reveal(grid);
   }
   grid.addEventListener("click", function(e){
@@ -856,7 +856,7 @@
   function when(it){
     var t = Date.parse(it.iso || ""), m = (Date.now() - t) / 6e4;
     if (!isFinite(m)) return it.date ? dayWord(it.date) : "";
-    if (m < 1) return "Just now"; if (m < 60) return Math.floor(m) + " min ago"; if (m < 24 * 60) return Math.floor(m / 60) + " h ago";
+    if (m < 1) return "À l’instant"; if (m < 60) return "Il y a " + Math.floor(m) + " min"; if (m < 24 * 60) return "Il y a " + Math.floor(m / 60) + " h";
     return dayWord(localDay(t));
   }
   // times stay right while the page is open
@@ -865,21 +865,21 @@
       var v = el.getAttribute("datetime"); if (v.length > 10) { var w = when({ iso:v, date:v.slice(0, 10) }); if (w && el.textContent !== w) el.textContent = w; }
     });
   }, 60000);
-  function dayWord(d){ var t = localDay(Date.now()), y = localDay(Date.now() - 864e5); return d === t ? "Today" : d === y ? "Yesterday" : new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { month:"short", day:"numeric" }); }
+  function dayWord(d){ var t = localDay(Date.now()), y = localDay(Date.now() - 864e5); return d === t ? "Aujourd’hui" : d === y ? "Hier" : new Date(d + "T12:00:00Z").toLocaleDateString("fr-CA", { month:"short", day:"numeric" }); }
   function cardsHTML(items){
     rememberItems(items);
     return items.map(function(it, i){
       var c = ACC[it.category] ? it.category : "all", photo = /^https:\/\//.test(it.image || "") ? it.image : "", tile = photo ? "" : tileHTML(it), src = photo || tile || world.thumb(c);
-      var name = c === "all" ? (it.category || "new") : LABEL[c];
+      var name = c === "all" ? (it.category || "nouveau") : LABEL[c];
       return '<li class="item" style="--i:' + i + '">' +
         '<div class="obj' + (photo || tile ? ' has-photo' : '') + '" aria-hidden="true"><span class="idx mono">// ' + String(i + 1).padStart(2, "0") + '</span>' +
           (photo ? '<img class="photo" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb="' + c + '" src="' + esc(photo) + '">' : tile ? tile : (src ? '<img alt="" src="' + src + '">' : '')) + '</div>' +
-        '<div class="body"><div class="label mono">' + (it.checked ? '<b class="ok" title="Checked against the source page">✓ Checked</b>' : '') +
-        '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.iso || it.date) + '" title="' + esc(it.iso ? new Date(it.iso).toLocaleString() : it.date) + '">' + esc(when(it)) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
+        '<div class="body"><div class="label mono">' + (it.checked ? '<b class="ok" title="Vérifié sur la page source">✓ Vérifié</b>' : '') +
+        '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.iso || it.date) + '" title="' + esc(it.iso ? new Date(it.iso).toLocaleString("fr-CA") : it.date) + '">' + esc(when(it)) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         (it.popular ? '<span class="pop mono"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
         (it.brand ? '<p class="brand mono">' + esc(it.brand) + '</p>' : '') +
         '<h3>' + hl(it.title, HITS[it.url]) + '</h3><p class="what">' + hl(it.what, HITS[it.url]) + '</p>' +
-        '<a class="open mono" data-read="' + esc(it.url) + '" href="' + readHref(it) + '">Read on Simon Site Searcher →</a></div></li>';
+        '<a class="open mono" data-read="' + esc(it.url) + '" href="' + readHref(it) + '">Lire sur Simon Site Searcher →</a></div></li>';
     }).join("");
   }
 
@@ -894,14 +894,14 @@
   var feed = null, sceneReady = false;
   function ago(iso){
     var m = Math.round((Date.now() - new Date(iso)) / 6e4), h = Math.round(m / 60);
-    return m < 1 ? "just now" : m < 60 ? m + " minute" + (m > 1 ? "s" : "") + " ago" : h < 48 ? h + " hour" + (h > 1 ? "s" : "") + " ago" : Math.round(h / 24) + " days ago";
+    return m < 1 ? "à l’instant" : m < 60 ? "il y a " + m + " minute" + (m > 1 ? "s" : "") : h < 48 ? "il y a " + h + " heure" + (h > 1 ? "s" : "") : "il y a " + Math.round(h / 24) + " jours";
   }
   // newest first, stories with a photo a little higher
   function top(list, n){ return list.slice(0, n * 2).map(function(it, i){ return { it:it, k:i - (it.image ? 3 : 0) }; }).sort(function(a, b){ return a.k - b.k; }).slice(0, n).map(function(x){ return x.it; }); }
   function renderFeed(){
     if (!feed || !sceneReady) return;
     var cat = currentCat, items = [];
-    $("nowCat").textContent = cat === "all" ? "everywhere" : "in " + LABEL[cat].toLowerCase();
+    $("nowCat").textContent = cat === "all" ? "partout" : "en " + LABEL[cat].toLowerCase();
     if (cat === "all") {
       // games first, then a little of everything else
       items = top((feed.categories || {}).gaming || [], 6);
@@ -909,28 +909,28 @@
       while (items.length < 18 && lists.some(function(l){ return l.length; }))
         lists.forEach(function(l){ if (l.length && items.length < 18) items.push(l.shift()); });
     } else items = top((feed.categories || {})[cat] || [], cat === "gaming" ? 12 : 8);
-    var fm = $("feedMore"); fm.hidden = !items.length; fm.textContent = cat === "all" ? "See all the newest stories →" : "See everything in " + LABEL[cat] + " →";
+    var fm = $("feedMore"); fm.hidden = !items.length; fm.textContent = cat === "all" ? "Voir toutes les dernières nouvelles →" : "Tout voir en " + LABEL[cat] + " →";
     $("nowMeta").textContent = feed.updatedAt
-      ? "The newest from " + feed.sources + " news sites · updated " + ago(feed.updatedAt) + " · new stories every 15 minutes"
-      : "The first update hasn't run yet. Come back soon.";
+      ? "Le plus récent de " + feed.sources + " sites de nouvelles · mis à jour " + ago(feed.updatedAt) + " · nouvelles aux 15 minutes"
+      : "La première mise à jour n’a pas encore eu lieu. Reviens bientôt.";
     if (!calm && feedGrid.children.length && feedGrid.dataset.cat !== cat) { feedGrid.classList.remove("swap"); void feedGrid.offsetWidth; feedGrid.classList.add("swap"); }
     feedGrid.dataset.cat = cat;
-    feedGrid.innerHTML = items.length ? cardsHTML(items) : (feed.updatedAt ? '<li class="notice">Nothing new in this section right now. Try a search above.</li>' : "");
+    feedGrid.innerHTML = items.length ? cardsHTML(items) : (feed.updatedAt ? '<li class="notice">Rien de nouveau dans cette section en ce moment. Essaie une recherche plus haut.</li>' : "");
     reveal(feedGrid); updateHud();
   }
   $("feedMore").addEventListener("click", function(){ q.value = ""; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable:true })); });
   newsReady.then(function(j){
     if (!j) throw 0; feed = j; renderFeed();
     var hot = trending("gaming", 5); trending("all", 8).forEach(function(w){ if (hot.length < 8 && hot.indexOf(w) < 0) hot.push(w); });
-    if (hot.length) { $("hot").innerHTML = "Hot right now: " + hot.map(function(w){ return '<button type="button" class="qchip link" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(" "); $("hot").hidden = false; numberChips($("hot")); }
-  }).catch(function(){ $("nowMeta").textContent = "The news isn't available right now. Try again in a minute."; });
+    if (hot.length) { $("hot").innerHTML = "Populaire en ce moment : " + hot.map(function(w){ return '<button type="button" class="qchip link" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(" "); $("hot").hidden = false; numberChips($("hot")); }
+  }).catch(function(){ $("nowMeta").textContent = "Les nouvelles ne sont pas disponibles en ce moment. Réessaie dans une minute."; });
 
   /* ---------- "Welcome back, Simon" when he opens the site ---------- */
   (function(){
     var w = $("welcome"), last = 0, timer;
     try { last = +localStorage.getItem("ns-visit") || 0; localStorage.setItem("ns-visit", String(Date.now())); } catch (e) {}
     var h = new Date().getHours();
-    $("welcomeWhen").textContent = (h < 5 ? "Late night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + " · " + new Date().toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" });
+    $("welcomeWhen").textContent = (h < 5 ? "Bonne nuit" : h < 12 ? "Bon matin" : h < 18 ? "Bon après-midi" : "Bonsoir") + " · " + new Date().toLocaleDateString("fr-CA", { weekday:"long", month:"long", day:"numeric" });
     function close(){ if (w.hidden || w.classList.contains("out")) return; w.classList.add("out"); clearTimeout(timer); setTimeout(function(){ w.hidden = true; }, 650); }
     w.hidden = false;
     w.addEventListener("click", close);
@@ -941,8 +941,8 @@
       var cats = j.categories || {}, games = 0, other = 0, cut = last || Date.now() - 864e5;
       Object.keys(cats).forEach(function(k){ cats[k].forEach(function(it){ if (Date.parse(it.iso) > cut) { if (k === "gaming") games++; else other++; } }); });
       $("welcomeSub").textContent = (games || other)
-        ? games + " new gaming " + (games === 1 ? "story" : "stories") + (other ? " and " + other + " in other news" : "") + (last ? " since your last visit." : " today.")
-        : "You're all caught up. Here's the newest in games.";
+        ? games + (games === 1 ? " nouvelle" : " nouvelles") + " en jeux vidéo" + (other ? " et " + other + " dans les autres sections" : "") + (last ? " depuis ta dernière visite." : " aujourd’hui.")
+        : "Tu es à jour. Voici le plus récent en jeux vidéo.";
     });
   })();
 
@@ -950,25 +950,25 @@
   var day = null, lastSeen = "";
   try { lastSeen = localStorage.getItem("ns-last-day") || ""; } catch (e) {}
   function isoToday(){ return localDay(Date.now()); }
-  function longDate(d){ return new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" }); }
-  function updateTimes(){ return "every 15 minutes"; }
+  function longDate(d){ return new Date(d + "T12:00:00Z").toLocaleDateString("fr-CA", { weekday:"long", month:"long", day:"numeric" }); }
+  function updateTimes(){ return "aux 15 minutes"; }
   function renderDay(){
     var list = $("todayList"), d = day;
     if (!d || !d.date){
-      $("todayWhen").textContent = "today"; $("todayBrief").textContent = "Today's page isn't ready yet. It updates " + updateTimes() + ".";
+      $("todayWhen").textContent = "aujourd’hui"; $("todayBrief").textContent = "La page du jour n’est pas encore prête. Elle se met à jour " + updateTimes() + ".";
       $("todayMeta").textContent = ""; list.innerHTML = ""; $("dayPrev").disabled = $("dayNext").disabled = true; return;
     }
     var i = d.dates.indexOf(d.date), isToday = d.date === isoToday();
-    $("todayWhen").textContent = isToday ? "today" : longDate(d.date);
+    $("todayWhen").textContent = isToday ? "aujourd’hui" : longDate(d.date);
     $("dayPrev").disabled = i < 0 || i >= d.dates.length - 1;
     $("dayNext").disabled = i <= 0;
-    $("todayBrief").textContent = d.brief || "Here are the day's highlights.";
-    $("todayMeta").textContent = longDate(d.date) + " · " + (d.items || []).length + " highlights from the day's newest stories" +
-      (d.updatedAt ? " · updated " + ago(d.updatedAt) : "") + " · new stories " + updateTimes();
+    $("todayBrief").textContent = d.brief || "Voici les faits saillants du jour.";
+    $("todayMeta").textContent = longDate(d.date) + " · " + (d.items || []).length + " faits saillants parmi les nouvelles du jour" +
+      (d.updatedAt ? " · mis à jour " + ago(d.updatedAt) : "") + " · nouvelles " + updateTimes();
     rememberItems(d.items);
     list.innerHTML = (d.items || []).map(function(it){
       var c = ACC[it.category] ? it.category : "all";
-      var fresh = it.date && it.date === d.date ? "New today" : it.fresh ? "New" : (lastSeen && it.date && it.date > lastSeen ? "Since your last visit" : "");
+      var fresh = it.date && it.date === d.date ? "Nouveau aujourd’hui" : it.fresh ? "Nouveau" : (lastSeen && it.date && it.date > lastSeen ? "Depuis ta dernière visite" : "");
       var tl = tileHTML(it);
       return '<li style="--c:' + ACC[c] + '">' + (tl ? '<div class="dthumb" aria-hidden="true">' + tl + '</div>' : '') + '<div class="tagrow"><span class="tag">' + esc(LABEL[c] || it.category) + '</span>' +
         (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.iso || it.date) + '">' + esc(when(it)) + '</time>' : '') +
@@ -1002,7 +1002,7 @@
     }).then(function(j){
       if (!j) throw 0; day = j; renderDay();
       if (!date && j.date) try { localStorage.setItem("ns-last-day", isoToday()); } catch (e) {}
-    }).catch(function(){ $("todayBrief").textContent = "Today's brief isn't available right now."; });
+    }).catch(function(){ $("todayBrief").textContent = "Le résumé du jour n’est pas disponible en ce moment."; });
   }
   $("dayPrev").addEventListener("click", function(){ if (day && day.dates) loadDay(day.dates[day.dates.indexOf(day.date) + 1]); });
   $("dayNext").addEventListener("click", function(){ if (day && day.dates) loadDay(day.dates[day.dates.indexOf(day.date) - 1]); });
@@ -1503,12 +1503,12 @@
     var morphs = $("morphs");
     CATS.forEach(function(c){
       var b = document.createElement("button"); b.type = "button"; b.dataset.s = c.id;
-      b.textContent = c.label; b.setAttribute("aria-label", "Show " + c.label + " and search it");
+      b.textContent = c.label; b.setAttribute("aria-label", "Afficher " + c.label + " et chercher");
       morphs.appendChild(b);
     });
     function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath(); }
     var DRAW = {
-      text: function(w, h){ var fs = Math.min(h * .42, w / 7.2); ctx.font = "800 " + fs + "px Unbounded, 'Arial Black', sans-serif"; var tw = ctx.measureText("WHAT'S NEXT?").width; if (tw > w * .92) { fs *= w * .92 / tw; ctx.font = "800 " + fs + "px Unbounded, 'Arial Black', sans-serif"; } ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("WHAT'S NEXT?", w/2, h/2); },
+      text: function(w, h){ var fs = Math.min(h * .42, w / 7.2); ctx.font = "800 " + fs + "px Unbounded, 'Arial Black', sans-serif"; var tw = ctx.measureText("QUOI DE NEUF?").width; if (tw > w * .92) { fs *= w * .92 / tw; ctx.font = "800 " + fs + "px Unbounded, 'Arial Black', sans-serif"; } ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("QUOI DE NEUF?", w/2, h/2); },
       all: function(w, h, s){ ctx.lineWidth = s*.1; ctx.beginPath(); ctx.arc(w/2 - s*.1, h/2 - s*.08, s*.28, 0, 7); ctx.stroke(); ctx.lineWidth = s*.12; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(w/2 + s*.12, h/2 + s*.14); ctx.lineTo(w/2 + s*.36, h/2 + s*.38); ctx.stroke(); },
       gaming: function(w, h, s){ rr(w/2 - s*.55, h/2 - s*.22, s*1.1, s*.44, s*.2); ctx.fill(); ctx.beginPath(); ctx.arc(w/2 - s*.45, h/2 + s*.1, s*.24, 0, 7); ctx.arc(w/2 + s*.45, h/2 + s*.1, s*.24, 0, 7); ctx.fill(); },
       food: function(w, h, s){ ctx.beginPath(); ctx.ellipse(w/2, h/2 - s*.08, s*.5, s*.32, 0, Math.PI, 0); ctx.fill(); rr(w/2 - s*.52, h/2 - s*.02, s*1.04, s*.1, s*.04); ctx.fill(); rr(w/2 - s*.5, h/2 + s*.12, s*1, s*.14, s*.06); ctx.fill(); rr(w/2 - s*.48, h/2 + s*.3, s*.96, s*.16, s*.08); ctx.fill(); },

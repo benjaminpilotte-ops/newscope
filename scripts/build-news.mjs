@@ -39,6 +39,12 @@ export const FEEDS = {
     ["Dexerto", "https://www.dexerto.com/feed/"],
     ["Game Informer", "https://www.gameinformer.com/news.xml"],
     ["Jeuxvideo.com", "https://www.jeuxvideo.com/rss/rss-news.xml", "qc"],
+    // more gaming news in French
+    ["ActuGaming", "https://www.actugaming.net/feed/"],
+    ["Gamekult", "https://www.gamekult.com/feed.xml"],
+    ["Millenium", "https://www.millenium.org/rss"],
+    ["Gameblog", "https://www.gameblog.fr/rssmap/rss_all.xml"],
+    ["JV Québec (Pèse sur Start)", "https://www.pesesurstart.com/feed/", "qc"],
     ["Steam News", "https://store.steampowered.com/feeds/news/?l=english"],
   ],
   food: [
@@ -108,7 +114,7 @@ export const FEEDS = {
     ["CBC Montreal", "https://www.cbc.ca/webfeed/rss/rss-canada-montreal", "qc"],
   ],
 };
-const LABEL = { gaming: "Gaming", food: "Fast food", store: "Stores", tech: "Tech", movies: "Movies", music: "Music", sport: "Sport", cars: "Cars", canada: "Canada" };
+const LABEL = { gaming: "Jeux vidéo", food: "Resto rapide", store: "Magasins", tech: "Techno", movies: "Films", music: "Musique", sport: "Sport", cars: "Autos", canada: "Canada" };
 
 // No investing, trading or crypto on this site.
 const MONEY_RE = /\b(invest\w*|investi\w*|placement\w*|trading|traders?|day ?trad\w*|crypto\w*|bitcoin|btc|ethereum|dogecoin|solana|altcoin\w*|blockchain|nft\w*|memecoin\w*|stocks|stock market|share prices?|bourse|nasdaq|nyse|tsx|s&p|dow jones|etfs?|forex|dividend\w*|portfolio|hedge funds?|ipos?|penny stocks?|rrsp|reer|tfsa|celi|brokerage|robinhood|wealthsimple|questrade|coinbase|binance|kraken|casino|betting|sportsbook|parlay)\b/i;
@@ -335,10 +341,10 @@ for (const [cat, list] of Object.entries(categories)) {
   fresh.sort((a, b) => (b.date === today) - (a.date === today) || (!!b.image - !!a.image) || b.iso.localeCompare(a.iso));
   for (const it of fresh.slice(0, 2)) highlights.push({ ...it, fresh: it.date === today });
 }
-const leads = ["canada", "cars", "gaming", "food", "store", "tech", "movies", "music", "sport"]
+const leads = ["gaming", "canada", "tech", "movies", "cars", "food", "store", "music", "sport"]
   .map((c) => highlights.find((h) => h.category === c)).filter(Boolean).slice(0, 4);
 const brief = leads.length
-  ? "Top stories today: " + leads.map((h) => `${LABEL[h.category]}: ${h.title.replace(/[.!?]+$/, "")}`).join(". ") + "."
+  ? "À la une aujourd’hui : " + leads.map((h) => `${LABEL[h.category]} : ${h.title.replace(/[.!?]+$/, "")}`).join(". ") + "."
   : "";
 
 // keep the days before (read them back from the live site)

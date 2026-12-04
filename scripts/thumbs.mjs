@@ -16,9 +16,9 @@ const FEATURED = (cat) => cat === "gaming" ? 36 : 10;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Reader/2.0";
 
 const LOOK = {
-  gaming: ["Gaming", "#7c5cff", "#2a1d66"], food: ["Fast food", "#ff7a3d", "#6b2410"], store: ["Stores", "#ffcf3f", "#6b4d00"],
-  tech: ["Tech", "#3fd0ff", "#0b4157"], movies: ["Movies", "#ff4d6d", "#5c1020"], music: ["Music", "#ff5cc8", "#5a1446"],
-  sport: ["Sport", "#4ee08a", "#0f4a2a"], cars: ["Cars", "#ff3b30", "#4d0d09"], canada: ["Canada", "#ff4040", "#4a0c0c"],
+  gaming: ["Jeux vidéo", "#7c5cff", "#2a1d66"], food: ["Resto rapide", "#ff7a3d", "#6b2410"], store: ["Magasins", "#ffcf3f", "#6b4d00"],
+  tech: ["Techno", "#3fd0ff", "#0b4157"], movies: ["Films", "#ff4d6d", "#5c1020"], music: ["Musique", "#ff5cc8", "#5a1446"],
+  sport: ["Sport", "#4ee08a", "#0f4a2a"], cars: ["Autos", "#ff3b30", "#4d0d09"], canada: ["Canada", "#ff4040", "#4a0c0c"],
 };
 const xml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
 
@@ -34,7 +34,7 @@ function wrap(text, max, lines) {
 }
 // a preview card that describes the story: section, headline, source
 function card(it) {
-  const [label, a, b] = LOOK[it.category] || ["News", "#ffb35c", "#4a3418"];
+  const [label, a, b] = LOOK[it.category] || ["Nouvelles", "#ffb35c", "#4a3418"];
   const lines = wrap(it.title.replace(/\s+/g, " "), 24, 3);
   const y0 = 92 - (lines.length - 1) * 13;
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 320 180">
