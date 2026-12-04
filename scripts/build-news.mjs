@@ -285,7 +285,7 @@ let readOk = 0;
 // every story: open its page to check the date (only the top of the page, except for stories we copy)
 const allItems = Object.values(categories).flat();
 await pool(allItems, 14, async (it) => {
-  const { html, finalUrl } = await fetchPage(it.url, readSet.has(it) ? undefined : 400000);
+  const { html, finalUrl } = await fetchPage(it.url, readSet.has(it) ? undefined : 900000);
   it._page = pageTimes(html);
   if (!readSet.has(it)) { if (!it.image) { const m = html.match(/<meta[^>]+property=["']og:image["'][^>]*content=["'](https:\/\/[^"']+)/i); if (m) it.image = decode(m[1]); } return; }
   const page = extract(html, finalUrl);
