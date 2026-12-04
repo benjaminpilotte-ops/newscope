@@ -42,9 +42,7 @@ export const FEEDS = {
     // more gaming news in French
     ["ActuGaming", "https://www.actugaming.net/feed/"],
     ["Gamekult", "https://www.gamekult.com/feed.xml"],
-    ["Millenium", "https://www.millenium.org/rss"],
     ["Gameblog", "https://www.gameblog.fr/rssmap/rss_all.xml"],
-    ["JV Québec (Pèse sur Start)", "https://www.pesesurstart.com/feed/", "qc"],
     ["Steam News", "https://store.steampowered.com/feeds/news/?l=english"],
   ],
   food: [
