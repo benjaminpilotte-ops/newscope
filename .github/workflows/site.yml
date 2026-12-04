@@ -1,13 +1,13 @@
 # Builds the news (free public news feeds, no AI) and publishes the site with GitHub Pages.
 # The finished site is pushed to the "gh-pages" branch, which GitHub Pages serves.
-# Runs every 3 hours, on every push to main, and on demand (Actions → Build and publish → Run workflow).
+# Runs every 15 minutes, on every push to main, and on demand (Actions → Build and publish → Run workflow).
 name: Build and publish
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:

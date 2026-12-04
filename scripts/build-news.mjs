@@ -11,6 +11,8 @@ const OUT = new URL("../public/data/", import.meta.url).pathname;
 const SITE = process.env.SITE_URL || "https://raw.githubusercontent.com/benjaminpilotte-ops/newscope/gh-pages";
 const TZ = "America/Toronto";
 const MAX_AGE_DAYS = 10, PER_CAT = 40, READ_PER_CAT = 14, KEEP_DAYS = 30;
+// Simon is here for games first: gaming keeps the most stories and the most reader copies
+const LIMIT = (cat) => cat === "gaming" ? 110 : PER_CAT, READ_LIMIT = (cat) => cat === "gaming" ? 36 : READ_PER_CAT;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 NewScope/2.0";
 
 // Sections and their free news feeds. ca = Canadian source, qc = Québec source.
@@ -25,6 +27,19 @@ export const FEEDS = {
     ["Xbox Wire", "https://news.xbox.com/en-us/feed/"],
     ["Nintendo Life", "https://www.nintendolife.com/feeds/latest"],
     ["Rock Paper Shotgun", "https://www.rockpapershotgun.com/feed"],
+    ["VGC", "https://www.videogameschronicle.com/feed/"],
+    ["Kotaku", "https://kotaku.com/rss"],
+    ["GamesRadar+", "https://www.gamesradar.com/feeds/articletype/news/"],
+    ["Destructoid", "https://www.destructoid.com/feed/"],
+    ["Push Square", "https://www.pushsquare.com/feeds/latest"],
+    ["Pure Xbox", "https://www.purexbox.com/feeds/latest"],
+    ["Gematsu", "https://www.gematsu.com/feed"],
+    ["Insider Gaming", "https://insider-gaming.com/feed/"],
+    ["The Verge Games", "https://www.theverge.com/rss/games/index.xml"],
+    ["Dexerto", "https://www.dexerto.com/feed/"],
+    ["Game Informer", "https://www.gameinformer.com/news.xml"],
+    ["Jeuxvideo.com", "https://www.jeuxvideo.com/rss/rss-news.xml", "qc"],
+    ["Steam News", "https://store.steampowered.com/feeds/news/?l=english"],
   ],
   food: [
     ["Brand Eating", "https://www.brandeating.com/feeds/posts/default?alt=rss"],
@@ -176,10 +191,10 @@ for (const cat of Object.keys(FEEDS)) {
   // newest first, but no more than 3 in a row from the same site, no duplicates
   const list = [], perSource = {};
   for (const it of all) {
-    if (list.length >= PER_CAT) break;
+    if (list.length >= LIMIT(cat)) break;
     const key = it.title.toLowerCase().replace(/\W+/g, " ").trim();
     if (seen.has(it.url) || seen.has(key)) continue;
-    if ((perSource[it.source] = (perSource[it.source] || 0) + 1) > Math.ceil(PER_CAT / 3)) continue;
+    if ((perSource[it.source] = (perSource[it.source] || 0) + 1) > Math.ceil(LIMIT(cat) / (cat === "gaming" ? 6 : 3))) continue;
     seen.add(it.url); seen.add(key); list.push(it);
   }
   categories[cat] = list;
@@ -203,6 +218,11 @@ const BIG_STORES = [
   ["", "NHL", "sport"], ["", "Canadiens de Montréal", "sport", "qc"], ["", "Toronto Maple Leafs", "sport", "ca"], ["", "Ottawa Senators", "sport", "ca"],
   ["", "NBA Raptors", "sport"], ["", "NFL", "sport"], ["", "CFL Alouettes", "sport", "ca"], ["", "MLB Blue Jays", "sport"], ["", "CF Montréal soccer", "sport", "qc"],
   ["", "Premier League", "sport"], ["", "Formula 1", "sport"], ["", "UFC", "sport"], ["", "tennis", "sport"],
+  ["", "upcoming video game release dates", "gaming"], ["", "The Game Awards", "gaming"], ["", "Nintendo Direct", "gaming"], ["", "PlayStation State of Play", "gaming"],
+  ["", "Xbox Game Pass", "gaming"], ["", "PlayStation Plus games", "gaming"], ["", "Steam sale", "gaming"], ["", "Epic Games Store free game", "gaming"],
+  ["", "Pokémon game", "gaming"], ["", "Zelda Mario Nintendo game", "gaming"], ["", "Minecraft", "gaming"], ["", "Roblox", "gaming"], ["", "Valorant League of Legends esports", "gaming"],
+  ["", "Elden Ring FromSoftware", "gaming"], ["", "Battlefield 6", "gaming"], ["", "EA Sports FC NHL game", "gaming"], ["", "Assassin's Creed Ubisoft", "gaming"],
+  ["", "game leak rumor", "gaming"], ["", "video game review", "gaming"], ["", "indie game", "gaming"], ["", "Rockstar Games", "gaming"], ["", "jeux vidéo nouveautés", "gaming", "qc"],
   ["", "GTA 6", "gaming"], ["", "PlayStation PS5", "gaming"], ["", "Xbox", "gaming"], ["", "Nintendo Switch 2", "gaming"], ["", "Steam PC games", "gaming"], ["", "Fortnite", "gaming"], ["", "Call of Duty", "gaming"],
   ["", "Apple iPhone", "tech"], ["", "Samsung Galaxy", "tech"], ["", "Google Pixel Android", "tech"], ["", "Nvidia AMD", "tech"], ["", "ChatGPT OpenAI", "tech"], ["", "Microsoft Windows", "tech"],
   ["", "movie trailer", "movies"], ["", "box office weekend", "movies"], ["", "Netflix new series", "movies"], ["", "Disney+ Marvel", "movies"],
@@ -229,7 +249,7 @@ const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store", flag
     out.push({ id: id(link), title, what: text(tag(b, ["description"]), 320), date: dayOf(new Date(when)), iso: new Date(when).toISOString(),
       source, url: link, image, category: cat, store: name || undefined, ca: flag === "ca" || flag === "qc" || /\.ca$/.test(new URL(link).hostname), qc: flag === "qc" });
   }
-  const kept = out.filter((it) => Date.parse(it.iso) >= minTime && !MONEY_RE.test(it.title + " " + it.what) && !MONEY_MORE.test(it.title + " " + it.what) && !MONEY_HOSTS.test(new URL(it.url).hostname + new URL(it.url).pathname)).sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, 4);
+  const kept = out.filter((it) => Date.parse(it.iso) >= minTime && !MONEY_RE.test(it.title + " " + it.what) && !MONEY_MORE.test(it.title + " " + it.what) && !MONEY_HOSTS.test(new URL(it.url).hostname + new URL(it.url).pathname)).sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, cat === "gaming" ? 6 : 4);
   report.push(`${cat.padEnd(7)} ${String(kept.length).padStart(3)}  Bing: ${q} (${blocks.length} found)`);
   return kept;
 });
@@ -249,7 +269,7 @@ console.log(`targeted searches: ${storeAdded} stories from ${storeNews.filter((r
 await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(OUT + "read", { recursive: true });
 await fs.mkdir(OUT + "daily", { recursive: true });
-const toRead = Object.values(categories).flatMap((l) => l.slice(0, READ_PER_CAT));
+const toRead = Object.entries(categories).flatMap(([c, l]) => l.slice(0, READ_LIMIT(c)));
 let readOk = 0;
 await pool(toRead, 6, async (it) => {
   const { html, finalUrl } = await fetchPage(it.url);

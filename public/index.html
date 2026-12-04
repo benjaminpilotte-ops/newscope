@@ -249,7 +249,7 @@
 <div id="hud" class="mono" aria-hidden="true"></div>
 
 <header class="top layer">
-  <a class="logo" href="#" aria-label="NewScope home"><b>NEWSCOPE</b><span class="mono">// fresh news · every 3 hours</span></a>
+  <a class="logo" href="#" aria-label="NewScope home"><b>NEWSCOPE</b><span class="mono">// fresh news · every 15 minutes</span></a>
   <button class="pill" id="motion" type="button" aria-pressed="false">Pause motion</button>
 </header>
 
@@ -258,7 +258,7 @@
     <div class="hero-in">
       <p class="kicker mono fade">// 01 — what's new, right now · <a href="simon/">made for Simon</a></p>
       <h1 class="fade d2">New<em>Scope</em></h1>
-      <p class="tagline fade d3">The newest games, fast-food menus, store deals, tech, movies, music, sport, cars and Canada news, from the biggest news sites, fresh every few hours.</p>
+      <p class="tagline fade d3">Games first: the newest releases, trailers, updates, deals and leaks. Plus fast food, stores, tech, movies, music, sport, cars and Canada news. From the biggest news sites, updated all day.</p>
       <form id="f" role="search" autocomplete="off" class="fade d4">
         <label for="q" class="sr-only">Search what's new</label>
         <div class="carstage" aria-hidden="true"><canvas id="carcv"></canvas></div>
@@ -326,7 +326,7 @@
 <footer class="layer">
   <canvas id="pfx" aria-hidden="true"></canvas>
   <div class="morphs" id="morphs" role="group" aria-label="Jump to a category"></div>
-  <p>NewScope · Every story comes from the public news feeds of well-known sites and links to its source. New stories every 3 hours.</p>
+  <p>NewScope · Every story comes from the public news feeds of well-known sites and links to its source. New stories every 15 minutes.</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
@@ -334,8 +334,8 @@
 (function(){
   "use strict";
   var CATS = [
-    {id:"all",   label:"Everything", accent:"#ffb35c"},
     {id:"gaming",label:"Gaming",     accent:"#8b6bff"},
+    {id:"all",   label:"Everything", accent:"#ffb35c"},
     {id:"food",  label:"Fast food",  accent:"#ff8a3d"},
     {id:"store", label:"Stores",     accent:"#21d39a"},
     {id:"tech",  label:"Tech",       accent:"#3d7bff"},
@@ -371,7 +371,8 @@
     cats.appendChild(l);
   });
   function category(){ var r = form.querySelector('input[name=cat]:checked'); return r ? r.value : "all"; }
-  var currentCat = "all";
+  var currentCat = "gaming";   // Simon is here for games first
+  root.style.setProperty("--accent", ACC.gaming);
   function useCategory(id){
     if (id === currentCat) return; currentCat = id;
     form.querySelector('input[value="' + id + '"]').checked = true;
@@ -476,11 +477,16 @@
       if (!NEWS) return fail("The news isn't available right now.", text);
       if (MONEY_RE.test(text)) return fail("NewScope doesn't do investing, trading or crypto searches. Try games, food, stores, tech, movies, music, sport, cars or Canada news.", text);
       var r = localSearch(auto ? "" : text, cat, opts);
+      // Gaming is the default section: when it has little on a topic, show the rest of the news too
+      if (!auto && cat === "gaming" && r.items.length < 3) {
+        var wide = localSearch(text, "all", opts);
+        if (wide.items.length > r.items.length || (!r.items.length && wide.close.length > r.close.length)) { wide.widened = true; r = wide; cat = "all"; }
+      }
       setTimeout(function(){ show(r, auto ? "" : text, cat); }, calm ? 0 : 700);
     });
   });
 
-  /* ---------- the news: public news feeds, refreshed every 3 hours (data/news.json) ---------- */
+  /* ---------- the news: public news feeds, refreshed every 15 minutes (data/news.json) ---------- */
   var NEWS = null;
   var newsReady = fetch("data/news.json", { cache:"no-cache" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ NEWS = j; return j; }).catch(function(){ return null; });
   var MONEY_RE = /\b(invest\w*|investi\w*|placement\w*|trading|traders?|day ?trad\w*|crypto\w*|bitcoin|btc|ethereum|dogecoin|solana|altcoin\w*|blockchain|nft\w*|memecoin\w*|stocks|stock market|share prices?|bourse|nasdaq|nyse|tsx|s&p|dow jones|etfs?|forex|dividend\w*|portfolio|hedge funds?|ipos?|penny stocks?|rrsp|reer|tfsa|celi|brokerage|robinhood|wealthsimple|questrade|coinbase|binance|kraken)\b/i;
@@ -651,6 +657,7 @@
       });
       if (n > 1 && norm(it.title).indexOf(phrase) >= 0) score += 8;
       if (catWords[it.category]) score += 5;
+      if (it.category === "gaming") score += 4;
       var age = (now - new Date(it.iso || it.date)) / 864e5;
       score += age < 1 ? 3 : age < 2 ? 2 : age < 4 ? 1 : 0;
       var row = { it:it, score:score + got * 10, hits:hits, iso:it.iso || it.date };
@@ -677,7 +684,7 @@
   // what people are talking about: names that show up in many of the last two days' titles
   function trending(cat, max){
     var cut = localDay(Date.now() - 864e5), proper = {}, count = {}, form = {};
-    var COMMON = /^(the|this|that|what|why|how|new|first|after|with|from|will|your|here|says|over|into|year|week|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|black|il|elle|les|des|une|pour|avec|dans|sur|est|qui|que|plus|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/i;
+    var COMMON = /^(the|this|that|what|why|how|new|first|after|with|from|will|your|here|says|over|into|year|week|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|black|canadian|canadians|il|elle|les|des|une|pour|avec|dans|sur|est|qui|que|plus|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/i;
     var list = buildPool().filter(function(it){ return it.date >= cut && (cat === "all" || it.category === cat); });
     var lower = {};
     buildPool().forEach(function(it){ (it.title + " " + it.what).replace(/(^|[^\p{L}])(\p{Ll}[\p{L}'’-]*)/gu, function(m, a, w){ lower[stem(norm(w))] = 1; return m; }); });
@@ -746,6 +753,7 @@
     statusEl.textContent = "// " + total + (total === 1 ? " story" : " stories") + (RES.closeOnly ? " that come close" : "") + where + when;
     var head = "";
     if (r.fixed.length) head += '<p class="fixnote">Showing results for <b>' + esc(r.fixed.reduce(function(t, f){ return t.replace(new RegExp(f[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), f[1]); }, text)) + '</b> (you typed “' + esc(text) + '”)</p>';
+    if (r.widened) head += '<p class="fixnote">Not much about this in gaming, so here is all the news about it.</p>';
     if (RES.closeOnly) head += '<p class="fixnote">No story has all of “' + esc(text) + '”. These have some of the words.</p>';
     manifesto(text && r.words.length ? total + (total === 1 ? " story" : " stories") + " about “" + text + "”" : "The newest in " + (cat === "all" ? "everything" : LABEL[cat].toLowerCase()) + (r.when ? " " + WHEN_LABEL[r.when] : " right now"));
     var bar = '<li class="rbar">' + head + '<div class="sortbar mono" role="group" aria-label="Order">' +
@@ -775,6 +783,12 @@
     return '<span class="tile tsh' + t[0] + '" style="background-size:' + T.cols * 100 + '% ' + t[3] * 100 + '%;background-position:' + (t[1] / (T.cols - 1) * 100) + '% ' + (t[3] > 1 ? t[2] / (t[3] - 1) * 100 : 0) + '%"></span>';
   }
   window.tileHTML = tileHTML;
+  function when(it){
+    var t = Date.parse(it.iso || ""), m = (Date.now() - t) / 6e4;
+    if (!isFinite(m) || m < -60) return it.date ? dayWord(it.date) : "";
+    if (m < 1) return "Just now"; if (m < 60) return Math.round(m) + " min ago"; if (m < 24 * 60) return Math.round(m / 60) + " h ago";
+    return dayWord(it.date);
+  }
   function dayWord(d){ var t = localDay(Date.now()), y = localDay(Date.now() - 864e5); return d === t ? "Today" : d === y ? "Yesterday" : new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { month:"short", day:"numeric" }); }
   function cardsHTML(items){
     rememberItems(items);
@@ -785,7 +799,7 @@
         '<div class="obj' + (photo || tile ? ' has-photo' : '') + '" aria-hidden="true"><span class="idx mono">// ' + String(i + 1).padStart(2, "0") + '</span>' +
           (photo ? '<img class="photo" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb="' + c + '" src="' + esc(photo) + '">' : tile ? tile : (src ? '<img alt="" src="' + src + '">' : '')) + '</div>' +
         '<div class="body"><div class="label mono">' + (it.checked ? '<b class="ok" title="Checked against the source page">✓ Checked</b>' : '') +
-        '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(dayWord(it.date)) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
+        '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.iso || it.date) + '" title="' + esc(it.iso ? new Date(it.iso).toLocaleString() : it.date) + '">' + esc(when(it)) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         (it.popular ? '<span class="pop mono"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
         (it.brand ? '<p class="brand mono">' + esc(it.brand) + '</p>' : '') +
         '<h3>' + hl(it.title, HITS[it.url]) + '</h3><p class="what">' + hl(it.what, HITS[it.url]) + '</p>' +
@@ -803,8 +817,8 @@
   /* ---------- "Big right now": the checked feed ---------- */
   var feed = null, sceneReady = false;
   function ago(iso){
-    var h = Math.round((Date.now() - new Date(iso)) / 36e5);
-    return h < 1 ? "less than an hour ago" : h < 48 ? h + " hour" + (h > 1 ? "s" : "") + " ago" : Math.round(h / 24) + " days ago";
+    var m = Math.round((Date.now() - new Date(iso)) / 6e4), h = Math.round(m / 60);
+    return m < 1 ? "just now" : m < 60 ? m + " minute" + (m > 1 ? "s" : "") + " ago" : h < 48 ? h + " hour" + (h > 1 ? "s" : "") + " ago" : Math.round(h / 24) + " days ago";
   }
   // newest first, stories with a photo a little higher
   function top(list, n){ return list.slice(0, n * 2).map(function(it, i){ return { it:it, k:i - (it.image ? 3 : 0) }; }).sort(function(a, b){ return a.k - b.k; }).slice(0, n).map(function(x){ return x.it; }); }
@@ -818,14 +832,14 @@
         lists.forEach(function(l){ if (l.length && items.length < 16) items.push(l.shift()); });
     } else items = top((feed.categories || {})[cat] || [], 8);
     $("nowMeta").textContent = feed.updatedAt
-      ? "The newest from " + feed.sources + " news sites · updated " + ago(feed.updatedAt) + " · new stories every 3 hours"
+      ? "The newest from " + feed.sources + " news sites · updated " + ago(feed.updatedAt) + " · new stories every 15 minutes"
       : "The first update hasn't run yet. Come back soon.";
     feedGrid.innerHTML = items.length ? cardsHTML(items) : (feed.updatedAt ? '<li class="notice">Nothing new in this section right now. Try a search above.</li>' : "");
     reveal(feedGrid); updateHud();
   }
   newsReady.then(function(j){
     if (!j) throw 0; feed = j; renderFeed();
-    var hot = trending("all", 7);
+    var hot = trending("gaming", 5); trending("all", 8).forEach(function(w){ if (hot.length < 8 && hot.indexOf(w) < 0) hot.push(w); });
     if (hot.length) { $("hot").innerHTML = "Hot right now: " + hot.map(function(w){ return '<button type="button" class="qchip link" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(" "); $("hot").hidden = false; }
   }).catch(function(){ $("nowMeta").textContent = "The news isn't available right now. Try again in a minute."; });
 
@@ -842,11 +856,11 @@
     timer = setTimeout(close, 4200);
     newsReady.then(function(j){
       if (!j) return;
-      var cats = j.categories || {}, total = 0, fresh = 0, cut = last || Date.now() - 864e5;
-      Object.keys(cats).forEach(function(k){ cats[k].forEach(function(it){ total++; if (Date.parse(it.iso) > cut) fresh++; }); });
-      $("welcomeSub").textContent = last
-        ? (fresh ? fresh + " new " + (fresh === 1 ? "story" : "stories") + " since your last visit." : "You're all caught up. Here's the newest.")
-        : fresh + " new stories today, from " + (j.sources || "dozens of") + " news sites.";
+      var cats = j.categories || {}, games = 0, other = 0, cut = last || Date.now() - 864e5;
+      Object.keys(cats).forEach(function(k){ cats[k].forEach(function(it){ if (Date.parse(it.iso) > cut) { if (k === "gaming") games++; else other++; } }); });
+      $("welcomeSub").textContent = (games || other)
+        ? games + " new gaming " + (games === 1 ? "story" : "stories") + (other ? " and " + other + " in other news" : "") + (last ? " since your last visit." : " today.")
+        : "You're all caught up. Here's the newest in games.";
     });
   })();
 
@@ -855,7 +869,7 @@
   try { lastSeen = localStorage.getItem("ns-last-day") || ""; } catch (e) {}
   function isoToday(){ return localDay(Date.now()); }
   function longDate(d){ return new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" }); }
-  function updateTimes(){ return "every 3 hours"; }
+  function updateTimes(){ return "every 15 minutes"; }
   function renderDay(){
     var list = $("todayList"), d = day;
     if (!d || !d.date){
@@ -875,7 +889,7 @@
       var fresh = it.date && it.date === d.date ? "New today" : it.fresh ? "New" : (lastSeen && it.date && it.date > lastSeen ? "Since your last visit" : "");
       var tl = tileHTML(it);
       return '<li style="--c:' + ACC[c] + '">' + (tl ? '<div class="dthumb" aria-hidden="true">' + tl + '</div>' : '') + '<div class="tagrow"><span class="tag">' + esc(LABEL[c] || it.category) + '</span>' +
-        (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(dayWord(it.date)) + '</time>' : '') +
+        (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.iso || it.date) + '">' + esc(when(it)) + '</time>' : '') +
         (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         '<h3><a data-read="' + esc(it.url) + '" href="' + readHref(it) + '">' + esc(it.title) + '</a></h3>' +
         '<p>' + esc(it.what) + '</p></li>';

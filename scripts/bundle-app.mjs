@@ -40,7 +40,7 @@ rep('function readHref(it){ return "read.html?id=" + encodeURIComponent(it.id ||
 // no separate Simon page here: the car is on the main page
 rep('$("simonLink").hidden = id !== "cars";', '$("simonLink").hidden = true;');
 s = s.replace(/<link rel="manifest"[^>]*>\n/, "").replace(/<link rel="apple-touch-icon"[^>]*>\n/, "").replace(/href="simon\/"/g, 'href="#"');
-s = s.split("every 3 hours").join("several times a day");
+s = s.split("every 15 minutes").join("every hour");
 
 // story pictures: a few packed sheets (see thumbs.mjs), one class per sheet
 let thumbs = null, sheetCss = "";

@@ -8,7 +8,7 @@ import sharp from "sharp";
 
 const P = new URL("../public/", import.meta.url).pathname;
 const OUT = P + "data/thumbs/";
-const W = 320, H = 180, COLS = 8, ROWS = 6, PER = COLS * ROWS, MAX = 720;
+const W = 288, H = 162, COLS = 8, ROWS = 6, PER = COLS * ROWS, MAX = 900;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 NewScopeReader/2.0";
 
 const LOOK = {
@@ -33,13 +33,13 @@ function card(it) {
   const [label, a, b] = LOOK[it.category] || ["News", "#ffb35c", "#4a3418"];
   const lines = wrap(it.title.replace(/\s+/g, " "), 24, 3);
   const y0 = 92 - (lines.length - 1) * 13;
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 320 180">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="#14110e"/></linearGradient>
   <radialGradient id="r" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient></defs>
-  <rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#r)"/>
+  <rect width="320" height="180" fill="url(#g)"/><rect width="320" height="180" fill="url(#r)"/>
   <circle cx="40" cy="30" r="70" fill="none" stroke="${a}" stroke-opacity=".35" stroke-width="10"/>
-  <rect x="${W - 36 - label.length * 8.6}" y="16" rx="10" width="${label.length * 8.6 + 20}" height="22" fill="${a}"/>
-  <text x="${W - 26 - label.length * 8.6}" y="32" font-family="DejaVu Sans" font-weight="bold" font-size="13" fill="#14110e">${xml(label.toUpperCase())}</text>
+  <rect x="${320 - 36 - label.length * 8.6}" y="16" rx="10" width="${label.length * 8.6 + 20}" height="22" fill="${a}"/>
+  <text x="${320 - 26 - label.length * 8.6}" y="32" font-family="DejaVu Sans" font-weight="bold" font-size="13" fill="#14110e">${xml(label.toUpperCase())}</text>
   ${lines.map((l, i) => `<text x="16" y="${y0 + i * 26}" font-family="DejaVu Sans" font-weight="bold" font-size="19" fill="#fff">${xml(l)}</text>`).join("")}
   <text x="16" y="166" font-family="DejaVu Sans" font-size="12" fill="#fff" fill-opacity=".7">${xml(it.source || "")}</text>
 </svg>`);
