@@ -9,11 +9,39 @@
 import { env, clientIp, sha256, db, rateLimit, claude, explainError, logProblem } from "../lib/util.mjs";
 import { addImages } from "../lib/images.mjs";
 
-const CATEGORIES = ["all", "gaming", "food", "store", "tech", "movies", "music", "sport"];
+const CATEGORIES = ["all", "gaming", "food", "store", "tech", "movies", "music", "sport", "cars", "canada"];
+
+// Search options. Only these exact values are accepted (nothing free-form reaches the prompt).
+// Each option: [label shown to Claude], and which sections it belongs to ("*" = every section).
+export const OPTIONS = {
+  when:     { for: "*", label: "Time", values: { today: "only from the last 2 days", week: "only from the last 7 days", month: "only from the last 30 days" } },
+  where:    { for: "*", label: "Region", values: { canada: "Canada: prefer Canadian sources, availability and prices in CAD", quebec: "Quebec, Canada: Quebec and Canadian sources (French sources are fine), prices in CAD", usa: "the United States", europe: "Europe" } },
+  platform: { for: "gaming", label: "Platform", values: { pc: "PC (Steam, Epic)", ps5: "PlayStation 5", xbox: "Xbox Series X|S and Game Pass", switch: "Nintendo Switch and Switch 2", mobile: "mobile (iPhone and Android)", vr: "VR headsets" } },
+  gtype:    { for: "gaming", label: "What", values: { releases: "new game releases", updates: "big updates, patches and new seasons", deals: "game deals, sales and free games", upcoming: "upcoming games, announcements and trailers", esports: "esports and gaming events", hardware: "consoles, controllers and PC gaming hardware" } },
+  genre:    { for: "gaming", label: "Genre", values: { shooter: "shooters", rpg: "RPGs", sports: "sports games", racing: "racing games", battleroyale: "battle royale", horror: "horror", adventure: "action-adventure", strategy: "strategy", indie: "indie games", family: "family and kids games" } },
+  store:    { for: "store", label: "Store", values: { amazon: "Amazon", walmart: "Walmart", costco: "Costco", bestbuy: "Best Buy", canadiantire: "Canadian Tire", ikea: "IKEA", apple: "Apple Store", nike: "Nike", sephora: "Sephora", lego: "LEGO", dollarama: "Dollarama", winners: "Winners / HomeSense", target: "Target", gamestop: "GameStop / EB Games", simons: "Simons", shein: "Shein", temu: "Temu" } },
+  stype:    { for: "store", label: "What", values: { deals: "sales, deals, flyers and promo codes", drops: "new products and limited drops", openings: "store openings and closings", recalls: "product recalls", prices: "price changes" } },
+  product:  { for: "store", label: "Products", values: { electronics: "electronics", clothing: "clothing and shoes", home: "home and furniture", beauty: "beauty", toys: "toys and games", grocery: "groceries", outdoor: "sports and outdoor" } },
+  carbrand: { for: "cars", label: "Brand", values: { toyota: "Toyota", honda: "Honda", ford: "Ford", chevrolet: "Chevrolet / GM", tesla: "Tesla", hyundai: "Hyundai", kia: "Kia", nissan: "Nissan", infiniti: "Infiniti", subaru: "Subaru", mazda: "Mazda", bmw: "BMW", mercedes: "Mercedes-Benz", audi: "Audi", porsche: "Porsche", ferrari: "Ferrari", volkswagen: "Volkswagen" } },
+  ctype:    { for: "cars", label: "What", values: { models: "new models and reveals", recalls: "recalls", ev: "electric and hybrid cars", deals: "prices, deals and incentives", racing: "motorsport (F1, NASCAR, rally)", reviews: "reviews and tests", mods: "tuning, mods and car culture" } },
+};
+// keep only known options that belong to this section
+function cleanOptions(raw, category) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [k, o] of Object.entries(OPTIONS)) {
+    const v = raw[k];
+    if (typeof v === "string" && o.values[v] && (o.for === "*" || o.for === category)) out[k] = v;
+  }
+  return out;
+}
+function describeOptions(opts) {
+  return Object.entries(opts).map(([k, v]) => `- ${OPTIONS[k].label}: ${OPTIONS[k].values[v]}`).join("\n");
+}
 const CACHE_SECONDS = 6 * 60 * 60;
 
 const SYSTEM = `You are the search engine behind a public website search bar.
-The visitor wants to discover what is NEW right now. Use the web_search tool (2 to 4 searches) to find recent, real items: new game releases or updates, new fast-food menu items or restaurant openings, new stores, products, launches, events, etc.
+The visitor wants to discover what is NEW right now. Use the web_search tool (2 to 4 searches) to find recent, real items: new game releases or updates, new fast-food menu items or restaurant openings, new stores, products and deals, new cars and car news, news from Canada, launches, events, etc.
 
 Rules:
 - Only report things you found in search results during this request. Never invent items, prices, dates or links.
@@ -23,8 +51,9 @@ Rules:
 - Reply in the visitor's language.
 
 Final answer: ONLY a JSON object, no prose, in this shape:
-{"summary":"one sentence","items":[{"title":"","category":"gaming|food|store|tech|movies|music|sport|other","what":"one or two plain sentences","date":"YYYY-MM-DD or empty","source":"site name","url":"https://..."}]}
-Give 4 to 8 items.`;
+{"summary":"one sentence","items":[{"title":"","category":"gaming|food|store|tech|movies|music|sport|cars|canada|other","what":"one or two plain sentences","date":"YYYY-MM-DD or empty","source":"site name","url":"https://..."}]}
+Give 4 to 8 items.
+If the visitor chose filters, every item must match ALL of them (platform, store, brand, region, time...). Fewer matching items are better than items that don't match.`;
 
 function sameSite(req) {
   const o = req.headers.get("origin"); const host = new URL(req.url).host;
@@ -62,7 +91,9 @@ export default async (req, context) => {
 
     // Same question in the last 6 hours -> reuse the answer (fast and free,
     // and it does not count toward the limit).
-    const cacheKey = `search-cache/${sha256(category + "|" + q.toLowerCase())}`;
+    const opts = cleanOptions(b.opts, category);
+    const optsKey = Object.keys(opts).sort().map((k) => k + "=" + opts[k]).join("&");
+    const cacheKey = `search-cache/${sha256(category + "|" + q.toLowerCase() + "|" + optsKey)}`;
     const cached = await db().get(cacheKey, { type: "json" });
     if (cached && Date.now() - cached.at < CACHE_SECONDS * 1000) { await save(jobId, { status: "done", ...cached.result, cached: true }); return; }
 
@@ -78,7 +109,7 @@ export default async (req, context) => {
     const today = new Date().toISOString().slice(0, 10);
     const messages = [{
       role: "user",
-      content: `Today is ${today}. Category: ${category}.\nSearch: ${q}`,
+      content: `Today is ${today}. Category: ${category}.\nSearch: ${q}` + (optsKey ? `\nFilters chosen by the visitor (follow them strictly):\n${describeOptions(opts)}` : ""),
     }];
 
     let res; const seenUrls = new Set();
@@ -90,7 +121,7 @@ export default async (req, context) => {
         fallbacks: "default",
         output_config: { effort: "low" },
         system: SYSTEM,
-        tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 4 }],
+        tools: [{ type: "web_search_20250305", name: "web_search", max_uses: optsKey ? 5 : 4 }],
         messages,
       });
       collectUrls(res.content, seenUrls);
@@ -120,7 +151,7 @@ export default async (req, context) => {
     }
     await save(jobId, { status: "running", step: "images" });
     await addImages(items);
-    const result = { summary: clip(data.summary, 300), items, q, category };
+    const result = { summary: clip(data.summary, 300), items, q, category, opts };
     await save(jobId, { status: "done", ...result });
     if (items.length) await db().setJSON(cacheKey, { at: Date.now(), result });
   } catch (err) {

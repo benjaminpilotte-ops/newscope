@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NewScope: find what's new, live in 3D</title>
-<meta name="description" content="NewScope: what's new and big right now in gaming, fast food, stores, tech, movies, music and sport. AI searches the live web, checks every source, and shows it in 3D.">
+<meta name="description" content="NewScope: what's new and big right now in gaming, fast food, stores, tech, movies, music, sport, cars and Canada, with a daily what's-new brief. AI searches the live web, checks every source, and shows it in 3D.">
 <meta name="theme-color" content="#1c1916">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%229%22 fill=%22none%22 stroke=%22%23ffb35c%22 stroke-width=%224%22/%3E%3Cpath d=%22M21 21l7 7%22 stroke=%22%23ffb35c%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,6 +89,34 @@
   .chip input:checked + span{background:var(--accent);color:var(--bg);border-color:var(--accent)}
   .chip input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
   .ideas{margin:14px 0 0;color:var(--soft);font-size:.88rem}
+  /* more search options */
+  .opts{margin:12px 0 0}
+  .opts summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:.72rem;padding:7px 14px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .opts summary::-webkit-details-marker{display:none}
+  .opts summary::before{content:"+";font-weight:700}
+  .opts[open] summary::before{content:"–"}
+  .opts summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  #optsCount:not(:empty){background:var(--accent);color:var(--bg);border-radius:999px;padding:1px 7px}
+  .optgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 8px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .optgrid label{display:flex;flex-direction:column;gap:5px;font:600 .66rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+  .optgrid select{appearance:none;-webkit-appearance:none;font:600 .9rem var(--body);color:var(--ink);background:rgba(0,0,0,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23f2e9dd'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid rgba(242,233,221,.3);border-radius:10px;padding:8px 26px 8px 10px;cursor:pointer}
+  .optgrid select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .optgrid select.set{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .optgrid select option{background:#1c1916;color:#f2e9dd}
+  .optreset{background:none;border:0;color:var(--soft);cursor:pointer;font-size:.68rem;text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
+  /* what's new today */
+  .daynav{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+  .daynav button:disabled{opacity:.35;cursor:default}
+  .brief{font:600 clamp(1.1rem,2.1vw,1.5rem)/1.45 var(--body);max-width:900px;margin:0 0 12px}
+  .daylist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .daylist li{position:relative;padding:16px 18px 16px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-left:4px solid var(--c,var(--accent))}
+  .daylist .tagrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 .64rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 6px}
+  .daylist .tag{color:var(--c,var(--accent))}
+  .daylist .new{background:var(--accent);color:var(--bg);border-radius:999px;padding:1px 7px}
+  .daylist h3{font:700 1.02rem/1.3 var(--body);margin:0 0 6px}
+  .daylist h3 a{color:var(--ink);text-decoration:none}
+  .daylist h3 a:hover,.daylist h3 a:focus-visible{text-decoration:underline}
+  .daylist p{margin:0;color:var(--soft);font-size:.9rem}
   .ideas button{background:none;border:0;color:var(--ink);cursor:pointer;font:600 .88rem var(--body);text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
   .scroll{margin-top:34px;color:var(--soft)}
   .simon{display:inline-block;margin-top:14px;text-decoration:none;background:var(--accent);color:var(--bg);border-color:var(--accent)}
@@ -180,7 +208,7 @@
     <div class="hero-in">
       <p class="kicker mono fade">// 01 — what's new, right now · <a href="/simon/">made for Simon</a></p>
       <h1 class="fade d2">New<em>Scope</em></h1>
-      <p class="tagline fade d3">The newest games, fast-food menus, store drops, tech, movies, music and sport, from the biggest names. AI searches the live web for you.</p>
+      <p class="tagline fade d3">The newest games, fast-food menus, store deals, tech, movies, music, sport, cars and Canada news, from the biggest names. AI searches the live web for you.</p>
       <form id="f" role="search" autocomplete="off" class="fade d4">
         <label for="q" class="sr-only">Search what's new</label>
         <div class="carstage" aria-hidden="true"><canvas id="carcv"></canvas></div>
@@ -190,12 +218,19 @@
           <button class="go" id="go" type="submit">Search</button>
         </div>
         <fieldset id="cats"><legend>Category</legend></fieldset>
+        <details class="opts" id="opts">
+          <summary class="mono">More options <span id="optsCount"></span></summary>
+          <div class="optgrid" id="optsBody"></div>
+          <button type="button" class="optreset mono" id="optsReset">Clear options</button>
+        </details>
         <a class="simon pill" id="simonLink" href="/simon/" hidden>▶ See Simon's G35 live</a>
         <p class="ideas" id="qhint">Leave it empty and press Search: you get the newest news for the section you pick.</p>
         <p class="ideas">Try:
           <button type="button" data-q="new video game releases this week" data-c="gaming">new games this week</button>
           <button type="button" data-q="new fast food menu items" data-c="food">new fast-food items</button>
           <button type="button" data-q="new store openings and product drops" data-c="store">new stores</button>
+          <button type="button" data-q="new car models and reveals" data-c="cars">new cars</button>
+          <button type="button" data-q="the biggest news in Canada today" data-c="canada">Canada today</button>
         </p>
       </form>
       <p class="scroll mono fade d4">↓ scroll to fly through what's big right now</p>
@@ -208,8 +243,20 @@
     <ul class="gallery" id="grid"></ul>
   </section>
 
+  <section id="today" class="panelwrap" aria-labelledby="todayTitle">
+    <p class="mono kicker">// 02 — every day</p>
+    <h2 class="sect" id="todayTitle">What's new <span id="todayWhen">today</span></h2>
+    <div class="daynav">
+      <button type="button" class="pill" id="dayPrev">← Day before</button>
+      <button type="button" class="pill" id="dayNext" disabled>Day after →</button>
+    </div>
+    <p class="brief" id="todayBrief">Loading today's news…</p>
+    <p class="meta mono" id="todayMeta"></p>
+    <ul class="daylist" id="todayList"></ul>
+  </section>
+
   <section id="now" class="panelwrap" aria-labelledby="nowTitle">
-    <p class="mono kicker">// 02 — big right now</p>
+    <p class="mono kicker">// 03 — big right now</p>
     <h2 class="sect" id="nowTitle">Big right now <span id="nowCat">everywhere</span></h2>
     <p class="meta" id="nowMeta">Loading what's new…</p>
     <ul class="gallery" id="feedGrid"></ul>
@@ -234,7 +281,9 @@
     {id:"tech",  label:"Tech",       accent:"#3d7bff"},
     {id:"movies",label:"Movies",     accent:"#ff4d6d"},
     {id:"music", label:"Music",      accent:"#ff5fd2"},
-    {id:"sport", label:"Sport",      accent:"#f5b800"}
+    {id:"sport", label:"Sport",      accent:"#f5b800"},
+    {id:"cars",  label:"Cars",       accent:"#5fd0ff"},
+    {id:"canada",label:"Canada",     accent:"#ff4f4f"}
   ];
   var ACC = {}, LABEL = {}; CATS.forEach(function(c){ ACC[c.id] = c.accent; LABEL[c.id] = c.label; });
   var $ = function(id){ return document.getElementById(id); };
@@ -267,9 +316,43 @@
     if (id === currentCat) return; currentCat = id;
     form.querySelector('input[value="' + id + '"]').checked = true;
     root.style.setProperty("--accent", ACC[id] || ACC.all);
-    $("simonLink").hidden = id !== "gaming";
+    $("simonLink").hidden = id !== "cars";
+    renderOptions(id);
     world.burst(); world.setShape(id); renderFeed(); updateHud();
   }
+
+  /* ---------- more search options (the server accepts only these values) ---------- */
+  var OPTS = [
+    {k:"when",     for:"*",      label:"When",     v:[["","Any time"],["today","Today"],["week","This week"],["month","This month"]]},
+    {k:"where",    for:"*",      label:"Where",    v:[["","Worldwide"],["canada","Canada"],["quebec","Québec"],["usa","USA"],["europe","Europe"]]},
+    {k:"platform", for:"gaming", label:"Platform", v:[["","Any platform"],["pc","PC"],["ps5","PlayStation 5"],["xbox","Xbox / Game Pass"],["switch","Nintendo Switch / 2"],["mobile","Mobile"],["vr","VR"]]},
+    {k:"gtype",    for:"gaming", label:"What",     v:[["","Everything"],["releases","New releases"],["updates","Updates & seasons"],["deals","Deals & free games"],["upcoming","Upcoming & trailers"],["esports","Esports & events"],["hardware","Consoles & hardware"]]},
+    {k:"genre",    for:"gaming", label:"Genre",    v:[["","Any genre"],["shooter","Shooter"],["rpg","RPG"],["sports","Sports"],["racing","Racing"],["battleroyale","Battle royale"],["horror","Horror"],["adventure","Action-adventure"],["strategy","Strategy"],["indie","Indie"],["family","Family & kids"]]},
+    {k:"store",    for:"store",  label:"Store",    v:[["","Any store"],["amazon","Amazon"],["walmart","Walmart"],["costco","Costco"],["bestbuy","Best Buy"],["canadiantire","Canadian Tire"],["ikea","IKEA"],["apple","Apple Store"],["nike","Nike"],["sephora","Sephora"],["lego","LEGO"],["dollarama","Dollarama"],["winners","Winners / HomeSense"],["target","Target"],["gamestop","GameStop / EB Games"],["simons","Simons"],["shein","Shein"],["temu","Temu"]]},
+    {k:"stype",    for:"store",  label:"What",     v:[["","Everything"],["deals","Sales & deals"],["drops","New products & drops"],["openings","Openings & closings"],["recalls","Recalls"],["prices","Price changes"]]},
+    {k:"product",  for:"store",  label:"Products", v:[["","Any product"],["electronics","Electronics"],["clothing","Clothing & shoes"],["home","Home & furniture"],["beauty","Beauty"],["toys","Toys & games"],["grocery","Groceries"],["outdoor","Sports & outdoor"]]},
+    {k:"carbrand", for:"cars",   label:"Brand",    v:[["","Any brand"],["toyota","Toyota"],["honda","Honda"],["ford","Ford"],["chevrolet","Chevrolet / GM"],["tesla","Tesla"],["hyundai","Hyundai"],["kia","Kia"],["nissan","Nissan"],["infiniti","Infiniti"],["subaru","Subaru"],["mazda","Mazda"],["bmw","BMW"],["mercedes","Mercedes-Benz"],["audi","Audi"],["porsche","Porsche"],["ferrari","Ferrari"],["volkswagen","Volkswagen"]]},
+    {k:"ctype",    for:"cars",   label:"What",     v:[["","Everything"],["models","New models"],["recalls","Recalls"],["ev","Electric & hybrid"],["deals","Prices & deals"],["racing","Motorsport"],["reviews","Reviews"],["mods","Mods & car culture"]]}
+  ];
+  var optState = {}, optsBody = $("optsBody");
+  function shownOpts(cat){ return OPTS.filter(function(o){ return o.for === "*" || o.for === cat; }); }
+  function renderOptions(cat){
+    optsBody.innerHTML = shownOpts(cat).map(function(o){
+      return '<label>' + o.label + '<select data-k="' + o.k + '"' + (optState[o.k] ? ' class="set"' : '') + '>' + o.v.map(function(v){
+        return '<option value="' + v[0] + '"' + (optState[o.k] === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join("") + '</select></label>';
+    }).join("");
+    countOptions();
+  }
+  function chosenOpts(){ var o = {}; shownOpts(currentCat).forEach(function(d){ if (optState[d.k]) o[d.k] = optState[d.k]; }); return o; }
+  function optsText(){ return shownOpts(currentCat).filter(function(d){ return optState[d.k]; }).map(function(d){
+    return d.v.filter(function(v){ return v[0] === optState[d.k]; })[0][1]; }).join(" · "); }
+  function countOptions(){ var n = Object.keys(chosenOpts()).length; $("optsCount").textContent = n ? String(n) : ""; }
+  optsBody.addEventListener("change", function(e){
+    var sel = e.target.closest("select"); if (!sel) return;
+    optState[sel.dataset.k] = sel.value; sel.classList.toggle("set", !!sel.value); countOptions();
+  });
+  $("optsReset").addEventListener("click", function(){ optState = {}; renderOptions(currentCat); });
+  renderOptions(currentCat);
   cats.addEventListener("change", function(){ useCategory(category()); });
   document.querySelectorAll(".ideas button").forEach(function(b){
     b.addEventListener("click", function(){ q.value = b.dataset.q; useCategory(b.dataset.c); form.requestSubmit(); });
@@ -295,17 +378,18 @@
     if (busy) return;
     var cat = category(), text = q.value.trim(), auto = text.length < 2;
     // nothing typed: search the newest news of the chosen section
-    if (auto) text = cat === "all" ? "the biggest new things right now everywhere" : "the newest " + LABEL[cat].toLowerCase() + " news right now";
+    if (auto) text = cat === "all" ? "the biggest new things right now everywhere" : cat === "canada" ? "the biggest news in Canada right now" : "the newest " + LABEL[cat].toLowerCase() + " news right now";
+    var opts = chosenOpts(), filt = optsText();
     busy = true; go.disabled = true;
     $("results").hidden = false; grid.innerHTML = ""; summary.innerHTML = "";
-    statusEl.textContent = auto ? "// getting the newest in " + LABEL[cat].toLowerCase() + "… up to a minute"
-                                : "// scanning the web for “" + text + "”… up to a minute";
+    statusEl.textContent = (auto ? "// getting the newest in " + LABEL[cat].toLowerCase() : "// scanning the web for “" + text + "”") +
+                           (filt ? " · " + filt : "") + "… up to a minute";
     useCategory(cat); setSearching(true);
 
     if (location.protocol === "file:") { return fail("Live search runs when this page is on your Netlify site.", text); }
     var id = uuid(), tries = 0;
     fetch("/api/search-run", { method:"POST", headers:{"content-type":"application/json","x-ns":"1"},
-      body: JSON.stringify({ jobId:id, q:text, category:cat }) })
+      body: JSON.stringify({ jobId:id, q:text, category:cat, opts:opts }) })
     .then(function(r){ if (r.status === 404) throw new Error("not-deployed"); poll(); })
     .catch(function(err){ fail(err.message === "not-deployed" ? "Live search isn't switched on for this site yet." : "Can't reach the search service.", text); });
 
@@ -395,6 +479,47 @@
   fetch("/api/feed").then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j) throw 0; feed = j; renderFeed();
   }).catch(function(){ $("nowMeta").textContent = "The live feed isn't available right now."; });
+
+  /* ---------- "What's new today": a brief + highlights every day, with the days before ---------- */
+  var day = null, lastSeen = "";
+  try { lastSeen = localStorage.getItem("ns-last-day") || ""; } catch (e) {}
+  function isoToday(){ return new Date().toISOString().slice(0, 10); }
+  function longDate(d){ return new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" }); }
+  function updateTimes(){ // the feed refreshes at 05:00 and 17:00 UTC: show them in the visitor's time
+    return [5, 17].map(function(h){ var d = new Date(); d.setUTCHours(h, 0, 0, 0); return d.toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" }); }).join(" and ");
+  }
+  function renderDay(){
+    var list = $("todayList"), d = day;
+    if (!d || !d.date){
+      $("todayWhen").textContent = "today"; $("todayBrief").textContent = "The first daily update hasn't run yet. It runs every day at " + updateTimes() + ".";
+      $("todayMeta").textContent = ""; list.innerHTML = ""; $("dayPrev").disabled = $("dayNext").disabled = true; return;
+    }
+    var i = d.dates.indexOf(d.date), isToday = d.date === isoToday();
+    $("todayWhen").textContent = isToday ? "today" : longDate(d.date);
+    $("dayPrev").disabled = i < 0 || i >= d.dates.length - 1;
+    $("dayNext").disabled = i <= 0;
+    $("todayBrief").textContent = d.brief || "Here are the day's highlights.";
+    $("todayMeta").textContent = longDate(d.date) + " · " + (d.items || []).length + " highlights, checked against their sources" +
+      (d.updatedAt ? " · updated " + ago(d.updatedAt) : "") + " · new every day at " + updateTimes();
+    list.innerHTML = (d.items || []).map(function(it){
+      var c = ACC[it.category] ? it.category : "all";
+      var fresh = it.date && it.date === d.date ? "New today" : it.fresh ? "New" : (lastSeen && it.date && it.date > lastSeen ? "Since your last visit" : "");
+      return '<li style="--c:' + ACC[c] + '"><div class="tagrow"><span class="tag">' + esc(LABEL[c] || it.category) + '</span>' +
+        (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(it.date) + '</time>' : '') +
+        (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
+        '<h3><a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(it.title) + '<span class="sr-only"> (opens in a new tab)</span></a></h3>' +
+        '<p>' + esc(it.what) + '</p></li>';
+    }).join("");
+  }
+  function loadDay(date){
+    fetch("/api/daily" + (date ? "?date=" + encodeURIComponent(date) : "")).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (!j) throw 0; day = j; renderDay();
+      if (!date && j.date) try { localStorage.setItem("ns-last-day", isoToday()); } catch (e) {}
+    }).catch(function(){ $("todayBrief").textContent = "Today's brief isn't available right now."; });
+  }
+  $("dayPrev").addEventListener("click", function(){ if (day && day.dates) loadDay(day.dates[day.dates.indexOf(day.date) + 1]); });
+  $("dayNext").addEventListener("click", function(){ if (day && day.dates) loadDay(day.dates[day.dates.indexOf(day.date) - 1]); });
+  loadDay();
 
   /* ======================================================================
      THE 3D WORLD (Three.js): foggy snow mountains, objects that assemble
@@ -516,7 +641,24 @@
         var c = M(new THREE.CylinderGeometry(.26, .26, .3, 32), chrome(), 1.02, -1.02, 0); c.rotation.z = Math.PI/4; g.add(c);
         g.rotation.z = .12;
       },
-      gaming: function(g){ /* Simon's car: black G35-style coupe (1 unit = 1 m), SIMON plates */
+      gaming: function(g){ /* game console */
+        var body = gloss(0x5b3cff);
+        g.add(M(new THREE.BoxGeometry(2.6, 1.5, .6), body));
+        g.add(M(new THREE.SphereGeometry(.82, 32, 20), body, -1.35, -.2, 0)); g.add(M(new THREE.SphereGeometry(.82, 32, 20), body, 1.35, -.2, 0));
+        g.add(M(new THREE.BoxGeometry(2.9, 1.9, .9), glass(0xbfd8ff), 0, -.05, 0));
+        g.add(M(new THREE.PlaneGeometry(1.1, .72), screen(), 0, .2, .31));
+        g.add(M(new THREE.BoxGeometry(.6, .18, .16), gloss(0x111111), -1.3, 0, .38)); g.add(M(new THREE.BoxGeometry(.18, .6, .16), gloss(0x111111), -1.3, 0, .38));
+        [[1.15,.22,0xff4f6d],[1.5,-.05,0x3dff8a],[1.15,-.32,0x3db8ff],[.8,-.05,0xffd23d]].forEach(function(b){ g.add(M(new THREE.SphereGeometry(.13, 20, 14), gloss(b[2]), b[0], b[1], .36)); });
+      },
+      canada: function(g){ /* maple leaf */
+        var half = [[0,1],[.13,.74],[.3,.82],[.24,.36],[.5,.6],[.56,.47],[.82,.52],[.72,.24],[.86,.18],[.5,-.08],[.56,-.22],[.06,-.15],[.04,-.55]], sh = new THREE.Shape(), pts = half.concat(half.slice(1).reverse().map(function(p){ return [-p[0], p[1]]; }));
+        pts.forEach(function(p, i){ if (i) sh.lineTo(p[0] * 1.55, p[1] * 1.55); else sh.moveTo(p[0] * 1.55, p[1] * 1.55); });
+        var leaf = M(new THREE.ExtrudeGeometry(sh, { depth:.22, bevelEnabled:true, bevelThickness:.06, bevelSize:.05, bevelSegments:3 }), gloss(0xd81f26, { clearcoatRoughness:.15 }), 0, -.38, -.11);
+        g.add(leaf);
+        g.add(M(new THREE.ExtrudeGeometry(sh, { depth:.02, bevelEnabled:false }), glass(0xffffff), 0, -.38, .2));
+        g.rotation.z = -.08;
+      },
+      cars: function(g){ /* Simon's car: black G35-style coupe (1 unit = 1 m), SIMON plates */
         function smooth(keys, x, k){ // smooth interpolation through keyframes [x, v1, v2...] (keys sorted by x descending)
           if (x >= keys[0][0]) return keys[0][k]; if (x <= keys[keys.length-1][0]) return keys[keys.length-1][k];
           for (var i = 0; i < keys.length - 1; i++){ var a = keys[i], b = keys[i+1];
@@ -887,6 +1029,12 @@
       tech: function(w, h, s){ rr(w/2 - s*.22, h/2 - s*.42, s*.44, s*.84, s*.07); ctx.fill(); ctx.globalCompositeOperation = "destination-out"; rr(w/2 - s*.17, h/2 - s*.34, s*.34, s*.64, s*.03); ctx.fill(); ctx.globalCompositeOperation = "source-over"; },
       movies: function(w, h, s){ ctx.fillRect(w/2 - s*.5, h/2 - s*.12, s, s*.5); ctx.save(); ctx.translate(w/2 - s*.5, h/2 - s*.16); ctx.rotate(-.25); ctx.fillRect(0, -s*.16, s, s*.14); ctx.restore(); },
       music: function(w, h, s){ ctx.beginPath(); ctx.ellipse(w/2 - s*.3, h/2 + s*.3, s*.15, s*.11, -.4, 0, 7); ctx.ellipse(w/2 + s*.25, h/2 + s*.2, s*.15, s*.11, -.4, 0, 7); ctx.fill(); ctx.fillRect(w/2 - s*.19, h/2 - s*.35, s*.06, s*.65); ctx.fillRect(w/2 + s*.36, h/2 - s*.45, s*.06, s*.65); ctx.beginPath(); ctx.moveTo(w/2 - s*.19, h/2 - s*.35); ctx.lineTo(w/2 + s*.42, h/2 - s*.45); ctx.lineTo(w/2 + s*.42, h/2 - s*.3); ctx.lineTo(w/2 - s*.19, h/2 - s*.2); ctx.fill(); },
+      cars: function(w, h, s){ var x = w/2, y = h/2 + s*.12; ctx.beginPath(); ctx.moveTo(x - s*.62, y + s*.06); ctx.lineTo(x - s*.6, y - s*.1); ctx.quadraticCurveTo(x - s*.5, y - s*.16, x - s*.3, y - s*.18);
+        ctx.quadraticCurveTo(x - s*.12, y - s*.4, x + s*.1, y - s*.38); ctx.quadraticCurveTo(x + s*.28, y - s*.34, x + s*.36, y - s*.18); ctx.quadraticCurveTo(x + s*.56, y - s*.15, x + s*.62, y - s*.06); ctx.lineTo(x + s*.62, y + s*.08); ctx.closePath(); ctx.fill();
+        ctx.globalCompositeOperation = "destination-out"; [-.36, .38].forEach(function(o){ ctx.beginPath(); ctx.arc(x + s*o, y + s*.08, s*.15, 0, 7); ctx.fill(); }); ctx.globalCompositeOperation = "source-over";
+        [-.36, .38].forEach(function(o){ ctx.beginPath(); ctx.arc(x + s*o, y + s*.08, s*.115, 0, 7); ctx.fill(); }); },
+      canada: function(w, h, s){ var half = [[0,1],[.13,.74],[.3,.82],[.24,.36],[.5,.6],[.56,.47],[.82,.52],[.72,.24],[.86,.18],[.5,-.08],[.56,-.22],[.06,-.15],[.04,-.55]]; var pts = half.concat(half.slice(1).reverse().map(function(p){ return [-p[0], p[1]]; }));
+        ctx.beginPath(); pts.forEach(function(p, i){ var X = w/2 + p[0]*s*.42, Y = h/2 + s*.05 - p[1]*s*.42; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.closePath(); ctx.fill(); },
       sport: function(w, h, s){ ctx.lineWidth = s*.07; ctx.beginPath(); ctx.arc(w/2, h/2, s*.42, 0, 7); ctx.stroke(); ctx.beginPath(); for (var k = 0; k < 5; k++){ var a = -Math.PI/2 + k * 2*Math.PI/5; ctx.lineTo(w/2 + Math.cos(a)*s*.16, h/2 + Math.sin(a)*s*.16); } ctx.fill(); }
     };
     function sample(name){
