@@ -87,7 +87,7 @@
   @keyframes bob{50%{translate:0 -12px}}
   .item:hover .blob,.item:focus-within .blob{transform:scale(1.12) rotate(14deg)}
   .item:hover img,.item:focus-within img{transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(1.06)}
-  .label{display:flex;gap:10px;align-items:center;font:600 .75rem var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-top:8px}
+  .label{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;white-space:nowrap;font:600 .75rem var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-top:8px}
   .label b{color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px}
   .item h3{font:400 1.7rem/1.02 var(--display);text-transform:uppercase;margin:10px 0 8px}
   .item p{margin:0 0 12px;color:var(--soft)}
@@ -95,6 +95,11 @@
   .item a.open::after{content:"";position:absolute;inset:0}
   .notice{grid-column:1/-1;text-align:center;font-weight:600;padding:22px;border:2.5px solid var(--ink);border-radius:24px}
 
+  #now{padding:30px 18px 40px;max-width:1240px;margin:0 auto;scroll-margin-top:60px}
+  .sect{font:400 clamp(2.6rem,8vw,7rem)/.9 var(--display);text-transform:uppercase;margin:0 0 10px}
+  .sect span{display:block;-webkit-text-stroke:2px var(--ink);color:transparent}
+  .nowmeta{font-weight:600;color:var(--soft);margin:0 0 34px}
+  .label .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   footer{padding:30px 18px 50px;text-align:center}
   .again{font:400 clamp(3rem,11vw,10rem)/.9 var(--display);text-transform:uppercase;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
   .again:hover{font-style:italic}
@@ -173,11 +178,17 @@
     <p class="manifesto" id="summary"></p>
     <ul class="gallery" id="grid"></ul>
   </section>
+
+  <section id="now" aria-labelledby="nowTitle">
+    <h2 class="sect" id="nowTitle">Right now <span id="nowCat">everywhere</span></h2>
+    <p class="nowmeta" id="nowMeta">Loading what's new…</p>
+    <ul class="gallery" id="feedGrid"></ul>
+  </section>
 </main>
 
 <footer>
   <button class="again" id="again" type="button">What's next?</button>
-  <p>NewScope · Results come from live web searches and link to their sources. Check details (prices, dates) on the source site.</p>
+  <p>NewScope · Every item comes from a live web search and links to its source. "Right now" items are also checked against their source page before they appear. Check details (prices, dates) on the source site.</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
@@ -279,6 +290,7 @@
     var r = el ? el.getBoundingClientRect() : { left:innerWidth/2, top:innerHeight/2, width:0, height:0 };
     wipe(BG[id] || BG.all, r.left + r.width/2, r.top + r.height/2);
     scene3d.setShape(id);
+    renderFeed();
   }
   cats.addEventListener("change", function(e){ useCategory(category(), e.target.nextElementSibling); });
   document.querySelectorAll(".ideas button").forEach(function(b){
@@ -345,27 +357,57 @@
     statusEl.textContent = items.length ? items.length + " new things found" + (j.cached ? " (recent search)" : "") : "";
     manifesto(j.summary);
     if (!items.length) return fail("Nothing new found for that.", text);
-    grid.innerHTML = items.map(function(it, i){
-      var c = BG[it.category] ? it.category : "all";
+    grid.innerHTML = cardsHTML(items);
+    reveal(grid);
+    $("results").focus({ preventScroll:true });
+    $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  }
+  function reveal(list){ list.querySelectorAll(".item").forEach(function(el){ if (io && !calm) io.observe(el); else el.classList.add("in"); }); }
+  function cardsHTML(items){
+    return items.map(function(it, i){
+      var c = BG[it.category] ? it.category : "all", src = scene3d.thumb(c);
       var shape = [50+rnd(25),50+rnd(25),50+rnd(25),50+rnd(25)].join("% ") + "% / " + [50+rnd(25),50+rnd(25),50+rnd(25),50+rnd(25)].join("% ") + "%";
       return '<li class="item" style="--i:' + i + '">' +
         '<div class="obj" aria-hidden="true"><span class="blob" style="--b:' + BLOBS[i % BLOBS.length] + ';--r:' + shape + '"></span>' +
-        '<img alt="" src="' + scene3d.thumb(c) + '"></div>' +
-        '<div class="label"><b>' + esc(c === "all" ? (it.category || "new") : (c === "food" ? "fast food" : c)) + '</b>' +
+        (src ? '<img alt="" src="' + src + '">' : '') + '</div>' +
+        '<div class="label">' + (it.checked ? '<b class="ok" title="Checked against the source page">✓ Checked</b>' : '') + '<b>' + esc(c === "all" ? (it.category || "new") : (c === "food" ? "fast food" : c)) + '</b>' +
         (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(it.date) + '</time>' : '') +
         (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         '<h3>' + esc(it.title) + '</h3><p>' + esc(it.what) + '</p>' +
         '<a class="open" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">Open source<span class="sr-only"> (opens in a new tab)</span> ↗</a></li>';
     }).join("");
-    grid.querySelectorAll(".item").forEach(function(el){ if (io && !calm) io.observe(el); else el.classList.add("in"); });
-    $("results").focus({ preventScroll:true });
-    $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }
+
+  /* ---------- "Right now": the verified feed, refreshed twice a day ---------- */
+  var feed = null, feedGrid = $("feedGrid"), sceneReady = false;
+  var LABEL = {}; CATS.forEach(function(c){ LABEL[c.id] = c.label.toLowerCase(); });
+  function ago(iso){
+    var h = Math.round((Date.now() - new Date(iso)) / 36e5);
+    return h < 1 ? "less than an hour ago" : h < 48 ? h + " hour" + (h > 1 ? "s" : "") + " ago" : Math.round(h / 24) + " days ago";
+  }
+  function renderFeed(){
+    if (!feed || !sceneReady) return;
+    var cat = currentCat, items = [];
+    $("nowCat").textContent = cat === "all" ? "everywhere" : "in " + LABEL[cat];
+    if (cat === "all") {                       // a mix: newest of every category, taken in turns
+      var lists = Object.keys(feed.categories || {}).map(function(k){ return (feed.categories[k] || []).slice(); });
+      for (var round = 0; items.length < 14 && lists.some(function(l){ return l.length; }); round++)
+        lists.forEach(function(l){ if (l.length && items.length < 14) items.push(l.shift()); });
+    } else items = (feed.categories || {})[cat] || [];
+    $("nowMeta").textContent = feed.updatedAt
+      ? "Updated " + ago(feed.updatedAt) + " · " + feed.published + " items published after checking " + feed.checked + " against their sources"
+      : "The first update hasn't run yet. Come back soon.";
+    feedGrid.innerHTML = items.length ? cardsHTML(items) : (feed.updatedAt ? '<li class="notice">Nothing verified in this category yet. Try a search above.</li>' : "");
+    reveal(feedGrid);
+  }
+  fetch("/api/feed").then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (!j) throw 0; feed = j; renderFeed();
+  }).catch(function(){ $("nowMeta").textContent = "The live feed isn't available right now."; });
   function rnd(n){ return Math.round((Math.random()*2 - 1) * n); }
 
   /* tilt the floating object toward the mouse */
-  grid.addEventListener("pointermove", function(e){
-    var it = e.target.closest(".item"); if (!it || calm || e.pointerType !== "mouse") return;
+  document.addEventListener("pointermove", function(e){
+    var it = e.target.closest && e.target.closest(".item"); if (!it || calm || e.pointerType !== "mouse") return;
     var r = it.getBoundingClientRect();
     it.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 30 + "deg");
     it.style.setProperty("--rx", (.5 - (e.clientY - r.top) / r.height) * 20 + "deg");
@@ -550,6 +592,7 @@
     setShape(currentCat); resize();
     scene3d = { setShape:setShape, setSearching:function(v){ searching = v; redraw(); }, redraw:redraw, thumb:thumb };
   });
+  window.addEventListener("load", function(){ setTimeout(function(){ sceneReady = true; renderFeed(); }, 0); });
 })();
 </script>
 </body>

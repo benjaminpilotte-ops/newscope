@@ -11,6 +11,10 @@ newscope/
 ├── public/index.html                  the page (Three.js r128 from cdnjs)
 ├── netlify/functions/search-run.mjs   POST /api/search-run: AI web search, runs in the background
 ├── netlify/functions/search-result.mjs GET /api/search-result?id=…: the page polls this for the answer
+├── netlify/functions/feed-cron.mjs     scheduled twice a day: starts the feed refresh
+├── netlify/functions/feed-build.mjs    background: finds, fact-checks and publishes the "Right now" feed
+├── netlify/functions/feed.mjs          GET /api/feed: the latest checked feed
+├── netlify/lib/feed.mjs                the find → check → publish logic
 ├── netlify/lib/util.mjs               shared helpers (storage, rate limit)
 ├── netlify.toml                       Netlify settings + security headers
 └── package.json
@@ -30,3 +34,19 @@ newscope/
 - If a model declines a search, it switches to another model automatically (server-side fallback).
 - Limits: 12 searches per visitor per hour. The same search within 6 hours reuses the saved answer, which costs nothing.
 - Accessibility: it respects the "reduce motion" setting and has a *Pause motion* button. It works with keyboard only and tells screen readers what's happening (live status). If WebGL isn't available, the page still works without the 3D.
+
+## "Right now" feed (filled automatically)
+
+The homepage shows the newest things in every category (gaming, fast food & restaurants, stores, tech, movies, music, sport). You don't have to add anything by hand.
+
+1. **Find:** twice a day (05:00 and 17:00 UTC), the AI searches the web for the newest items in each category, up to 8 per category.
+2. **Check:** a separate fact-check pass opens **every source page** and keeps an item only if:
+   - the page really shows it,
+   - the title and description match the page,
+   - it is recent (within 45 days).
+   It also corrects the wording to match the source.
+3. **Publish:** only checked items go live, with a "✓ Checked" badge. Rejected items and the reasons are saved in the `feed/report` entry of the site's Netlify Blobs storage. If a category fails, it keeps its previous items.
+
+- Run it now: in Netlify, open **Logs & metrics → Functions → feed-cron → Run now**. It takes a few minutes.
+- To change how often it runs, edit `schedule` in `netlify/functions/feed-cron.mjs` (cron format, UTC).
+- Rough cost: about $2–4 of Anthropic usage per refresh (7 categories × search + fact-check), so about $4–8 per day at twice a day. Running it less often costs less.
