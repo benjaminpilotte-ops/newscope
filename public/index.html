@@ -150,6 +150,18 @@
   .manifesto .w > span{display:inline-block;transform:translateY(110%);animation:rise .8s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*30ms)}
   @keyframes rise{to{transform:none}}
 
+  .rbar,.more{grid-column:1/-1;list-style:none}
+  .more{text-align:center;padding:6px 0 0}
+  .sortbar{display:flex;gap:8px;flex-wrap:wrap}
+  .sortbar button{padding:8px 14px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+  .sortbar button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .fixnote{margin:0 0 12px;color:var(--soft)} .fixnote b{color:var(--ink)}
+  .item mark{background:rgba(255,179,92,.28);color:inherit;border-radius:3px;padding:0 .08em;box-shadow:0 1px 0 var(--accent)}
+  .notice .sugg{font-weight:400;color:var(--soft);margin:14px 0 0}
+  .notice .acts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .qchip{display:inline-block;margin:4px 6px 0 0;padding:6px 12px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;font:600 .85rem var(--body)}
+  .qchip:hover{border-color:var(--accent)}
+  .qchip.link{margin:0;padding:2px 4px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:.88rem}
   .gallery{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
   .item{position:relative;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--edge);
         backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.35);
@@ -250,12 +262,13 @@
         <a class="simon pill" id="simonLink" href="simon/" hidden>▶ See Simon's G35 live</a>
         <p class="ideas" id="qhint">Leave it empty and press Search: you get the newest news for the section you pick.</p>
         <p class="ideas">Try:
-          <button type="button" data-q="new video game releases this week" data-c="gaming">new games this week</button>
-          <button type="button" data-q="new fast food menu items" data-c="food">new fast-food items</button>
-          <button type="button" data-q="new store openings and product drops" data-c="store">new stores</button>
-          <button type="button" data-q="new car models and reveals" data-c="cars">new cars</button>
-          <button type="button" data-q="the biggest news in Canada today" data-c="canada">Canada today</button>
+          <button type="button" data-q="new games" data-c="gaming">new games</button>
+          <button type="button" data-q="new menu" data-c="food">new fast-food items</button>
+          <button type="button" data-q="sale" data-c="store">store sales</button>
+          <button type="button" data-q="new car reveal" data-c="cars">new cars</button>
+          <button type="button" data-q="today" data-c="canada">Canada today</button>
         </p>
+        <p class="ideas" id="hot" hidden></p>
       </form>
       <p class="scroll mono fade d4">↓ scroll to fly through what's big right now</p>
     </div>
@@ -379,6 +392,7 @@
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest("[data-retry],[data-clear]"); if (!b) return;
     if (b.hasAttribute("data-clear")) { optState = {}; renderOptions(currentCat); }
+    if (b.hasAttribute("data-clearq")) q.value = "";
     form.requestSubmit();
   });
   renderOptions(currentCat);
@@ -426,10 +440,8 @@
     newsReady.then(function(){
       if (!NEWS) return fail("The news isn't available right now.", text);
       if (MONEY_RE.test(text)) return fail("NewScope doesn't do investing, trading or crypto searches. Try games, food, stores, tech, movies, music, sport, cars or Canada news.", text);
-      var found = localSearch(auto ? "" : text, cat, opts);
-      setTimeout(function(){
-        show({ items: found, summary: found.length ? (auto ? "The newest in " + (cat === "all" ? "everything" : LABEL[cat].toLowerCase()) + " right now." : found.length + (found.length === 1 ? " story" : " stories") + " about “" + text + "” from the newest news.") : "" }, text);
-      }, calm ? 0 : 900);
+      var r = localSearch(auto ? "" : text, cat, opts);
+      setTimeout(function(){ show(r, auto ? "" : text, cat); }, calm ? 0 : 700);
     });
   });
 
@@ -449,37 +461,157 @@
     ctype:{models:"new|reveal|debut|unveil|first look|202[6-8]",recalls:"recall",ev:"\\bev\\b|evs|electric|hybrid|battery|charging|plug-in",deals:"price|deal|lease|msrp|cheaper|cost",racing:"f1|formula 1|nascar|indycar|le mans|rally|race|motorsport|grand prix",reviews:"review|tested|driven|first drive|test drive",mods:"mod|tuned|tuning|custom|build|drift|jdm|car culture|car show"},
     where:{canada:"canada|canadian|ontario|quebec|québec|toronto|montreal|montréal|vancouver|alberta|calgary|edmonton|ottawa|manitoba|saskatchewan|nova scotia|british columbia",quebec:"quebec|québec|montreal|montréal|laval|gatineau|sherbrooke|trois-rivières|saguenay",usa:"u\\.s\\.|united states|american|washington|california|new york|texas|florida|nfl|nba|mlb",europe:"europe|european|\\beu\\b|\\buk\\b|britain|british|london|france|paris|germany|berlin|italy|spain|premier league"}
   };
-  var STOP = /^(the|a|an|and|or|of|in|on|for|to|new|newest|latest|news|what|whats|is|are|le|la|les|de|des|du|et|nouveau|nouveaux|nouvelle)$/;
   function localDay(ms){ var d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  /* ---------- the search: understands plurals, French, synonyms and typos ---------- */
+  function norm(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]s\b/g, ""); }
+  function stem(w){
+    if (/^\d/.test(w)) return w;
+    if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
+    if (w.length > 5 && /ing$/.test(w)) return w.slice(0, -3);
+    if (w.length > 4 && /(ches|shes|xes|sses)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && /s$/.test(w) && !/(ss|us|is)$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function toks(s){ return norm(s).split(/[^a-z0-9+#]+/).filter(function(w){ return w.length > 1 || /\d/.test(w); }); }
+  var SYN = {};
+  ["car auto voiture vehicle automobile","game gaming jeu jeux videogame","hockey nhl lnh","canadien habs","soccer mls","movie film cinema","music musique song album singer chanson",
+   "food restaurant burger menu bouffe","store shop magasin retailer","phone smartphone iphone android cellulaire cell","ev electric electrique","sale deal solde rabais discount",
+   "price prix cost","recall rappel","weather meteo storm snow neige tempete","election vote","christmas noel holiday","trailer bande-annonce teaser","playstation ps5","f1 formula",
+   "montreal mtl","canada canadian canadienne","government gouvernement","police sq spvm rcmp grc","fire incendie feu","hospital hopital health sante","school ecole",
+   "job emploi layoff","basketball nba","baseball mlb","nfl superbowl","console xbox nintendo"].forEach(function(g){
+    var w = g.split(" ").map(stem); w.forEach(function(a){ SYN[a] = (SYN[a] || []).concat(w.filter(function(b){ return b !== a; })); });
+  });
+  var STOP = /^(the|a|an|and|or|of|in|on|at|by|for|to|from|with|about|new|newest|latest|news|what|whats|is|are|was|be|this|that|these|those|it|its|my|me|i|you|show|find|get|give|any|all|some|more|most|big|biggest|top|right|now|thing|things|everything|stuff|item|items|story|stories|update|le|la|les|l|de|des|du|d|et|ou|un|une|en|au|aux|sur|pour|avec|dans|quoi|nouveau|nouveaux|nouvelle|nouvelles|dernier|derniere|derniers)$/;
+  var WHEN_WORDS = [[/\b(today|tonight|aujourd'?hui|ce soir)\b/, "today"], [/\b(yesterday|hier)\b/, "yesterday"], [/\b(this week|cette semaine|week|semaine)\b/, "week"], [/\b(this month|ce mois|month|mois)\b/, "month"]];
+  function editDist(a, b, max){
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var p2 = null, p1 = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) p1[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var low = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (p2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], p2[j - 2] + 1);
+        if (cur[j] < low) low = cur[j];
+      }
+      if (low > max) return max + 1;
+      p2 = p1; p1 = cur;
+    }
+    return p1[b.length];
+  }
+  // every story we have: the newest news plus the saved daily pages
+  var POOL = null, VOCAB = null;
+  function storyText(it){ var r = window.__NS && window.__NS.read && window.__NS.read[it.id]; return r ? r.blocks.filter(function(b){ return b.t === "p"; }).slice(0, 8).map(function(b){ return b.text; }).join(" ") : ""; }
+  function indexItem(it){
+    if (it._ix) return it._ix;
+    var t = toks(it.title), w = toks(it.what), b = toks(it.source + " " + storyText(it));
+    function pack(list){ var s = {}; list.forEach(function(x){ s[stem(x)] = 1; }); return { set:s, raw:list }; }
+    return (it._ix = { t:pack(t), w:pack(w), b:pack(b) });
+  }
+  function buildPool(){
+    if (POOL) return POOL;
+    var seen = {}, all = []; VOCAB = {};
+    function add(it){ if (!it || !it.url || seen[it.url]) return; seen[it.url] = 1; all.push(it); }
+    var cats = (NEWS && NEWS.categories) || {}; Object.keys(cats).forEach(function(k){ cats[k].forEach(add); });
+    var days = window.__NS && window.__NS.days; if (days) Object.keys(days).forEach(function(d){ (days[d].items || []).forEach(add); });
+    all.forEach(function(it){ var ix = indexItem(it); [ix.t, ix.w, ix.b].forEach(function(p){ p.raw.forEach(function(x){ var s = stem(x); if (s.length < 3 || /^\d+$/.test(s)) return; var v = VOCAB[s] || (VOCAB[s] = { n:0, form:x }); v.n++; }); }); });
+    return (POOL = all);
+  }
+  function known(w){ if (VOCAB[w] || SYN[w]) return true; if (w.length < 4) return false; for (var k in VOCAB) if (k.indexOf(w) === 0) return true; return false; }
+  function isSub(a, b){ for (var i = 0, j = 0; j < b.length && i < a.length; j++) if (a[i] === b[j]) i++; return i === a.length; }
+  function fixWord(w){
+    var best = null, max = w.length >= 8 ? 2 : 1;
+    if (w.length < 4) return null;
+    var cands = Object.keys(VOCAB).concat(Object.keys(SYN).filter(function(k){ return !VOCAB[k]; }));
+    cands.forEach(function(k){
+      var d = editDist(w, k, max); if (d > max) return;
+      var rank = d * 100 - (isSub(w, k) ? 50 : 0) - (k[0] === w[0] ? 20 : 0) - Math.min(VOCAB[k] ? VOCAB[k].n : 3, 19);
+      if (!best || rank < best.rank) best = { k:k, rank:rank };
+    });
+    return best ? best.k : null;
+  }
+  function wordScore(alts, prefix, p){
+    var best = 0;
+    for (var i = 0; i < alts.length; i++) if (p.set[alts[i]]) { best = i === 0 ? 2 : 1.6; break; }
+    if (!best && prefix.length >= 4) for (var j = 0; j < p.raw.length; j++) if (p.raw[j].indexOf(prefix) === 0) { best = 1.2; break; }
+    return best;
+  }
+  // returns { items, close, fixed:[[typed, used]], words, when }
   function localSearch(text, cat, opts){
-    var cats = NEWS.categories || {}, pool = cat === "all" ? Object.keys(cats).reduce(function(a, k){ return a.concat(cats[k]); }, []) : (cats[cat] || []);
-    var since = opts.when ? localDay(Date.now() - ({ today:0, week:6, month:30 }[opts.when] || 0) * 864e5) : "";
+    var pool = buildPool().filter(function(it){ return cat === "all" || it.category === cat; });
+    var q = norm(text), when = opts.when || "";
+    WHEN_WORDS.forEach(function(p){ if (p[0].test(q)) { if (!when) when = p[1]; q = q.replace(p[0], " "); } });
+    var since = "", until = "";
+    if (when === "yesterday") { since = until = localDay(Date.now() - 864e5); }
+    else if (when) since = localDay(Date.now() - ({ today:0, week:6, month:30 }[when] || 0) * 864e5);
     var tests = Object.keys(opts).filter(function(k){ return k !== "when" && KW[k] && KW[k][opts[k]]; }).map(function(k){ return { k:k, v:opts[k], re:new RegExp(KW[k][opts[k]], "i") }; });
-    var words = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9%+.-]+/).filter(function(w){ return w.length > 1 && !STOP.test(w); });
-    var out = [];
+    var fixed = [], words = [];
+    toks(q).filter(function(w){ return !STOP.test(w); }).forEach(function(w){
+      var s = stem(w);
+      if (!known(s)) { var f = fixWord(s); if (f) { fixed.push([w, VOCAB[f] ? VOCAB[f].form : f]); s = f; } }
+      if (!words.some(function(x){ return x.s === s; })) words.push({ s:s, raw:w });
+    });
+    var CATW = { gaming:"game gaming jeu videogame", food:"food restaurant menu burger", store:"store shop sale deal magasin", tech:"tech phone iphone android ai", movies:"movie film tv show series", music:"music song album concert", sport:"sport hockey nhl nba nfl soccer mlb", cars:"car auto voiture vehicle ev", canada:"canada quebec ottawa montreal toronto" }, catWords = {};
+    Object.keys(CATW).forEach(function(c){ var l = CATW[c].split(" ").map(stem); if (words.some(function(x){ return l.indexOf(x.s) >= 0; })) catWords[c] = 1; });
+    var phrase = words.map(function(x){ return x.raw; }).join(" "), n = words.length, need = n <= 2 ? n : Math.ceil(n * .67);
+    var out = [], close = [], now = Date.now();
     pool.forEach(function(it){
       if (since && it.date < since) return;
-      var hay = (it.title + " " + it.what + " " + it.source).toLowerCase(), flat = hay.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (until && it.date > until) return;
+      var hay = it.title + " " + it.what + " " + it.source;
       for (var i = 0; i < tests.length; i++) {
         var t = tests[i];
         if (t.k === "where" && ((t.v === "canada" && it.ca) || (t.v === "quebec" && it.qc))) continue;
         if (!t.re.test(hay)) return;
       }
-      var score = 0, hit = 0, title = it.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      words.forEach(function(w){ var inT = title.indexOf(w) >= 0, inA = flat.indexOf(w) >= 0; if (inA) hit++; score += inT ? 3 : inA ? 1 : 0; });
-      if (words.length && hit < Math.ceil(words.length * .6)) return;
-      out.push({ it:it, score:score });
+      var ix = indexItem(it), score = 0, got = 0, hits = {};
+      words.forEach(function(x){
+        var alts = [x.s].concat(SYN[x.s] || []);
+        var a = wordScore(alts, x.raw, ix.t) * 4, b = wordScore(alts, x.raw, ix.w) * 2, c = wordScore(alts, x.raw, ix.b);
+        var s = Math.max(a, b, c); if (s) { got++; score += s; alts.forEach(function(k){ hits[k] = 1; }); hits["^" + x.raw] = 1; }
+      });
+      if (n > 1 && norm(it.title).indexOf(phrase) >= 0) score += 8;
+      if (catWords[it.category]) score += 5;
+      var age = (now - new Date(it.iso || it.date)) / 864e5;
+      score += age < 1 ? 3 : age < 2 ? 2 : age < 4 ? 1 : 0;
+      var row = { it:it, score:score + got * 10, hits:hits, iso:it.iso || it.date };
+      if (got >= need) out.push(row); else if (n > 1 && got >= 1) close.push(row);
     });
-    out.sort(function(a, b){ return b.score - a.score || (b.it.iso > a.it.iso ? 1 : -1); });
-    return out.slice(0, 12).map(function(x){ return x.it; });
+    var byScore = function(a, b){ return b.score - a.score || (b.iso > a.iso ? 1 : -1); };
+    out.sort(n ? byScore : function(a, b){ return b.iso > a.iso ? 1 : -1; }); close.sort(byScore);
+    return { items:out, close:close.slice(0, 6), fixed:fixed, words:words, when:when };
+  }
+  // what people are talking about: names that show up in many of the last two days' titles
+  function trending(cat, max){
+    var cut = localDay(Date.now() - 864e5), proper = {}, count = {}, form = {};
+    var COMMON = /^(the|this|that|what|why|how|new|first|after|with|from|will|your|here|says|over|into|year|week|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|black|il|elle|les|des|une|pour|avec|dans|sur|est|qui|que|plus|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/i;
+    var list = buildPool().filter(function(it){ return it.date >= cut && (cat === "all" || it.category === cat); });
+    var lower = {};
+    buildPool().forEach(function(it){ (it.title + " " + it.what).replace(/(^|[^\p{L}])(\p{Ll}[\p{L}'’-]*)/gu, function(m, a, w){ lower[stem(norm(w))] = 1; return m; }); });
+    list.forEach(function(it){
+      String(it.what || "").replace(/([^.!?:"“«]\s+)(\p{Lu}[\p{L}'’-]{2,})/gu, function(m, pre, w){ w = w.replace(/['’]s$/, ""); var k = stem(norm(w)); if (!/^\p{Lu}+$/u.test(w) && !COMMON.test(w) && !lower[k] && k.length > 2) proper[k] = w; return m; });
+    });
+    list.forEach(function(it){
+      var seen = {};
+      toks(it.title + " " + it.what).forEach(function(t){ var k = stem(t); if (proper[k] && !seen[k]) { seen[k] = 1; count[k] = (count[k] || 0) + 1; } });
+    });
+    return Object.keys(count).filter(function(k){ return count[k] > 2 && !MONEY_RE.test(proper[k]); }).sort(function(a, b){ return count[b] - count[a]; }).slice(0, max || 8).map(function(k){ return proper[k]; });
+  }
+  function hl(text, hits){
+    var s = esc(text); if (!hits) return s;
+    return s.replace(/[\p{L}\p{N}+#]+/gu, function(w){
+      var n = norm(w), st = stem(n);
+      for (var k in hits) if (k[0] === "^" && k.length > 4 && n.indexOf(k.slice(1)) === 0) return "<mark>" + w + "</mark>";
+      return hits[st] ? "<mark>" + w + "</mark>" : w;
+    });
   }
 
   function done(){ busy = false; go.disabled = false; setSearching(false); }
-  function fail(msg, text){
+  function fail(msg, text, extra){
     done(); statusEl.textContent = "";
     var n = Object.keys(chosenOpts()).length;
-    grid.innerHTML = '<li class="notice">' + esc(msg) + ' <button type="button" class="retry mono" data-retry>Try again</button>' +
-      (n ? ' <button type="button" class="retry mono" data-clear>Search without the ' + n + ' option' + (n > 1 ? 's' : '') + '</button>' : '') + '</li>';
+    grid.innerHTML = '<li class="notice">' + esc(msg) + (extra || "") + '<div class="acts">' + (text && !/^the (biggest|newest)/.test(text) ? '<button type="button" class="retry mono" data-retry data-clearq>See the newest instead</button>' : '<button type="button" class="retry mono" data-retry>Try again</button>') +
+      (n ? ' <button type="button" class="retry mono" data-clear>Search without the ' + n + ' option' + (n > 1 ? 's' : '') + '</button>' : '') + '</div></li>';
     $("results").focus({ preventScroll:true }); $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }
   function manifesto(text){
@@ -493,15 +625,56 @@
   function reveal(list){
     list.querySelectorAll(".item").forEach(function(el, i){ el.style.setProperty("--k", i % 4); if (io && !calm) io.observe(el); else el.classList.add("in"); });
   }
-  function show(j, text){
-    done(); if (window.simonCar && (j.items || []).length) simonCar.found();
-    var items = j.items || [];
-    statusEl.textContent = items.length ? "// " + items.length + (items.length === 1 ? " story" : " stories") + " found" : "";
-    manifesto(j.summary);
-    if (!items.length) return fail("Nothing in the newest stories matches that. Try other words or another section.", text);
-    grid.innerHTML = cardsHTML(items); reveal(grid);
+  var RES = null, HITS = {};
+  var WHEN_LABEL = { today:"from today", yesterday:"from yesterday", week:"from this week", month:"from this month" };
+  function chipsHTML(list, cls){ return list.map(function(w){ return '<button type="button" class="qchip" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(""); }
+  function show(r, text, cat){
+    var where = cat === "all" ? "" : " in " + LABEL[cat];
+    RES = { r:r, text:text, cat:cat, sort: r.words.length ? "best" : "new", shown:12 };
+    if (!r.items.length) {
+      done(); statusEl.textContent = "";
+      var extra = "";
+      if (r.close.length) { RES.closeOnly = true; }
+      var hot = trending(cat, 8);
+      extra += hot.length ? '<p class="sugg">People are reading about: ' + chipsHTML(hot) + '</p>' : "";
+      if (!r.close.length) return fail(text ? "No story" + where + " matches “" + text + "”" + (r.when ? " " + WHEN_LABEL[r.when] : "") + ". Try fewer or different words" + (cat !== "all" ? ", or search everything." : ".") : "Nothing new" + where + " right now.", text,
+        (cat !== "all" ? '<p class="sugg"><button type="button" class="qchip" data-all="1">Search everything for “' + esc(text) + '”</button></p>' : "") + extra);
+      r.items = r.close; RES.closeOnly = true;
+    }
+    if (window.simonCar) simonCar.found();
+    renderResults();
     $("results").focus({ preventScroll:true }); $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }
+  function renderResults(){
+    done();
+    var r = RES.r, text = RES.text, cat = RES.cat, list = r.items.slice();
+    if (RES.sort === "new") list.sort(function(a, b){ return b.iso > a.iso ? 1 : -1; });
+    var total = list.length, where = cat === "all" ? "" : " · " + LABEL[cat], when = r.when ? " · " + WHEN_LABEL[r.when] : "";
+    statusEl.textContent = "// " + total + (total === 1 ? " story" : " stories") + (RES.closeOnly ? " that come close" : "") + where + when;
+    var head = "";
+    if (r.fixed.length) head += '<p class="fixnote">Showing results for <b>' + esc(r.fixed.reduce(function(t, f){ return t.replace(new RegExp(f[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), f[1]); }, text)) + '</b> (you typed “' + esc(text) + '”)</p>';
+    if (RES.closeOnly) head += '<p class="fixnote">No story has all of “' + esc(text) + '”. These have some of the words.</p>';
+    manifesto(text && r.words.length ? total + (total === 1 ? " story" : " stories") + " about “" + text + "”" : "The newest in " + (cat === "all" ? "everything" : LABEL[cat].toLowerCase()) + (r.when ? " " + WHEN_LABEL[r.when] : " right now"));
+    var bar = '<li class="rbar">' + head + '<div class="sortbar mono" role="group" aria-label="Order">' +
+      (r.words.length ? '<button type="button" data-sort="best" aria-pressed="' + (RES.sort === "best") + '">Best match</button>' : '') +
+      '<button type="button" data-sort="new" aria-pressed="' + (RES.sort === "new") + '">Newest first</button></div></li>';
+    HITS = {}; list.forEach(function(x){ HITS[x.it.url] = x.hits; });
+    var items = list.slice(0, RES.shown).map(function(x){ return x.it; });
+    grid.innerHTML = bar + cardsHTML(items) + (total > RES.shown ? '<li class="more"><button type="button" class="retry mono" data-more>Show ' + Math.min(12, total - RES.shown) + ' more (' + (total - RES.shown) + ' left)</button></li>' : "");
+    reveal(grid);
+  }
+  grid.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-sort],[data-more]"); if (!b || !RES) return;
+    if (b.hasAttribute("data-more")) { RES.shown += 12; renderResults(); var c = grid.querySelectorAll(".item")[RES.shown - 12]; if (c) { var a = c.querySelector("a"); if (a) a.focus({ preventScroll:true }); c.scrollIntoView({ behavior: calm ? "auto" : "smooth", block:"start" }); } return; }
+    RES.sort = b.getAttribute("data-sort"); RES.shown = 12; renderResults();
+  });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest(".qchip"); if (!b) return;
+    if (b.hasAttribute("data-all")) { var all = document.querySelector('input[name=cat][value=all]'); if (all) { all.checked = true; useCategory("all"); } }
+    else q.value = b.getAttribute("data-q");
+    form.requestSubmit();
+  });
+  function dayWord(d){ var t = localDay(Date.now()), y = localDay(Date.now() - 864e5); return d === t ? "Today" : d === y ? "Yesterday" : new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { month:"short", day:"numeric" }); }
   function cardsHTML(items){
     rememberItems(items);
     return items.map(function(it, i){
@@ -511,10 +684,10 @@
         '<div class="obj' + (photo ? ' has-photo' : '') + '" aria-hidden="true"><span class="idx mono">// ' + String(i + 1).padStart(2, "0") + '</span>' +
           (photo ? '<img class="photo" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb="' + c + '" src="' + esc(photo) + '">' : (src ? '<img alt="" src="' + src + '">' : '')) + '</div>' +
         '<div class="body"><div class="label mono">' + (it.checked ? '<b class="ok" title="Checked against the source page">✓ Checked</b>' : '') +
-        '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(it.date) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
+        '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(dayWord(it.date)) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         (it.popular ? '<span class="pop mono"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
         (it.brand ? '<p class="brand mono">' + esc(it.brand) + '</p>' : '') +
-        '<h3>' + esc(it.title) + '</h3><p class="what">' + esc(it.what) + '</p>' +
+        '<h3>' + hl(it.title, HITS[it.url]) + '</h3><p class="what">' + hl(it.what, HITS[it.url]) + '</p>' +
         '<a class="open mono" data-read="' + esc(it.url) + '" href="' + readHref(it) + '">Read on NewScope →</a></div></li>';
     }).join("");
   }
@@ -551,6 +724,8 @@
   }
   newsReady.then(function(j){
     if (!j) throw 0; feed = j; renderFeed();
+    var hot = trending("all", 7);
+    if (hot.length) { $("hot").innerHTML = "Hot right now: " + hot.map(function(w){ return '<button type="button" class="qchip link" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(" "); $("hot").hidden = false; }
   }).catch(function(){ $("nowMeta").textContent = "The news isn't available right now. Try again in a minute."; });
 
   /* ---------- "What's new today": a brief + highlights every day, with the days before ---------- */
@@ -577,7 +752,7 @@
       var c = ACC[it.category] ? it.category : "all";
       var fresh = it.date && it.date === d.date ? "New today" : it.fresh ? "New" : (lastSeen && it.date && it.date > lastSeen ? "Since your last visit" : "");
       return '<li style="--c:' + ACC[c] + '"><div class="tagrow"><span class="tag">' + esc(LABEL[c] || it.category) + '</span>' +
-        (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(it.date) + '</time>' : '') +
+        (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(dayWord(it.date)) + '</time>' : '') +
         (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         '<h3><a data-read="' + esc(it.url) + '" href="' + readHref(it) + '">' + esc(it.title) + '</a></h3>' +
         '<p>' + esc(it.what) + '</p></li>';
