@@ -39,14 +39,14 @@ newscope/
 
 The homepage shows the newest things in every category (gaming, fast food & restaurants, stores, tech, movies, music, sport). You don't have to add anything by hand.
 
-1. **Find:** twice a day (05:00 and 17:00 UTC), the AI searches the web for the newest items in each category, up to 8 per category.
+1. **Find:** twice a day (05:00 and 17:00 UTC), the AI searches the web for the newest items in each category, up to 10 per category. It looks first at the **most famous names**, such as McDonald's, KFC, Starbucks, Fortnite, GTA, Minecraft, PlayStation, Amazon, IKEA, Nike, Apple, Samsung, Netflix and Marvel. Then it looks at what's **trending or most searched**, using places like Steam top sellers, Netflix top 10, the box office, Billboard and Spotify charts, and Google Trends. You can change the lists in `netlify/lib/feed.mjs` (`FEED_CATS`).
 2. **Check:** a separate fact-check pass opens **every source page** and keeps an item only if:
    - the page really shows it,
    - the title and description match the page,
    - it is recent (within 45 days).
-   It also corrects the wording to match the source.
+   It also corrects the wording to match the source. A "🔥 trending" reason is shown only if a page confirms it.
 3. **Publish:** only checked items go live, with a "✓ Checked" badge. Rejected items and the reasons are saved in the `feed/report` entry of the site's Netlify Blobs storage. If a category fails, it keeps its previous items.
 
 - Run it now: in Netlify, open **Logs & metrics → Functions → feed-cron → Run now**. It takes a few minutes.
 - To change how often it runs, edit `schedule` in `netlify/functions/feed-cron.mjs` (cron format, UTC).
-- Rough cost: about $2–4 of Anthropic usage per refresh (7 categories × search + fact-check), so about $4–8 per day at twice a day. Running it less often costs less.
+- Rough cost: about $3–6 of Anthropic usage per refresh (7 categories × up to 8 searches + fact-check of up to 10 pages), so about $6–12 per day at twice a day. Running it less often costs less.

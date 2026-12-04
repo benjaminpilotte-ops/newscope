@@ -100,6 +100,8 @@
   .sect span{display:block;-webkit-text-stroke:2px var(--ink);color:transparent}
   .nowmeta{font-weight:600;color:var(--soft);margin:0 0 34px}
   .label .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .pop{display:inline-block;margin:12px 0 0;padding:4px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font:600 .78rem var(--body);text-transform:uppercase;letter-spacing:.05em}
+  .brand{font:600 .8rem var(--body);text-transform:uppercase;letter-spacing:.08em;margin:6px 0 0}
   footer{padding:30px 18px 50px;text-align:center}
   .again{font:400 clamp(3rem,11vw,10rem)/.9 var(--display);text-transform:uppercase;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
   .again:hover{font-style:italic}
@@ -180,7 +182,7 @@
   </section>
 
   <section id="now" aria-labelledby="nowTitle">
-    <h2 class="sect" id="nowTitle">Right now <span id="nowCat">everywhere</span></h2>
+    <h2 class="sect" id="nowTitle">Big right now <span id="nowCat">everywhere</span></h2>
     <p class="nowmeta" id="nowMeta">Loading what's new…</p>
     <ul class="gallery" id="feedGrid"></ul>
   </section>
@@ -373,6 +375,8 @@
         '<div class="label">' + (it.checked ? '<b class="ok" title="Checked against the source page">✓ Checked</b>' : '') + '<b>' + esc(c === "all" ? (it.category || "new") : (c === "food" ? "fast food" : c)) + '</b>' +
         (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(it.date) + '</time>' : '') +
         (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
+        (it.popular ? '<span class="pop"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
+        (it.brand ? '<p class="brand">' + esc(it.brand) + '</p>' : '') +
         '<h3>' + esc(it.title) + '</h3><p>' + esc(it.what) + '</p>' +
         '<a class="open" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">Open source<span class="sr-only"> (opens in a new tab)</span> ↗</a></li>';
     }).join("");
@@ -390,12 +394,12 @@
     var cat = currentCat, items = [];
     $("nowCat").textContent = cat === "all" ? "everywhere" : "in " + LABEL[cat];
     if (cat === "all") {                       // a mix: newest of every category, taken in turns
-      var lists = Object.keys(feed.categories || {}).map(function(k){ return (feed.categories[k] || []).slice(); });
+      var lists = Object.keys(feed.categories || {}).map(function(k){ return (feed.categories[k] || []).slice().sort(function(a, b){ return (b.popular ? 1 : 0) - (a.popular ? 1 : 0); }); });
       for (var round = 0; items.length < 14 && lists.some(function(l){ return l.length; }); round++)
         lists.forEach(function(l){ if (l.length && items.length < 14) items.push(l.shift()); });
-    } else items = (feed.categories || {})[cat] || [];
+    } else items = ((feed.categories || {})[cat] || []).slice().sort(function(a, b){ return (b.popular ? 1 : 0) - (a.popular ? 1 : 0); });
     $("nowMeta").textContent = feed.updatedAt
-      ? "Updated " + ago(feed.updatedAt) + " · " + feed.published + " items published after checking " + feed.checked + " against their sources"
+      ? "The most famous names and most searched news · updated " + ago(feed.updatedAt) + " · " + feed.published + " items published after checking " + feed.checked + " against their sources"
       : "The first update hasn't run yet. Come back soon.";
     feedGrid.innerHTML = items.length ? cardsHTML(items) : (feed.updatedAt ? '<li class="notice">Nothing verified in this category yet. Try a search above.</li>' : "");
     reveal(feedGrid);
