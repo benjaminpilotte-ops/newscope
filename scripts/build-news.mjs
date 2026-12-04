@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 import { fetchPage, extract } from "./reader.mjs";
 
 const OUT = new URL("../public/data/", import.meta.url).pathname;
-const SITE = process.env.SITE_URL || "https://benjaminpilotte-ops.github.io/newscope";
+const SITE = process.env.SITE_URL || "https://raw.githubusercontent.com/benjaminpilotte-ops/newscope/gh-pages";
 const TZ = "America/Toronto";
 const MAX_AGE_DAYS = 10, PER_CAT = 40, READ_PER_CAT = 14, KEEP_DAYS = 30;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 NewScope/2.0";

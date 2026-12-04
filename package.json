@@ -3,10 +3,15 @@
   "private": true,
   "type": "module",
   "description": "NewScope: what's new, shown in live 3D. Free news feeds, built on GitHub Actions, hosted on GitHub Pages.",
-  "engines": { "node": ">=20" },
-  "scripts": { "news": "node scripts/build-news.mjs" },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "news": "node scripts/build-news.mjs"
+  },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
-    "linkedom": "^0.18.15"
+    "linkedom": "^0.18.15",
+    "three": "^0.128.0"
   }
 }
