@@ -12,6 +12,7 @@
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
     "linkedom": "^0.18.15",
+    "sharp": "^0.34.5",
     "three": "^0.128.0"
   }
 }

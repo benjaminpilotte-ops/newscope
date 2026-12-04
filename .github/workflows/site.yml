@@ -29,6 +29,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Get the news
         run: node scripts/build-news.mjs
+      - name: Make a picture for every story
+        run: node scripts/thumbs.mjs
       - name: Pack the one-file version (app.html, for the Claude page)
         run: node scripts/bundle-app.mjs
       - name: Publish to the gh-pages branch

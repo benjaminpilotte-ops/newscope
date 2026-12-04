@@ -42,7 +42,13 @@ rep('$("simonLink").hidden = id !== "cars";', '$("simonLink").hidden = true;');
 s = s.replace(/<link rel="manifest"[^>]*>\n/, "").replace(/<link rel="apple-touch-icon"[^>]*>\n/, "").replace(/href="simon\/"/g, 'href="#"');
 s = s.split("every 3 hours").join("several times a day");
 
-const data = `<script>window.__NS = { news: ${safe(news)}, dates: ${safe(dates)}, days: ${safe(days)}, read: ${safe(reads)} };</script>\n`;
+// story pictures: a few packed sheets (see thumbs.mjs), one class per sheet
+let thumbs = null, sheetCss = "";
+try {
+  thumbs = JSON.parse(await read("data/thumbs.json"));
+  for (let i = 0; i < thumbs.sheets; i++) sheetCss += `.tsh${i}{background-image:url(data:image/webp;base64,${(await fs.readFile(P + `data/thumbs/sheet-${i}.webp`)).toString("base64")})}\n`;
+} catch { thumbs = null; }
+const data = `<script>window.__NS = { news: ${safe(news)}, dates: ${safe(dates)}, days: ${safe(days)}, read: ${safe(reads)}, thumbs: ${safe(thumbs)} };</script>\n` + (sheetCss ? `<style>${sheetCss}</style>\n` : "");
 s = s.replace("<style>", data + "<style>");
 
 // reader overlay
@@ -50,6 +56,7 @@ const reader = `
 <div id="rd" class="rd" hidden role="dialog" aria-modal="true" aria-labelledby="rdT">
   <div class="rd-in">
     <button type="button" class="rd-x mono" id="rdX">← Back</button>
+    <div class="rd-p" id="rdP" aria-hidden="true"></div>
     <p class="rd-k mono" id="rdK"></p>
     <h2 id="rdT"></h2>
     <p class="rd-l" id="rdL"></p>
@@ -62,6 +69,7 @@ const reader = `
   .rd-in{max-width:700px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px 80px}
   .rd-x{padding:10px 16px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer}
   .rd-k{color:var(--accent);margin:26px 0 8px}
+  .rd-p{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;margin:22px 0 0;border:1px solid var(--edge)} .rd-p:empty{display:none}
   .rd h2{font:800 clamp(1.5rem,5vw,2.3rem)/1.12 var(--display);margin:0 0 12px}
   .rd-l{color:var(--soft);font-size:1.05rem;margin:0 0 22px}
   .rd-b{font-size:1.1rem;line-height:1.7} .rd-b p{margin:0 0 1em} .rd-b h3{font-size:1.2rem;margin:1.4em 0 .5em}
@@ -83,6 +91,7 @@ const reader = `
   function open(it){
     var r = NS.read[it.id], b = $("rdB"); back = document.activeElement;
     $("rdK").textContent = [LBL[it.category] || "", it.source || "", it.date || ""].filter(Boolean).join("  ·  ");
+    $("rdP").innerHTML = window.tileHTML ? window.tileHTML(it) : "";
     $("rdT").textContent = it.title; $("rdL").textContent = it.what || ""; b.textContent = "";
     if (r && r.blocks.filter(function(x){ return x.t === "p"; }).length >= 2) {
       var ul = null;

@@ -181,6 +181,9 @@
   .idx{position:absolute;left:12px;top:10px;z-index:2;color:var(--ink);background:rgba(28,25,22,.6);padding:2px 7px;border-radius:6px}
   /* real photo of the news (the source page's own preview image) */
   .obj img.photo{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;animation:none;filter:saturate(.92) brightness(.88)}
+  .tile{position:absolute;inset:0;display:block;background-repeat:no-repeat;transition:transform .5s cubic-bezier(.2,.9,.2,1)}
+  .item:hover .tile,.item:focus-within .tile{transform:scale(1.05)}
+  .dthumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin:0 0 12px;border:1px solid var(--edge)}
   .obj.has-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,25,22,0) 55%,rgba(28,25,22,.55));pointer-events:none}
   .item:hover .obj img.photo,.item:focus-within .obj img.photo{animation:glitch .35s steps(2) 2;transform:scale(1.05)}
   .body{padding:16px 18px 20px}
@@ -674,15 +677,21 @@
     else q.value = b.getAttribute("data-q");
     form.requestSubmit();
   });
+  // a story's picture from the packed picture sheets (one-file version)
+  function tileHTML(it){
+    var T = window.__NS && window.__NS.thumbs, t = T && it && T.map[it.id]; if (!t) return "";
+    return '<span class="tile tsh' + t[0] + '" style="background-size:' + T.cols * 100 + '% ' + t[3] * 100 + '%;background-position:' + (t[1] / (T.cols - 1) * 100) + '% ' + (t[3] > 1 ? t[2] / (t[3] - 1) * 100 : 0) + '%"></span>';
+  }
+  window.tileHTML = tileHTML;
   function dayWord(d){ var t = localDay(Date.now()), y = localDay(Date.now() - 864e5); return d === t ? "Today" : d === y ? "Yesterday" : new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { month:"short", day:"numeric" }); }
   function cardsHTML(items){
     rememberItems(items);
     return items.map(function(it, i){
-      var c = ACC[it.category] ? it.category : "all", photo = /^https:\/\//.test(it.image || "") ? it.image : "", src = photo || world.thumb(c);
+      var c = ACC[it.category] ? it.category : "all", photo = /^https:\/\//.test(it.image || "") ? it.image : "", tile = photo ? "" : tileHTML(it), src = photo || tile || world.thumb(c);
       var name = c === "all" ? (it.category || "new") : LABEL[c];
       return '<li class="item" style="--i:' + i + '">' +
-        '<div class="obj' + (photo ? ' has-photo' : '') + '" aria-hidden="true"><span class="idx mono">// ' + String(i + 1).padStart(2, "0") + '</span>' +
-          (photo ? '<img class="photo" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb="' + c + '" src="' + esc(photo) + '">' : (src ? '<img alt="" src="' + src + '">' : '')) + '</div>' +
+        '<div class="obj' + (photo || tile ? ' has-photo' : '') + '" aria-hidden="true"><span class="idx mono">// ' + String(i + 1).padStart(2, "0") + '</span>' +
+          (photo ? '<img class="photo" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb="' + c + '" src="' + esc(photo) + '">' : tile ? tile : (src ? '<img alt="" src="' + src + '">' : '')) + '</div>' +
         '<div class="body"><div class="label mono">' + (it.checked ? '<b class="ok" title="Checked against the source page">✓ Checked</b>' : '') +
         '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(dayWord(it.date)) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         (it.popular ? '<span class="pop mono"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
@@ -751,7 +760,8 @@
     list.innerHTML = (d.items || []).map(function(it){
       var c = ACC[it.category] ? it.category : "all";
       var fresh = it.date && it.date === d.date ? "New today" : it.fresh ? "New" : (lastSeen && it.date && it.date > lastSeen ? "Since your last visit" : "");
-      return '<li style="--c:' + ACC[c] + '"><div class="tagrow"><span class="tag">' + esc(LABEL[c] || it.category) + '</span>' +
+      var tl = tileHTML(it);
+      return '<li style="--c:' + ACC[c] + '">' + (tl ? '<div class="dthumb" aria-hidden="true">' + tl + '</div>' : '') + '<div class="tagrow"><span class="tag">' + esc(LABEL[c] || it.category) + '</span>' +
         (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(dayWord(it.date)) + '</time>' : '') +
         (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         '<h3><a data-read="' + esc(it.url) + '" href="' + readHref(it) + '">' + esc(it.title) + '</a></h3>' +
