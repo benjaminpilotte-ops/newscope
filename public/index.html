@@ -61,8 +61,16 @@
   .tagline{margin:0 0 26px;color:var(--soft);font-weight:600;max-width:470px}
   form{max-width:560px}
   /* Simon's car, parked on the search bar */
-  .carstage{position:relative;width:100%;aspect-ratio:2.3/1;margin:0 0 -9%;pointer-events:none;z-index:2}
-  .carstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  /* the canvas sits just behind the frosted bar: the car stands on its top edge, its reflection shows through the glass */
+  .carstage{position:relative;width:100%;aspect-ratio:1.85/1;margin:0 0 -10%;pointer-events:none;z-index:0}
+  /* the canvas reaches past the form to the screen edges, so the car drives in from off-screen */
+  .carstage canvas{position:absolute;top:0;left:-6vw;width:calc(100% + 12vw);height:100%;display:block;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .hero{overflow-x:clip}
+  /* the car's reflection, copied onto the glossy bar under the text */
+  .bar .barrefl{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .bar input,.bar .go{position:relative}
   .bar{position:relative;z-index:1}
   .bar{display:flex;gap:6px;align-items:center;padding:6px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);
        backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(0,0,0,.35);transition:box-shadow .3s}
@@ -149,7 +157,7 @@
     .manifesto .w > span{transform:none}
   }
   @media (max-width:760px){
-    .hero{align-items:flex-end;padding:46vh 20px 40px;min-height:100vh}
+    .hero{align-items:flex-end;padding:34vh 20px 40px;min-height:100vh}
     .top{inset:12px 14px auto}
     .logo span{display:none}
     #hud{display:none}
@@ -177,6 +185,7 @@
         <label for="q" class="sr-only">Search what's new</label>
         <div class="carstage" aria-hidden="true"><canvas id="carcv"></canvas></div>
         <div class="bar">
+          <canvas class="barrefl" aria-hidden="true"></canvas>
           <input id="q" name="q" type="search" maxlength="200" placeholder="Type anything, or just press Search" aria-describedby="qhint">
           <button class="go" id="go" type="submit">Search</button>
         </div>
@@ -936,58 +945,129 @@
    It drives in, idles, follows the pointer, and reacts to searches (lights, rev, light sweep). */
 function simonCarInit(){
   "use strict";
-  var cv = document.getElementById("carcv"); if (!cv || !window.THREE) return;
+  var cv = document.getElementById("carcv"), bar = document.querySelector(".bar"), rc = bar && bar.querySelector(".barrefl"), rx = rc && rc.getContext("2d");
+  if (!cv || !bar || !window.THREE) return;
   var root = document.documentElement;
   var R; try { R = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, premultipliedAlpha:false }); } catch (e) { return; }
   R.setPixelRatio(Math.min(devicePixelRatio, 2));
-  var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 2, .1, 50);
-  cam.position.set(0, 1.25, 5.6); cam.lookAt(0, .95, 0);
-  var AR = 958 / 397, CW = 3.9, CH = CW / AR;
-  var uni = { uMap:{value:null}, uSweep:{value:-1}, uHead:{value:0}, uFade:{value:0} };
-  var mat = new THREE.ShaderMaterial({
+  var FOV = 24, TAN = Math.tan(FOV / 2 * Math.PI / 180);
+  var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 2, .1, 60);
+
+  // Simon's car, from his own photo (front three-quarter view), cut out and cleaned: 2106 x 917 px.
+  // Measured in the picture (px): where the tyres touch the ground, the wheels, the lights.
+  var PW = 2106, PH = 917;
+  var FRONT = [1080, 859], REAR = [180, 714];                      // tyre contact points
+  var SLOPE = (FRONT[1] - REAR[1]) / (FRONT[0] - REAR[0]);          // the ground line in the picture (perspective)
+  var WHEELS = [[1047, 645, 120, 168], [157, 546, 70, 118]];        // hub x, y, ellipse half-width, half-height
+  var CW = 3.6, SC = CW / PW, CH = PH * SC;
+  var uni = { uMap:{value:null}, uSweep:{value:-1}, uHead:{value:0}, uFade:{value:0}, uSpin:{value:0} };
+  var common = [
+    "uniform sampler2D uMap; uniform float uSweep, uHead, uFade, uSpin; varying vec2 vUv;",
+    "const vec2 S = vec2(" + PW + ".," + PH + ".);",
+    // turn a wheel: rotate the picture inside the wheel's ellipse (soft at the rim of the ellipse)
+    "vec2 spin(vec2 q, vec4 w){ vec2 n = (q - w.xy) / w.zw; float r = length(n); float k = 1. - smoothstep(.9, 1., r);",
+    "  float a = -uSpin * k, s = sin(a), c = cos(a); return w.xy + vec2(c * n.x - s * n.y, s * n.x + c * n.y) * w.zw; }",
+    "vec4 carAt(vec2 q){",
+    "  q = spin(q, vec4(" + WHEELS[0] + ")); q = spin(q, vec4(" + WHEELS[1] + "));",
+    "  return texture2D(uMap, vec2(q.x / S.x, 1. - q.y / S.y)); }",
+    "vec3 lights(vec2 q, vec3 rgb){",
+    "  float h = exp(-length((q - vec2(1309., 413.)) / vec2(60., 34.)) * 2.2) + exp(-length((q - vec2(1979., 379.)) / vec2(40., 34.)) * 2.4);",
+    "  float t = exp(-length((q - vec2(41., 299.)) / vec2(18., 30.)) * 2.4);",
+    "  return rgb + vec3(1.,.95,.86) * h * uHead * 1.3 + vec3(1.,.12,.16) * t * uHead; }"].join("\n");
+  var carMat = new THREE.ShaderMaterial({
     uniforms: uni, transparent:true, depthWrite:false,
-    vertexShader: [
-      "varying vec2 vUv;",
-      "void main(){ vUv = uv;",
-      // a rounded body: the front (right side of the photo) and the middle of the side come forward
-      "  float z = .55 * smoothstep(.15, 1., uv.x) + .22 * exp(-pow((uv.y - .45) * 2.6, 2.)) * smoothstep(0., .25, uv.x) * smoothstep(1., .85, uv.x);",
-      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, z, 1.); }"].join("\n"),
-    fragmentShader: [
-      "uniform sampler2D uMap; uniform float uSweep, uHead, uFade; varying vec2 vUv;",
-      "void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < .01) discard;",
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: common + [
+      "void main(){ vec2 q = vec2(vUv.x, 1. - vUv.y) * S; vec4 c = carAt(q); if (c.a < .004) discard;",
       "  float lum = dot(c.rgb, vec3(.3,.59,.11));",
-      "  float band = exp(-pow((vUv.x - vUv.y * .35 - uSweep) * 11., 2.));",
-      "  c.rgb += vec3(1.,.84,.6) * band * (smoothstep(.1,.6,lum) * 1.2 + .06);",
-      // headlights (positions in the cut-out picture)
-      "  vec2 h1 = vec2(.598, 1. - .53), h2 = vec2(.94, 1. - .495);",
-      "  float hl = exp(-length((vUv - h1) * vec2(2.4, 1.)) * 30.) + exp(-length((vUv - h2) * vec2(2.4, 1.)) * 40.);",
-      "  c.rgb += vec3(1.,.95,.86) * hl * uHead * 1.8;",
-      "  gl_FragColor = vec4(c.rgb, c.a * uFade); }"].join("\n")
+      "  float band = exp(-pow((vUv.x - vUv.y * .3 - uSweep) * 8., 2.));",          // a soft studio light glides over the paint
+      "  c.rgb += vec3(1.,.9,.76) * band * smoothstep(.05,.4,lum) * .6;",
+      "  gl_FragColor = vec4(lights(q, c.rgb), c.a * uFade); }"].join("\n")
   });
+  // Its own reflection in the glossy bar: mirrored across the car's ground line (so every point reflects
+  // from right under itself, like a real mirror floor), fading with distance.
+  var RH = CH * .55;
+  var reflMat = new THREE.ShaderMaterial({
+    uniforms: uni, transparent:true, depthWrite:false,
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: common + [
+      "void main(){",
+      "  float x = vUv.x * S.x, y = " + FRONT[1] + ". + (1. - vUv.y) * " + (RH / SC).toFixed(2) + ";",
+      "  float g = " + REAR[1] + ". + " + SLOPE.toFixed(5) + " * (x - " + REAR[0] + ".);",
+      "  float d = y - g; if (d < 0.) discard;",
+      "  vec4 c = carAt(vec2(x, g - d)); if (c.a < .004) discard;",
+      "  float f = 1. - smoothstep(0., 300., d);",
+      "  gl_FragColor = vec4(lights(vec2(x, g - d), c.rgb) * .8, c.a * uFade * .5 * f * f); }"].join("\n")
+  });
+  // the car group's origin is the front tyre's contact point, which stands on the bar's top edge
   var car = new THREE.Group(); scene.add(car);
-  var body = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH, 80, 34), mat); body.position.y = CH / 2; car.add(body);
-  // soft shadow on the bar
-  var sc = document.createElement("canvas"); sc.width = 256; sc.height = 64; var sx = sc.getContext("2d");
-  var g = sx.createRadialGradient(128, 32, 4, 128, 32, 128); g.addColorStop(0, "rgba(0,0,0,.75)"); g.addColorStop(1, "rgba(0,0,0,0)");
-  sx.setTransform(1, 0, 0, .25, 0, 24); sx.fillStyle = g; sx.fillRect(0, 0, 256, 256);
-  var shadow = new THREE.Mesh(new THREE.PlaneGeometry(CW * 1.05, .9), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(sc), transparent:true, depthWrite:false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.set(.05, .01, .15); car.add(shadow);
-  // headlight flares
-  function flareTex(){ var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d");
-    var gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,248,230,1)"); gr.addColorStop(.25, "rgba(255,220,160,.5)"); gr.addColorStop(1, "rgba(255,200,120,0)");
-    x.fillStyle = gr; x.fillRect(0, 0, 128, 128); x.globalCompositeOperation = "lighter"; x.fillStyle = "rgba(255,230,190,.5)"; x.fillRect(0, 62, 128, 4); return new THREE.CanvasTexture(c); }
-  var ft = flareTex(), flares = [[.598, .53, .9], [.94, .495, .7]].map(function(f){
-    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map:ft, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthTest:false }));
-    s.position.set((f[0] - .5) * CW, (1 - f[1]) * CH, .62 + f[0] * .1); s.scale.setScalar(f[2]); car.add(s); return s; });
+  var body = new THREE.Group(); car.add(body);
+  var paint = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), carMat);
+  paint.position.set((PW / 2 - FRONT[0]) * SC, (FRONT[1] - PH / 2) * SC, 0); body.add(paint);
+  var refl = new THREE.Mesh(new THREE.PlaneGeometry(CW, RH), reflMat);
+  refl.position.set((PW / 2 - FRONT[0]) * SC, -RH / 2, 0); refl.renderOrder = -1; car.add(refl);
+  var CENTER_X = (PW / 2 - FRONT[0]) * SC;                          // to centre the car on the bar
+  function local(px, py){ return new THREE.Vector3((px - FRONT[0]) * SC, (FRONT[1] - py) * SC, 0); }
 
-  new THREE.TextureLoader().load("/simon/car-cut.png", function(t){ t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; uni.uMap.value = t; start(); });
+  // light flares when it flashes
+  function flareTex(rgb){ var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d");
+    var g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(" + rgb + ",1)"); g.addColorStop(.25, "rgba(" + rgb + ",.42)"); g.addColorStop(1, "rgba(" + rgb + ",0)");
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128); x.globalCompositeOperation = "lighter"; x.fillStyle = "rgba(" + rgb + ",.4)"; x.fillRect(0, 62, 128, 4); return new THREE.CanvasTexture(c); }
+  var flares = [[1309, 413, .8, "255,242,220"], [1979, 379, .62, "255,242,220"], [41, 299, .36, "255,50,60"]].map(function(f){
+    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map:flareTex(f[3]), transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthTest:false }));
+    s.position.copy(local(f[0], f[1])); s.position.z = .05; s.scale.setScalar(f[2]); s.renderOrder = 5; body.add(s); return s; });
 
-  var W = 0, H = 0;
-  function size(){ var r = cv.getBoundingClientRect(); if (r.width === W && r.height === H) return; W = r.width; H = r.height; R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
-  var px = 0, tx = 0, py = 0, ty = 0;
-  addEventListener("pointermove", function(e){ tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; });
+  // tyre smoke: billows from behind the rear tyre, trails back and rises
+  var smokeTex = (function(){ var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d");
+    for (var i = 0; i < 9; i++){ var px = 64 + (Math.random() - .5) * 46, py = 64 + (Math.random() - .5) * 46, r = 22 + Math.random() * 20;
+      var g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, "rgba(236,232,226,.6)"); g.addColorStop(1, "rgba(236,232,226,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+    var m = x.createRadialGradient(64, 64, 30, 64, 64, 64); x.globalCompositeOperation = "destination-in"; m.addColorStop(0, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = m; x.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c); })();
+  var puffs = [], tmp = new THREE.Vector3(), REAR_L = local(REAR[0], REAR[1]);
+  for (var i = 0; i < 160; i++){ var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:smokeTex, transparent:true, opacity:0, depthWrite:false, depthTest:false }));
+    sp.visible = false; sp.renderOrder = 4; scene.add(sp); puffs.push({ s:sp, life:0 }); }
+  function puff(power){
+    for (var i = 0; i < puffs.length; i++){ var p = puffs[i]; if (p.life > 0) continue;
+      tmp.set(REAR_L.x - (.05 + Math.random() * .45), REAR_L.y + .02 + Math.random() * .1, .05 + Math.random() * .25); car.localToWorld(tmp);
+      p.s.position.copy(tmp); p.max = p.life = 1.4 + Math.random() * 1.4;
+      p.vx = -(.05 + Math.random() * .45) * power; p.vy = .06 + Math.random() * .2; p.vz = (Math.random() - .3) * .3;
+      p.size = .34 + Math.random() * .4; p.peak = (.14 + Math.random() * .12) * Math.min(1, power + .3); p.rot = (Math.random() - .5) * 1.2;
+      p.s.material.rotation = Math.random() * 6.28; p.s.visible = true; return; } }
+  function smoke(dt){ var any = false;
+    for (var i = 0; i < puffs.length; i++){ var p = puffs[i]; if (p.life <= 0) continue; any = true;
+      p.life -= dt; if (p.life <= 0){ p.s.visible = false; continue; } var a = 1 - p.life / p.max;
+      p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt; p.vx *= Math.pow(.6, dt); p.vy *= Math.pow(.8, dt);
+      p.s.material.rotation += p.rot * dt; p.s.scale.setScalar(p.size * (1 + a * 4.2)); p.s.material.opacity = p.peak * Math.min(1, a * 7) * Math.pow(1 - a, 1.4); }
+    return any; }
 
-  var t0 = 0, last = 0, clock = 0, searching = false, rev = 0, flashes = [], nextSweep = 2.6, sweepT = -10, running = false;
+  new THREE.TextureLoader().load("/simon/car34.webp", function(t){
+    t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    uni.uMap.value = t; start(); });
+
+  // Camera: level, like the photo. The ground line (front tyre) is locked to the top edge of the search bar,
+  // measured in pixels whenever the layout changes, so the car always stands exactly on it.
+  var W = 0, H = 0, groundPx = -1, barX = -1;
+  function size(){
+    var r = cv.getBoundingClientRect(), b = bar.getBoundingClientRect(), g = b.top - r.top + 2;
+    if (r.width === W && r.height === H && g === groundPx && b.left - r.left === barX) return; barX = b.left - r.left;
+    W = r.width; H = r.height; groundPx = g; R.setSize(W, H, false); cam.aspect = W / H;
+    var D = CW / (.88 * 2 * TAN * cam.aspect) * (W / b.width);  // the parked car is 88% as wide as the bar
+    var ndc = 1 - 2 * g / H;
+    var cx = ((b.left + b.width / 2) - (r.left + W / 2)) / W * 2 * D * TAN * cam.aspect;
+    cam.position.set(-cx, -ndc * D * TAN, D); cam.lookAt(-cx, cam.position.y, 0); cam.updateProjectionMatrix(); }
+  // copy what lies over the bar onto the bar's own layer (under the text): the reflection on the glossy bar
+  function mirrorOnBar(){
+    if (!rx) return; var r = cv.getBoundingClientRect(), b = bar.getBoundingClientRect(), dpr = cv.width / r.width;
+    var w = Math.round(b.width * dpr), h = Math.round(b.height * dpr);
+    if (rc.width !== w || rc.height !== h){ rc.width = w; rc.height = h; }
+    rx.clearRect(0, 0, w, h);
+    var sx = (b.left - r.left) * dpr, sy = (b.top - r.top) * dpr, sh = Math.min(h, cv.height - sy);
+    if (sh > 0) rx.drawImage(cv, sx, sy, w, sh, 0, 0, w, sh); }
+  var px = 0, tx = 0;
+  addEventListener("pointermove", function(e){ tx = e.clientX / innerWidth * 2 - 1; });
+
+  var last = 0, clock = 0, searching = false, rev = 0, flashes = [], nextSweep = 4.2, sweepT = -10, running = false;
+  var spin = 0, puffAcc = 0, TURNS = 9;
   function calm(){ return root.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function flash(at){ flashes.push(at, at + .4); }
   window.simonCar = {
@@ -996,35 +1076,43 @@ function simonCarInit(){
   };
   function head(t){ var a = searching ? .85 : 0;
     for (var i = 0; i < flashes.length; i++){ var d = t - flashes[i]; if (d >= 0 && d < .3) a = Math.max(a, Math.sin(d / .3 * Math.PI)); } return a; }
-  function start(){ last = performance.now(); flash(1.5); flash(1.95); running = true; requestAnimationFrame(frame); }
+  function start(){ last = performance.now(); flash(2.9); flash(3.35); running = true; requestAnimationFrame(frame); }
   function wake(){ if (!running && uni.uMap.value){ running = true; last = performance.now(); requestAnimationFrame(frame); } }
+
+  // THE DRIFT (seconds): 0-2.2 slides in sideways from the left, rear swung out around the front wheels,
+  // rear tyre spinning in smoke; the counter-steer catches it with one small overshoot; then it settles
+  // on its springs. Calm mode: simply parked.
+  var DRIFT = 2.2;
   function frame(now){
     size();
     var dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; var t = clock, quiet = calm();
-    // drive in from the right with a little suspension bounce
-    var k = quiet ? 1 : Math.min(1, t / 1.3), ease = 1 - Math.pow(1 - k, 3);
-    car.position.x = (1 - ease) * 5.5;
-    var settle = quiet ? 0 : Math.max(0, t - 1.0), bounce = settle < 1.6 ? Math.sin(settle * 9) * Math.exp(-settle * 3.2) : 0;
-    body.rotation.z = (1 - ease) * .03 + bounce * .025;           // nose dips when it stops
-    uni.uFade.value = Math.min(1, t / .5);
-    // idle: engine hum, rev when searching
+    var k = quiet ? 1 : Math.min(1, t / DRIFT), ease = 1 - Math.pow(1 - k, 3.2);
+    car.position.x = CENTER_X - (1 - ease) * 8.6;
+    var yaw = quiet ? 0 : -.26 * Math.pow(1 - k, 1.1) * Math.cos(k * 2.1);
+    car.rotation.y = yaw + (quiet ? 0 : (px * .05 + Math.sin(t * .33) * .02) * Math.min(1, Math.max(0, t - 3.2) / 1.5));
+    // wheels: rolling + wheelspin during the drift, always coming to rest on whole turns,
+    // so the parked wheels are exactly the ones in his photo
+    var drifting = quiet ? 0 : Math.max(0, 1 - t / (DRIFT + .3));
+    var base = quiet ? 0 : TURNS * 2 * Math.PI * (1 - Math.pow(1 - Math.min(1, t / (DRIFT + .4)), 2.4));
+    if (searching) spin += dt * 9; else if (spin > 0){ var goal = Math.ceil(spin / (2 * Math.PI) - 1e-6) * 2 * Math.PI; spin = Math.min(goal, spin + Math.max(.4, (goal - spin) * 2.5) * dt); if (goal - spin < 1e-3) spin = 0; }
+    uni.uSpin.value = base + spin;
+    if (!quiet){ puffAcc += dt * (drifting > .15 ? 4 + 60 * drifting : searching ? 3.5 : 0); while (puffAcc >= 1){ puffAcc -= 1; puff(drifting > 0 ? .4 + drifting : .12); } }
+    var smoking = smoke(dt);
+    // weight transfer: a little lean while sliding, then it dips and bobs as it stops
+    var s = quiet ? 9 : t - DRIFT + .35, bob = s > 0 && s < 2 ? Math.sin(s * 8.5) * Math.exp(-s * 3) : 0;
+    body.rotation.z = quiet ? 0 : .01 * drifting - bob * .01;
     rev = Math.max(searching ? .35 : 0, rev - dt * .8);
-    var hum = quiet ? 0 : (.0025 + rev * .012) * Math.sin(t * (60 + rev * 40));
-    body.position.y = CH / 2 + hum + (quiet ? 0 : bounce * .03);
-    // turn toward the pointer + a slow showroom sway
-    px += (tx - px) * .05; py += (ty - py) * .05;
-    car.rotation.y = quiet ? -.12 : -.12 + px * .22 + Math.sin(t * .35) * .06;
-    car.rotation.x = quiet ? 0 : py * .05;
-    // light sweep: every few seconds, and over and over while searching
-    if (!quiet && t > nextSweep){ sweepT = t; nextSweep = t + (searching ? 1.4 : 6 + Math.random() * 5); }
-    uni.uSweep.value = -.3 + (t - sweepT) / (searching ? 1.1 : 2.2) * 1.7;
-    var h = head(t); uni.uHead.value = h; flares.forEach(function(s){ s.material.opacity = h; });
-    R.render(scene, cam);
-    // keep animating; in calm mode only redraw while something is happening
-    var busy = !quiet || searching || h > 0 || t - sweepT < 3 || k < 1;
+    body.position.y = quiet ? 0 : (.0015 + rev * .008) * Math.sin(t * (60 + rev * 40)) + bob * .01;
+    uni.uFade.value = Math.min(1, t / .25);
+    px += (tx - px) * .05;
+    if (!quiet && t > nextSweep){ sweepT = t; nextSweep = t + (searching ? 1.4 : 7 + Math.random() * 5); }
+    uni.uSweep.value = -.3 + (t - sweepT) / (searching ? 1.1 : 2.4) * 1.7;
+    var h = head(t); uni.uHead.value = h; flares.forEach(function(f){ f.material.opacity = h; });
+    R.render(scene, cam); mirrorOnBar();
+    var busy = !quiet || searching || h > 0 || t - sweepT < 3 || k < 1 || smoking;
     if (busy) requestAnimationFrame(frame); else running = false;
   }
-  var mo = new MutationObserver(wake); mo.observe(root, { attributes:true, attributeFilter:["class"] });
+  new MutationObserver(wake).observe(root, { attributes:true, attributeFilter:["class"] });
   addEventListener("resize", function(){ size(); wake(); });
 }
 if (document.readyState === "complete") simonCarInit(); else window.addEventListener("load", simonCarInit);
