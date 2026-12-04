@@ -6,8 +6,7 @@
 //
 // Every link we return must come from a real web_search result Claude received,
 // so the page never shows invented URLs.
-import Anthropic from "@anthropic-ai/sdk";
-import { env, clientIp, sha256, db, rateLimit } from "../lib/util.mjs";
+import { env, clientIp, sha256, db, rateLimit, claude, explainError, logProblem } from "../lib/util.mjs";
 import { addImages } from "../lib/images.mjs";
 
 const CATEGORIES = ["all", "gaming", "food", "store", "tech", "movies", "music", "sport"];
@@ -39,6 +38,15 @@ function parseJson(text) {
   if (!m) return null;
   try { return JSON.parse(m[0]); } catch { return null; }
 }
+// Every URL that really came back from the web search: the result blocks, and
+// the sources the answer cites.
+function collectUrls(content, set) {
+  for (const b of content || []) {
+    if (b.type === "web_search_tool_result" && Array.isArray(b.content)) for (const r of b.content) if (r?.url) set.add(r.url);
+    if (b.type === "text" && Array.isArray(b.citations)) for (const c of b.citations) if (c?.url) set.add(c.url);
+  }
+}
+const sameUrl = (a, b) => String(a).replace(/[#?].*$/, "").replace(/\/$/, "") === String(b).replace(/[#?].*$/, "").replace(/\/$/, "");
 const clip = (s, n) => String(s ?? "").replace(/[<>]/g, "").trim().slice(0, n);
 
 export default async (req, context) => {
@@ -65,7 +73,7 @@ export default async (req, context) => {
     if (!env("ANTHROPIC_API_KEY")) { await save(jobId, { status: "error", error: "Search is not configured (ANTHROPIC_API_KEY missing)." }); return; }
     await save(jobId, { status: "running" });
 
-    const client = new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") });
+    const client = claude();
     const model = env("CLAUDE_MODEL") || "claude-opus-5-5";
     const today = new Date().toISOString().slice(0, 10);
     const messages = [{
@@ -82,14 +90,10 @@ export default async (req, context) => {
         fallbacks: "default",
         output_config: { effort: "low" },
         system: SYSTEM,
-        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 4 }],
+        tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 4 }],
         messages,
       });
-      for (const block of res.content) {
-        if (block.type === "web_search_tool_result" && Array.isArray(block.content)) {
-          for (const r of block.content) if (r && r.url) seenUrls.add(r.url);
-        }
-      }
+      collectUrls(res.content, seenUrls);
       if (res.stop_reason !== "pause_turn") break;
       messages.push({ role: "assistant", content: res.content });
     }
@@ -99,7 +103,7 @@ export default async (req, context) => {
     const text = res.content.filter((x) => x.type === "text").map((x) => x.text).join("\n");
     const data = parseJson(text) || {};
     const items = (Array.isArray(data.items) ? data.items : [])
-      .filter((it) => it && seenUrls.has(it.url) && /^https:\/\//.test(it.url))
+      .filter((it) => it && /^https:\/\//.test(it.url) && (seenUrls.has(it.url) || [...seenUrls].some((u) => sameUrl(u, it.url))))
       .slice(0, 8)
       .map((it) => ({
         title: clip(it.title, 120),
@@ -110,6 +114,10 @@ export default async (req, context) => {
         url: String(it.url).slice(0, 600),
       }));
 
+    if (!items.length) {
+      const why = !text ? "the AI gave no answer" : !data.items ? "the AI answer wasn't in the expected format" : `the AI found ${data.items.length} items but none had a link from the search results (${seenUrls.size} links searched)`;
+      await logProblem("search", `“${q}”: no results because ${why}.`);
+    }
     await save(jobId, { status: "running", step: "images" });
     await addImages(items);
     const result = { summary: clip(data.summary, 300), items, q, category };
@@ -117,7 +125,9 @@ export default async (req, context) => {
     if (items.length) await db().setJSON(cacheKey, { at: Date.now(), result });
   } catch (err) {
     console.error("search failed:", err && err.stack || err);
-    await save(jobId, { status: "error", error: "Search failed. Please try again." });
+    const why = explainError(err);
+    await logProblem("search", why);
+    await save(jobId, { status: "error", error: "Search failed: " + why });
   }
 };
 export const config = { path: "/api/search-run", background: true };
