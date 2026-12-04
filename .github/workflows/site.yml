@@ -1,4 +1,5 @@
-# Builds the news (free public news feeds, no AI) and publishes the site on GitHub Pages.
+# Builds the news (free public news feeds, no AI) and publishes the site with GitHub Pages.
+# The finished site is pushed to the "gh-pages" branch, which GitHub Pages serves.
 # Runs every 3 hours, on every push to main, and on demand (Actions → Build and publish → Run workflow).
 name: Build and publish
 
@@ -10,9 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -30,19 +29,12 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Get the news
         run: node scripts/build-news.mjs
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish to the gh-pages branch
+        run: |
+          cd public
+          git init -q -b gh-pages
+          git config user.name "NewScope bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site update $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
