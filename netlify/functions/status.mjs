@@ -3,7 +3,7 @@
 import { db, env, json } from "../lib/util.mjs";
 
 export default async () => {
-  const key = env("ANTHROPIC_API_KEY") || "";
+  const key = (env("ANTHROPIC_API_KEY") || "").trim();
   const out = {
     apiKey: !key ? "MISSING: add ANTHROPIC_API_KEY in Netlify, then redeploy"
       : key.startsWith("sk-ant-") ? "set (your own Anthropic key)" : "set (not an sk-ant- key: Netlify AI Gateway or a wrong value)",

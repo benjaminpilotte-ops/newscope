@@ -32,7 +32,7 @@ export async function rateLimit(key, limit, windowSec) {
 // Claude client. With your own key (sk-ant-...) always talk to Anthropic directly,
 // even if Netlify's AI Gateway set ANTHROPIC_BASE_URL for the project.
 export function claude() {
-  const key = env("ANTHROPIC_API_KEY") || "";
+  const key = (env("ANTHROPIC_API_KEY") || "").trim();
   const opts = { apiKey: key, maxRetries: 2, timeout: 240000 };
   if (key.startsWith("sk-ant-")) opts.baseURL = "https://api.anthropic.com";
   return new Anthropic(opts);
