@@ -52,13 +52,15 @@ export default async (req, context) => {
     const category = CATEGORIES.includes(b.category) ? b.category : "all";
     if (q.length < 2) { await save(jobId, { status: "error", error: "Type at least 2 letters." }); return; }
 
-    const rl = await rateLimit("search-" + sha256(clientIp(req, context)).slice(0, 16), 12, 3600);
-    if (!rl.ok) { await save(jobId, { status: "error", error: `Too many searches. Try again in ${Math.ceil(rl.retryAfter / 60)} min.` }); return; }
-
-    // Same question in the last 6 hours -> reuse the answer (fast and free).
+    // Same question in the last 6 hours -> reuse the answer (fast and free,
+    // and it does not count toward the limit).
     const cacheKey = `search-cache/${sha256(category + "|" + q.toLowerCase())}`;
     const cached = await db().get(cacheKey, { type: "json" });
     if (cached && Date.now() - cached.at < CACHE_SECONDS * 1000) { await save(jobId, { status: "done", ...cached.result, cached: true }); return; }
+
+    // Only new searches (the ones that cost money) count: 12 per hour per visitor.
+    const rl = await rateLimit("search2-" + sha256(clientIp(req, context)).slice(0, 16), 12, 3600);
+    if (!rl.ok) { await save(jobId, { status: "error", error: `Too many searches. Try again in ${Math.ceil(rl.retryAfter / 60)} min.` }); return; }
 
     if (!env("ANTHROPIC_API_KEY")) { await save(jobId, { status: "error", error: "Search is not configured (ANTHROPIC_API_KEY missing)." }); return; }
     await save(jobId, { status: "running" });
