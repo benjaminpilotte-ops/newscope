@@ -1,0 +1,50 @@
+# Keeps the news fresh: GitHub's own timer is often hours late, so one job stays on and
+# rebuilds the news every 15 minutes (at :00, :15, :30 and :45) for almost 6 hours, the most
+# one job may run. The hourly start below lines up the next job so there is never a gap.
+# Free: public repository. Each round picks up the newest code from main.
+name: News every 15 minutes
+
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-loop
+  cancel-in-progress: false
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rebuild the news every 15 minutes
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          end=$(( $(date +%s) + 343*60 ))
+          while :; do
+            echo "::group::Round at $(date -u +%H:%MZ)"
+            git fetch -q --depth 1 origin main && git reset -q --hard FETCH_HEAD
+            npm install --no-audit --no-fund --silent
+            if node scripts/build-news.mjs && node scripts/thumbs.mjs && node scripts/bundle-app.mjs; then
+              ( cd public && rm -rf .git && git init -q -b gh-pages && git config user.name "NewScope bot" \
+                && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add -A \
+                && git commit -q -m "Site update $(date -u +%Y-%m-%dT%H:%MZ)" \
+                && git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" gh-pages ) || echo "publish failed"
+              rm -rf public/.git
+            else echo "build failed, trying again next round"; fi
+            echo "::endgroup::"
+            now=$(date +%s); next=$(( (now / 900 + 1) * 900 ))
+            [ $next -ge $end ] && break
+            sleep $(( next - now ))
+          done
