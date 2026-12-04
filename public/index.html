@@ -2,10 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NewScope: find what's new, live in 3D</title>
 <meta name="description" content="NewScope: what's new and big right now in gaming, fast food, stores, tech, movies, music, sport, cars and Canada, with a daily what's-new brief. AI searches the live web, checks every source, and shows it in 3D.">
 <meta name="theme-color" content="#1c1916">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NewScope">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NewScope">
+<meta property="og:url" content="https://newscope-r680.netlify.app/">
+<meta property="og:title" content="NewScope · made for Simon">
+<meta property="og:description" content="What's new right now in games, food, stores, tech, movies, music, sport, cars and Canada. Live 3D, with Simon's G35.">
+<meta property="og:image" content="https://newscope-r680.netlify.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://newscope-r680.netlify.app/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%229%22 fill=%22none%22 stroke=%22%23ffb35c%22 stroke-width=%224%22/%3E%3Cpath d=%22M21 21l7 7%22 stroke=%22%23ffb35c%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -192,6 +208,12 @@
     .logo span{display:none}
     #hud{display:none}
     .go{padding:12px 16px}
+    /* phones: once you scroll past the top, the 3D world steps back so text is easy to read */
+    #world{transition:opacity .5s ease}
+    .scrolled #world{opacity:.32}
+    .top{transition:background .3s ease;border-radius:999px}
+    .top{top:calc(12px + env(safe-area-inset-top))}
+    .scrolled .top{inset:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-radius:0;background:rgba(28,25,22,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--edge)}
   }
 </style>
 </head>
@@ -917,9 +939,9 @@
       W = innerWidth; Hh = innerHeight; small = W < 760;
       renderer.setSize(W, Hh, false);
       var pr = renderer.getPixelRatio(); rt.setSize(Math.round(W*pr), Math.round(Hh*pr));
-      cam.aspect = W / Hh; cam.fov = small ? 50 : 38;
+      cam.aspect = W / Hh; cam.fov = small ? 60 : 38;
       // shift the view so the object sits to the right of the text (or above it on phones)
-      if (small) cam.setViewOffset(W, Hh, 0, Hh * .2, W, Hh); else cam.setViewOffset(W, Hh, -W * .2, 0, W, Hh);
+      if (small) cam.setViewOffset(W, Hh, 0, Hh * .27, W, Hh); else cam.setViewOffset(W, Hh, -W * .2, 0, W, Hh);
       cam.updateProjectionMatrix(); redraw();
     }
     addEventListener("resize", resize);
@@ -1040,7 +1062,7 @@
     });
     function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath(); }
     var DRAW = {
-      text: function(w, h){ ctx.font = "800 " + Math.min(h * .42, w / 7.2) + "px Unbounded, 'Arial Black', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("WHAT'S NEXT?", w/2, h/2); },
+      text: function(w, h){ var fs = Math.min(h * .42, w / 7.2); ctx.font = "800 " + fs + "px Unbounded, 'Arial Black', sans-serif"; var tw = ctx.measureText("WHAT'S NEXT?").width; if (tw > w * .92) { fs *= w * .92 / tw; ctx.font = "800 " + fs + "px Unbounded, 'Arial Black', sans-serif"; } ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("WHAT'S NEXT?", w/2, h/2); },
       all: function(w, h, s){ ctx.lineWidth = s*.1; ctx.beginPath(); ctx.arc(w/2 - s*.1, h/2 - s*.08, s*.28, 0, 7); ctx.stroke(); ctx.lineWidth = s*.12; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(w/2 + s*.12, h/2 + s*.14); ctx.lineTo(w/2 + s*.36, h/2 + s*.38); ctx.stroke(); },
       gaming: function(w, h, s){ rr(w/2 - s*.55, h/2 - s*.22, s*1.1, s*.44, s*.2); ctx.fill(); ctx.beginPath(); ctx.arc(w/2 - s*.45, h/2 + s*.1, s*.24, 0, 7); ctx.arc(w/2 + s*.45, h/2 + s*.1, s*.24, 0, 7); ctx.fill(); },
       food: function(w, h, s){ ctx.beginPath(); ctx.ellipse(w/2, h/2 - s*.08, s*.5, s*.32, 0, Math.PI, 0); ctx.fill(); rr(w/2 - s*.52, h/2 - s*.02, s*1.04, s*.1, s*.04); ctx.fill(); rr(w/2 - s*.5, h/2 + s*.12, s*1, s*.14, s*.06); ctx.fill(); rr(w/2 - s*.48, h/2 + s*.3, s*.96, s*.16, s*.08); ctx.fill(); },
@@ -1281,6 +1303,7 @@ function simonCarInit(){
   }
   new MutationObserver(wake).observe(root, { attributes:true, attributeFilter:["class"] });
   addEventListener("resize", function(){ size(); wake(); });
+  (function(){ var on = false; function chk(){ var v = scrollY > innerHeight * .55; if (v !== on) { on = v; document.documentElement.classList.toggle("scrolled", v); } } addEventListener("scroll", chk, { passive:true }); chk(); })();
 }
 if (document.readyState === "complete") simonCarInit(); else window.addEventListener("load", simonCarInit);
 </script>
