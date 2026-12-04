@@ -78,6 +78,14 @@ const reader = `
   .rd-s{margin-top:30px;padding-top:16px;border-top:1px solid var(--edge);color:var(--soft);font-size:.9rem}
   .rd-s a{color:var(--ink)}
   .rd-open{overflow:hidden}
+  .rd{transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.2,1)}
+  .rd.enter{opacity:0;transform:translateY(40px)}
+  .rd.leave{opacity:0;transform:translateY(24px);transition-duration:.25s}
+  .rd-p .tile{transition:transform 1.4s cubic-bezier(.2,.9,.2,1)} .rd.enter .rd-p .tile{transform:scale(1.12)}
+  .rd-in > *{transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.2,1)} .rd.enter .rd-in > *{opacity:0;transform:translateY(16px)}
+  .rd-k{transition-delay:.08s!important} #rdT{transition-delay:.14s!important} .rd-l{transition-delay:.2s!important} .rd-b{transition-delay:.26s!important}
+  .calm .rd,.calm .rd *{transition:none!important}
+  @media (prefers-reduced-motion:reduce){.rd,.rd *{transition:none!important}}
 </style>
 <script>
 (function(){
@@ -105,9 +113,15 @@ const reader = `
     } else b.appendChild(el("p", "This site doesn't let NewScope show the full story here. The summary is above; the full story is on the original page below.")).className = "rd-n";
     var s = $("rdS"); s.textContent = "Story from " + (it.source || "the web") + (r && r.byline ? " · " + r.byline : "") + ". ";
     if (/^https:\\/\\//.test(it.url)) { var a = el("a", "Original page ↗"); a.href = it.url; a.target = "_blank"; a.rel = "noopener noreferrer"; s.appendChild(a); }
-    $("rd").hidden = false; $("rd").scrollTop = 0; document.documentElement.classList.add("rd-open"); $("rdX").focus();
+    var R = $("rd"); clearTimeout(R._t); R.classList.remove("leave"); R.classList.add("enter"); R.hidden = false; R.scrollTop = 0;
+    void R.offsetWidth; requestAnimationFrame(function(){ R.classList.remove("enter"); }); document.documentElement.classList.add("rd-open"); $("rdX").focus();
   }
-  function close(){ $("rd").hidden = true; document.documentElement.classList.remove("rd-open"); if (back && back.focus) back.focus(); }
+  function close(){
+    var R = $("rd"), calm = document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.documentElement.classList.remove("rd-open"); if (back && back.focus) back.focus({ preventScroll:true });
+    if (calm) { R.hidden = true; return; }
+    R.classList.add("leave"); R._t = setTimeout(function(){ R.hidden = true; R.classList.remove("leave"); }, 260);
+  }
   document.addEventListener("click", function(e){
     var a = e.target.closest && e.target.closest("a[data-read]"); if (!a) return;
     var it = byUrl[a.getAttribute("data-read")]; if (!it) return;

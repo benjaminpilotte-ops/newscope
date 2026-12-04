@@ -8,7 +8,11 @@ import sharp from "sharp";
 
 const P = new URL("../public/", import.meta.url).pathname;
 const OUT = P + "data/thumbs/";
-const W = 288, H = 162, COLS = 8, ROWS = 6, PER = COLS * ROWS, MAX = 900;
+// two sizes: sharp HD pictures for the stories people see first (the top of each section, most
+// of all games), smaller ones for the rest, so the page stays light enough for a phone
+const W = 320, H = 180, COLS = 8, ROWS = 6, PER = COLS * ROWS, MAX = 900;
+const HW = 576, HH = 324, HCOLS = 4, HROWS = 4, HPER = HCOLS * HROWS;
+const FEATURED = (cat) => cat === "gaming" ? 36 : 10;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 NewScopeReader/2.0";
 
 const LOOK = {
@@ -45,7 +49,7 @@ function card(it) {
 </svg>`);
 }
 
-async function photo(url) {
+async function photo(url, hd) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 10000);
   try {
     const r = await fetch(url, { headers: { "user-agent": UA, accept: "image/webp,image/*;q=0.8" }, signal: ac.signal, redirect: "follow" });
@@ -55,7 +59,11 @@ async function photo(url) {
     const img = sharp(buf, { failOn: "none", animated: false });
     const m = await img.metadata();
     if (!m.width || m.width < 200 || m.height < 100) return null;
-    return await img.resize(W, H, { fit: "cover", position: "attention" }).removeAlpha().raw().toBuffer();
+    const big = hd && m.width >= HW * .9;                           // never blow up a small photo
+    const [w, h] = big ? [HW, HH] : [W, H];
+    const raw = await img.resize(w, h, { fit: "cover", position: "attention", kernel: "lanczos3" }).sharpen({ sigma: .55, m1: .6, m2: 2 })
+      .modulate({ saturation: 1.06 }).removeAlpha().raw().toBuffer();
+    return { raw, hd: big };
   } catch { return null; } finally { clearTimeout(t); }
 }
 async function pool(list, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; await fn(list[k], k); } })); }
@@ -70,23 +78,32 @@ try {
   for (const d of ix.dates) { try { (JSON.parse(await fs.readFile(P + `data/daily/${d}.json`, "utf8")).items || []).forEach(add); } catch {} }
 } catch {}
 
+const featured = new Set();
+for (const [cat, l] of Object.entries(news.categories)) l.slice(0, FEATURED(cat)).forEach((it) => featured.add(it.id));
 const tiles = new Array(items.length); let real = 0;
 await pool(items, 10, async (it, k) => {
-  let raw = /^https:\/\//.test(it.image || "") ? await photo(it.image) : null;
-  if (raw) real++;
-  else raw = await sharp(card(it)).resize(W, H).removeAlpha().raw().toBuffer();
-  tiles[k] = raw;
+  const want = featured.has(it.id);
+  let got = /^https:\/\//.test(it.image || "") ? await photo(it.image, want) : null;
+  if (got) real++;
+  else { const [w, h] = want ? [HW, HH] : [W, H]; got = { raw: await sharp(card(it), { density: want ? 160 : 96 }).resize(w, h).removeAlpha().raw().toBuffer(), hd: want }; }
+  tiles[k] = got;
 });
 
 await fs.rm(OUT, { recursive: true, force: true }); await fs.mkdir(OUT, { recursive: true });
-const map = {}, sheets = Math.ceil(items.length / PER); let bytes = 0;
-for (let s = 0; s < sheets; s++) {
-  const part = items.slice(s * PER, (s + 1) * PER), rows = Math.ceil(part.length / COLS);
-  const buf = await sharp({ create: { width: W * COLS, height: H * rows, channels: 3, background: "#1c1916" } })
-    .composite(part.map((it, i) => ({ input: tiles[s * PER + i], raw: { width: W, height: H, channels: 3 }, left: (i % COLS) * W, top: Math.floor(i / COLS) * H })))
-    .webp({ quality: 52, effort: 5 }).toBuffer();
-  await fs.writeFile(OUT + `sheet-${s}.webp`, buf); bytes += buf.length;
-  part.forEach((it, i) => { map[it.id] = [s, i % COLS, Math.floor(i / COLS), rows]; });
+const map = {}; let sheets = 0, bytes = 0;
+async function pack(list, w, h, cols, per, q) {
+  for (let s0 = 0; s0 < list.length; s0 += per) {
+    const part = list.slice(s0, s0 + per), rows = Math.ceil(part.length / cols), s = sheets++;
+    const buf = await sharp({ create: { width: w * cols, height: h * rows, channels: 3, background: "#1c1916" } })
+      .composite(part.map((k, i) => ({ input: tiles[k].raw, raw: { width: w, height: h, channels: 3 }, left: (i % cols) * w, top: Math.floor(i / cols) * h })))
+      .webp({ quality: q, effort: 6, smartSubsample: true }).toBuffer();
+    await fs.writeFile(OUT + `sheet-${s}.webp`, buf); bytes += buf.length;
+    part.forEach((k, i) => { map[items[k].id] = [s, i % cols, Math.floor(i / cols), rows, cols]; });
+  }
 }
+const idx = items.map((_, k) => k);
+await pack(idx.filter((k) => tiles[k].hd), HW, HH, HCOLS, HPER, 60);
+await pack(idx.filter((k) => !tiles[k].hd), W, H, COLS, PER, 56);
+const hd = idx.filter((k) => tiles[k].hd).length;
 await fs.writeFile(P + "data/thumbs.json", JSON.stringify({ w: W, h: H, cols: COLS, sheets, map }));
-console.log(`thumbs: ${items.length} stories · ${real} real photos · ${items.length - real} preview cards · ${sheets} sheets · ${Math.round(bytes / 1024)} KB`);
+console.log(`thumbs: ${items.length} stories · ${real} real photos · ${items.length - real} preview cards · ${hd} in HD · ${sheets} sheets · ${Math.round(bytes / 1024)} KB`);

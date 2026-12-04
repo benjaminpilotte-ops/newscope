@@ -124,7 +124,16 @@
   .daynav{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
   .daynav button:disabled{opacity:.35;cursor:default}
   .brief{font:600 clamp(1.1rem,2.1vw,1.5rem)/1.45 var(--body);max-width:900px;margin:0 0 12px}
-  .daylist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  /* the day's highlights: a sideways carousel (swipe, or the arrow buttons / keys) */
+  .dayrail{position:relative}
+  .daylist{list-style:none;margin:0 -4vw;padding:6px 4vw 18px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 4vw;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none}
+  .daylist::-webkit-scrollbar{display:none}
+  .daylist li{flex:0 0 min(82vw,340px);min-width:0;scroll-snap-align:start;transition:transform .5s cubic-bezier(.2,.9,.2,1),opacity .5s}
+  .railbtn{position:absolute;top:70px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:rgba(28,25,22,.82);color:var(--ink);font-size:1.1rem;cursor:pointer;backdrop-filter:blur(8px);transition:opacity .3s,transform .2s}
+  .railbtn:hover{transform:scale(1.08)} .railbtn:disabled{opacity:0;pointer-events:none}
+  .railbtn.prev{left:-6px} .railbtn.next{right:-6px}
+  @media (hover:none){.railbtn{display:none}}
+  .feedmore{text-align:center;margin:26px 0 0}
   .daylist li{position:relative;padding:16px 18px 16px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-left:4px solid var(--c,var(--accent))}
   .daylist .tagrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 .64rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 6px}
   .daylist .tag{color:var(--c,var(--accent))}
@@ -179,6 +188,39 @@
         opacity:0;transform:translateY(50px) scale(.97);filter:blur(6px);
         transition:opacity .8s,transform .9s cubic-bezier(.2,.9,.2,1),filter .8s,box-shadow .3s;transition-delay:calc(var(--k,0)*70ms)}
   .item.in{opacity:1;transform:none;filter:none}
+  /* picture reveal: the photo wipes open and settles from a slight zoom as the card arrives */
+  .item .obj{clip-path:inset(0 0 100% 0 round 0);transition:clip-path 1s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--k,0)*70ms + 120ms)}
+  .item.in .obj{clip-path:inset(0 0 0 0 round 0)}
+  .item .tile{transform:scale(1.18)}
+  .item.in .tile{transform:scale(1);transition:transform 1.6s cubic-bezier(.2,.9,.2,1) calc(var(--k,0)*70ms + 120ms)}
+  .item .body > *{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .7s cubic-bezier(.2,.9,.2,1)}
+  .item.in .body > *{opacity:1;transform:none}
+  .item.in .body > :nth-child(1){transition-delay:calc(var(--k,0)*70ms + 250ms)} .item.in .body > :nth-child(2){transition-delay:calc(var(--k,0)*70ms + 320ms)}
+  .item.in .body > :nth-child(3){transition-delay:calc(var(--k,0)*70ms + 390ms)} .item.in .body > :nth-child(n+4){transition-delay:calc(var(--k,0)*70ms + 460ms)}
+  /* 3D tilt and a light glare that follow the mouse (computers only) */
+  .item{--rx:0deg;--ry:0deg;--mx:50%;--my:50%}
+  .item.tilt{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);transition:transform .12s linear,box-shadow .3s}
+  .item::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.13),transparent 45%)}
+  .item.tilt::before{opacity:1}
+  .item.tilt .tile{transform:scale(1.07);transition:transform 6s cubic-bezier(.2,.9,.2,1)}
+  @media (hover:none){.item:active{transform:scale(.98);transition:transform .15s}}
+  /* searching: shimmering placeholder cards */
+  .skel{list-style:none;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--edge);min-height:360px;position:relative}
+  .skel::before{content:"";position:absolute;left:0;right:0;top:0;height:210px;background:rgba(255,255,255,.05)}
+  .skel i{position:absolute;left:18px;height:12px;border-radius:6px;background:rgba(255,255,255,.07)}
+  .skel i:nth-child(1){top:236px;width:40%} .skel i:nth-child(2){top:262px;width:85%;height:18px} .skel i:nth-child(3){top:290px;width:70%;height:18px} .skel i:nth-child(4){top:326px;width:55%}
+  .skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.09) 50%,transparent 80%);animation:shim 1.15s ease-in-out infinite}
+  @keyframes shim{to{transform:translateX(100%)}}
+  /* section titles rise into view */
+  .sect,.panelwrap > .kicker{clip-path:inset(0 0 0 0);transition:transform 1s cubic-bezier(.2,.9,.2,1),opacity .8s}
+  .sect.pre,.panelwrap > .kicker.pre{transform:translateY(40px);opacity:0}
+  /* the feed changes section with a short cross-fade */
+  .gallery.swap{opacity:0;transform:translateY(10px);transition:opacity .22s,transform .22s}
+  .gallery{transition:opacity .35s,transform .35s}
+  /* chips pop in */
+  .qchip{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--n,0)*45ms)}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}}
   .item:hover,.item:focus-within{box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--accent)}
   .obj{position:relative;height:210px;display:grid;place-items:center;
        overflow:hidden;background:radial-gradient(closest-side,rgba(255,179,92,.20),rgba(255,179,92,0)),
@@ -222,10 +264,12 @@
   /* ---------- calm mode: OS "reduce motion" or the Pause button ---------- */
   .calm *{animation:none!important;transition:none!important}
   .calm .fade,.calm .item{opacity:1;transform:none;filter:none}
+  .calm .item .obj{clip-path:none} .calm .item .tile{transform:none} .calm .item .body > *{opacity:1;transform:none} .calm .sect,.calm .kicker{transform:none!important;opacity:1!important}
   .calm .manifesto .w > span{transform:none}
   @media (prefers-reduced-motion: reduce){
     *{animation:none!important;transition:none!important}
     .fade,.item{opacity:1!important;transform:none!important;filter:none!important}
+    .item .obj{clip-path:none!important} .item .tile,.item .body > *{opacity:1!important;transform:none!important} .sect,.kicker{transform:none!important;opacity:1!important}
     .manifesto .w > span{transform:none}
   }
   @media (max-width:760px){
@@ -303,8 +347,15 @@
     <ul class="gallery" id="grid"></ul>
   </section>
 
+  <section id="now" class="panelwrap" aria-labelledby="nowTitle">
+    <p class="mono kicker">// 02 — big right now</p>
+    <h2 class="sect" id="nowTitle">Big right now <span id="nowCat">everywhere</span></h2>
+    <p class="meta" id="nowMeta">Loading what's new…</p>
+    <ul class="gallery" id="feedGrid"></ul>
+    <p class="feedmore"><button type="button" class="retry mono" id="feedMore" hidden>See everything in this section →</button></p>
+  </section>
   <section id="today" class="panelwrap" aria-labelledby="todayTitle">
-    <p class="mono kicker">// 02 — every day</p>
+    <p class="mono kicker">// 03 — every day</p>
     <h2 class="sect" id="todayTitle">What's new <span id="todayWhen">today</span></h2>
     <div class="daynav">
       <button type="button" class="pill" id="dayPrev">← Day before</button>
@@ -312,15 +363,13 @@
     </div>
     <p class="brief" id="todayBrief">Loading today's news…</p>
     <p class="meta mono" id="todayMeta"></p>
-    <ul class="daylist" id="todayList"></ul>
+    <div class="dayrail">
+      <ul class="daylist" id="todayList" tabindex="0" aria-label="The day's highlights (scroll sideways)"></ul>
+      <button type="button" class="railbtn prev" id="railPrev" aria-label="Previous highlights">←</button>
+      <button type="button" class="railbtn next" id="railNext" aria-label="Next highlights">→</button>
+    </div>
   </section>
 
-  <section id="now" class="panelwrap" aria-labelledby="nowTitle">
-    <p class="mono kicker">// 03 — big right now</p>
-    <h2 class="sect" id="nowTitle">Big right now <span id="nowCat">everywhere</span></h2>
-    <p class="meta" id="nowMeta">Loading what's new…</p>
-    <ul class="gallery" id="feedGrid"></ul>
-  </section>
 </main>
 
 <footer class="layer">
@@ -468,7 +517,7 @@
     if (auto) text = cat === "all" ? "the biggest new things right now everywhere" : cat === "canada" ? "the biggest news in Canada right now" : "the newest " + LABEL[cat].toLowerCase() + " news right now";
     var opts = chosenOpts(), filt = optsText();
     busy = true; go.disabled = true;
-    $("results").hidden = false; grid.innerHTML = ""; summary.innerHTML = "";
+    $("results").hidden = false; grid.innerHTML = new Array(7).join('<li class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></li>'); summary.innerHTML = "";
     statusEl.textContent = (auto ? "// getting the newest in " + (cat === "all" ? "everything" : LABEL[cat].toLowerCase()) : "// searching the newest news for “" + text + "”") +
                            (filt ? " · " + filt : "") + "…";
     useCategory(cat); setSearching(true);
@@ -724,6 +773,29 @@
   }, { threshold:.12 }) : null;
   function reveal(list){
     list.querySelectorAll(".item").forEach(function(el, i){ el.style.setProperty("--k", i % 4); if (io && !calm) io.observe(el); else el.classList.add("in"); });
+    numberChips(list.parentNode || list);
+  }
+  function numberChips(root){ (root || document).querySelectorAll(".qchip").forEach(function(b, i){ b.style.setProperty("--n", i % 12); }); }
+  // section titles rise in as you scroll to them
+  var sio = "IntersectionObserver" in window && !calm ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.remove("pre"); sio.unobserve(e.target); } });
+  }, { threshold:.2 }) : null;
+  if (sio) document.querySelectorAll(".sect, .panelwrap > .kicker").forEach(function(el){
+    var r = el.getBoundingClientRect(); if (r.top > innerHeight) { el.classList.add("pre"); sio.observe(el); }
+  });
+  // cards lean toward the mouse, with a soft light (mouse only, not touch)
+  if (!calm && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    var tiltEl = null;
+    document.addEventListener("pointermove", function(e){
+      var el = e.target.closest && e.target.closest(".item");
+      if (tiltEl && tiltEl !== el) { tiltEl.classList.remove("tilt"); tiltEl = null; }
+      if (!el || document.documentElement.classList.contains("calm")) return;
+      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--ry", ((x - .5) * 7).toFixed(2) + "deg"); el.style.setProperty("--rx", ((.5 - y) * 6).toFixed(2) + "deg");
+      el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      el.classList.add("tilt"); tiltEl = el;
+    }, { passive:true });
+    document.addEventListener("pointerleave", function(){ if (tiltEl) { tiltEl.classList.remove("tilt"); tiltEl = null; } });
   }
   var RES = null, HITS = {};
   var WHEN_LABEL = { today:"from today", yesterday:"from yesterday", week:"from this week", month:"from this month" };
@@ -780,7 +852,8 @@
   // a story's picture from the packed picture sheets (one-file version)
   function tileHTML(it){
     var T = window.__NS && window.__NS.thumbs, t = T && it && T.map[it.id]; if (!t) return "";
-    return '<span class="tile tsh' + t[0] + '" style="background-size:' + T.cols * 100 + '% ' + t[3] * 100 + '%;background-position:' + (t[1] / (T.cols - 1) * 100) + '% ' + (t[3] > 1 ? t[2] / (t[3] - 1) * 100 : 0) + '%"></span>';
+    var cols = t[4] || T.cols;
+    return '<span class="tile tsh' + t[0] + '" style="background-size:' + cols * 100 + '% ' + t[3] * 100 + '%;background-position:' + (cols > 1 ? t[1] / (cols - 1) * 100 : 0) + '% ' + (t[3] > 1 ? t[2] / (t[3] - 1) * 100 : 0) + '%"></span>';
   }
   window.tileHTML = tileHTML;
   function when(it){
@@ -827,20 +900,26 @@
     var cat = currentCat, items = [];
     $("nowCat").textContent = cat === "all" ? "everywhere" : "in " + LABEL[cat].toLowerCase();
     if (cat === "all") {
-      var lists = Object.keys(feed.categories || {}).map(function(k){ return top(feed.categories[k] || [], 4); });
-      while (items.length < 16 && lists.some(function(l){ return l.length; }))
-        lists.forEach(function(l){ if (l.length && items.length < 16) items.push(l.shift()); });
-    } else items = top((feed.categories || {})[cat] || [], 8);
+      // games first, then a little of everything else
+      items = top((feed.categories || {}).gaming || [], 6);
+      var lists = Object.keys(feed.categories || {}).filter(function(k){ return k !== "gaming"; }).map(function(k){ return top(feed.categories[k] || [], 2); });
+      while (items.length < 18 && lists.some(function(l){ return l.length; }))
+        lists.forEach(function(l){ if (l.length && items.length < 18) items.push(l.shift()); });
+    } else items = top((feed.categories || {})[cat] || [], cat === "gaming" ? 12 : 8);
+    var fm = $("feedMore"); fm.hidden = !items.length; fm.textContent = cat === "all" ? "See all the newest stories →" : "See everything in " + LABEL[cat] + " →";
     $("nowMeta").textContent = feed.updatedAt
       ? "The newest from " + feed.sources + " news sites · updated " + ago(feed.updatedAt) + " · new stories every 15 minutes"
       : "The first update hasn't run yet. Come back soon.";
+    if (!calm && feedGrid.children.length && feedGrid.dataset.cat !== cat) { feedGrid.classList.remove("swap"); void feedGrid.offsetWidth; feedGrid.classList.add("swap"); }
+    feedGrid.dataset.cat = cat;
     feedGrid.innerHTML = items.length ? cardsHTML(items) : (feed.updatedAt ? '<li class="notice">Nothing new in this section right now. Try a search above.</li>' : "");
     reveal(feedGrid); updateHud();
   }
+  $("feedMore").addEventListener("click", function(){ q.value = ""; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable:true })); });
   newsReady.then(function(j){
     if (!j) throw 0; feed = j; renderFeed();
     var hot = trending("gaming", 5); trending("all", 8).forEach(function(w){ if (hot.length < 8 && hot.indexOf(w) < 0) hot.push(w); });
-    if (hot.length) { $("hot").innerHTML = "Hot right now: " + hot.map(function(w){ return '<button type="button" class="qchip link" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(" "); $("hot").hidden = false; }
+    if (hot.length) { $("hot").innerHTML = "Hot right now: " + hot.map(function(w){ return '<button type="button" class="qchip link" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(" "); $("hot").hidden = false; numberChips($("hot")); }
   }).catch(function(){ $("nowMeta").textContent = "The news isn't available right now. Try again in a minute."; });
 
   /* ---------- "Welcome back, Simon" when he opens the site ---------- */
@@ -894,7 +973,23 @@
         '<h3><a data-read="' + esc(it.url) + '" href="' + readHref(it) + '">' + esc(it.title) + '</a></h3>' +
         '<p>' + esc(it.what) + '</p></li>';
     }).join("");
+    list.scrollLeft = 0; railState();
   }
+  function railStep(){ var c = $("todayList").firstElementChild; return c ? c.getBoundingClientRect().width + 16 : 300; }
+  function railState(){
+    var l = $("todayList"), max = l.scrollWidth - l.clientWidth - 4;
+    $("railPrev").disabled = l.scrollLeft <= 4; $("railNext").disabled = l.scrollLeft >= max;
+    $("railPrev").hidden = $("railNext").hidden = max <= 0;
+  }
+  function railGo(dir){ $("todayList").scrollBy({ left: dir * railStep(), behavior: calm ? "auto" : "smooth" }); }
+  $("railPrev").addEventListener("click", function(){ railGo(-1); });
+  $("railNext").addEventListener("click", function(){ railGo(1); });
+  $("todayList").addEventListener("scroll", function(){ railState(); }, { passive:true });
+  $("todayList").addEventListener("keydown", function(e){
+    if (e.target !== this) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); railGo(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); railGo(-1); }
+  });
+  addEventListener("resize", function(){ railState(); });
   function loadDay(date){
     var json = function(u){ return fetch(u, { cache:"no-cache" }).then(function(r){ return r.ok ? r.json() : null; }); };
     json("data/daily/index.json").then(function(ix){
