@@ -150,6 +150,16 @@
   .manifesto .w > span{display:inline-block;transform:translateY(110%);animation:rise .8s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*30ms)}
   @keyframes rise{to{transform:none}}
 
+  .welcome{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:radial-gradient(800px 500px at 50% 40%,rgba(255,179,92,.18),rgba(20,17,14,.82) 70%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .6s ease}
+  .welcome.out{opacity:0;pointer-events:none}
+  .welcome-in{text-align:center;max-width:620px;animation:wIn .9s cubic-bezier(.2,.9,.2,1) both}
+  .welcome-k{color:var(--accent);margin:0 0 10px}
+  .welcome-t{font:800 clamp(2.2rem,9vw,4.6rem)/1 var(--display);text-transform:uppercase;margin:0 0 14px;letter-spacing:-.02em}
+  .welcome-t b{color:var(--accent)}
+  .welcome-s{color:var(--soft);font-size:1.1rem;margin:0 0 24px}
+  .welcome-x{padding:12px 22px;border-radius:999px;border:0;background:var(--accent);color:#14110e;cursor:pointer;font-weight:600}
+  @keyframes wIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.welcome-in{animation:none}.welcome{transition:none}}
   .rbar,.more{grid-column:1/-1;list-style:none}
   .more{text-align:center;padding:6px 0 0}
   .sortbar{display:flex;gap:8px;flex-wrap:wrap}
@@ -277,6 +287,15 @@
     </div>
   </section>
 
+  <div id="welcome" class="welcome" role="status" aria-live="polite" hidden>
+    <div class="welcome-in">
+      <p class="welcome-k mono" id="welcomeWhen"></p>
+      <p class="welcome-t">Welcome back, <b>Simon</b></p>
+      <p class="welcome-s" id="welcomeSub">Here's what's new.</p>
+      <button type="button" class="welcome-x mono" id="welcomeGo">Let's go →</button>
+    </div>
+  </div>
+
   <section id="results" class="panelwrap" tabindex="-1" aria-label="Search results" hidden>
     <p class="mono" id="status" role="status" aria-live="polite"></p>
     <p class="manifesto" id="summary"></p>
@@ -368,7 +387,7 @@
     {k:"platform", for:"gaming", label:"Platform", v:[["","Any platform"],["pc","PC"],["ps5","PlayStation 5"],["xbox","Xbox / Game Pass"],["switch","Nintendo Switch / 2"],["mobile","Mobile"],["vr","VR"]]},
     {k:"gtype",    for:"gaming", label:"What",     v:[["","Everything"],["releases","New releases"],["updates","Updates & seasons"],["deals","Deals & free games"],["upcoming","Upcoming & trailers"],["esports","Esports & events"],["hardware","Consoles & hardware"]]},
     {k:"genre",    for:"gaming", label:"Genre",    v:[["","Any genre"],["shooter","Shooter"],["rpg","RPG"],["sports","Sports"],["racing","Racing"],["battleroyale","Battle royale"],["horror","Horror"],["adventure","Action-adventure"],["strategy","Strategy"],["indie","Indie"],["family","Family & kids"]]},
-    {k:"store",    for:"store",  label:"Store",    v:[["","Any store"],["amazon","Amazon"],["walmart","Walmart"],["costco","Costco"],["bestbuy","Best Buy"],["canadiantire","Canadian Tire"],["ikea","IKEA"],["apple","Apple Store"],["nike","Nike"],["sephora","Sephora"],["lego","LEGO"],["dollarama","Dollarama"],["winners","Winners / HomeSense"],["target","Target"],["gamestop","GameStop / EB Games"],["simons","Simons"],["shein","Shein"],["temu","Temu"]]},
+    {k:"store",    for:"store",  label:"Store",    v:[["","Any store"],["amazon","Amazon"],["walmart","Walmart"],["costco","Costco"],["bestbuy","Best Buy"],["canadiantire","Canadian Tire"],["ikea","IKEA"],["homedepot","Home Depot"],["rona","RONA / Réno-Dépôt"],["loblaw","Loblaws / Provigo / Maxi / No Frills"],["metro","Metro / Super C"],["iga","IGA / Sobeys"],["shoppers","Shoppers Drug Mart / Pharmaprix"],["jeancoutu","Jean Coutu"],["dollarama","Dollarama"],["gianttiger","Giant Tiger"],["winners","Winners / HomeSense"],["simons","Simons"],["sportchek","Sport Chek / Sports Experts"],["staples","Staples / Bureau en Gros"],["apple","Apple Store"],["nike","Nike"],["lululemon","Lululemon"],["sephora","Sephora"],["lego","LEGO"],["target","Target"],["gamestop","GameStop / EB Games"],["shein","Shein"],["temu","Temu"],["furniture","Leon's / The Brick / Structube"],["toysrus","Toys R Us"]]},
     {k:"stype",    for:"store",  label:"What",     v:[["","Everything"],["deals","Sales & deals"],["drops","New products & drops"],["openings","Openings & closings"],["recalls","Recalls"],["prices","Price changes"]]},
     {k:"product",  for:"store",  label:"Products", v:[["","Any product"],["electronics","Electronics"],["clothing","Clothing & shoes"],["home","Home & furniture"],["beauty","Beauty"],["toys","Toys & games"],["grocery","Groceries"],["outdoor","Sports & outdoor"]]},
     {k:"carbrand", for:"cars",   label:"Brand",    v:[["","Any brand"],["toyota","Toyota"],["honda","Honda"],["ford","Ford"],["chevrolet","Chevrolet / GM"],["tesla","Tesla"],["hyundai","Hyundai"],["kia","Kia"],["nissan","Nissan"],["infiniti","Infiniti"],["subaru","Subaru"],["mazda","Mazda"],["bmw","BMW"],["mercedes","Mercedes-Benz"],["audi","Audi"],["porsche","Porsche"],["ferrari","Ferrari"],["volkswagen","Volkswagen"]]},
@@ -457,7 +476,7 @@
     platform:{pc:"pc|steam|windows|epic games",ps5:"ps5|playstation|ps plus|sony",xbox:"xbox|game pass",switch:"switch|nintendo",mobile:"mobile|ios|android|iphone",vr:"vr|quest|virtual reality|psvr"},
     gtype:{releases:"release|launch|out now|available now|arrives",updates:"update|patch|season|dlc|expansion",deals:"deal|sale|free|discount|% off|price drop",upcoming:"trailer|reveal|announce|coming|release date|teaser",esports:"esports|tournament|championship|league|finals",hardware:"console|controller|hardware|gpu|handheld|headset"},
     genre:{shooter:"shooter|fps|call of duty|battlefield|halo|valorant|counter-strike",rpg:"rpg|role-playing|final fantasy|elder scrolls|baldur|pok[eé]mon",sports:"fifa|ea sports fc|madden|nba 2k|nhl|mlb the show",racing:"racing|forza|gran turismo|mario kart|need for speed",battleroyale:"battle royale|fortnite|warzone|apex|pubg",horror:"horror|resident evil|silent hill",adventure:"adventure|zelda|uncharted|spider-man|assassin",strategy:"strategy|civilization|total war|xcom|rts",indie:"indie",family:"family|kids|mario|kirby|lego|minecraft|animal crossing"},
-    store:{amazon:"amazon|prime",walmart:"walmart",costco:"costco",bestbuy:"best buy|bestbuy",canadiantire:"canadian tire",ikea:"ikea",apple:"apple",nike:"nike|jordan",sephora:"sephora",lego:"lego",dollarama:"dollarama",winners:"winners|homesense|marshalls|tj maxx",target:"target",gamestop:"gamestop|eb games",simons:"simons",shein:"shein",temu:"temu"},
+    store:{amazon:"amazon|prime day",walmart:"walmart",costco:"costco",bestbuy:"best buy|bestbuy",canadiantire:"canadian tire",ikea:"ikea",homedepot:"home depot",rona:"\\brona\\b|r[eé]no-d[eé]p[oô]t",loblaw:"loblaw|provigo|\\bmaxi\\b|no frills|superstore",metro:"metro inc|[eé]picerie|\\bmetro\\b.*(grocer|[eé]picerie|store|magasin)|super c|food basics",iga:"\\biga\\b|sobeys|safeway|freshco",shoppers:"shoppers drug mart|pharmaprix",jeancoutu:"jean coutu",dollarama:"dollarama",gianttiger:"giant tiger",winners:"winners|homesense|marshalls|tj maxx",simons:"\\bsimons\\b",sportchek:"sport chek|sports experts|atmosphere",staples:"staples|bureau en gros",apple:"apple",nike:"nike|jordan",lululemon:"lululemon",sephora:"sephora",lego:"lego",target:"target",gamestop:"gamestop|eb games",shein:"shein",temu:"temu",furniture:"leon's|leons|the brick|structube",toysrus:"toys.{0,3}r.{0,3}us"},
     stype:{deals:"deal|sale|% off|discount|clearance|black friday|cyber monday|boxing day",drops:"new|launch|drop|release|collab|collection",openings:"open|opening|closing|closes|locations",recalls:"recall",prices:"price|prices|cost|cheaper|increase"},
     product:{electronics:"tv|laptop|headphones|airpods|ipad|iphone|camera|monitor|tablet|console|speaker|electronics",clothing:"shoe|sneaker|jacket|hoodie|clothing|apparel|dress|jeans|boots",home:"home|furniture|kitchen|vacuum|bed|sofa|mattress|appliance",beauty:"beauty|makeup|skincare|fragrance|perfume",toys:"toy|toys|lego|kids",grocery:"grocery|food|snack|coffee",outdoor:"outdoor|camping|bike|ski|fitness"},
     carbrand:{toyota:"toyota|lexus",honda:"honda|acura",ford:"ford|mustang|f-150|bronco",chevrolet:"chevrolet|chevy|gmc|cadillac|corvette|general motors|\\bgm\\b",tesla:"tesla|cybertruck",hyundai:"hyundai|genesis|ioniq",kia:"kia",nissan:"nissan",infiniti:"infiniti",subaru:"subaru",mazda:"mazda|miata",bmw:"bmw|mini cooper",mercedes:"mercedes|amg|benz",audi:"audi",porsche:"porsche",ferrari:"ferrari",volkswagen:"volkswagen|\\bvw\\b|gti"},
@@ -507,7 +526,7 @@
   function storyText(it){ var r = window.__NS && window.__NS.read && window.__NS.read[it.id]; return r ? r.blocks.filter(function(b){ return b.t === "p"; }).slice(0, 8).map(function(b){ return b.text; }).join(" ") : ""; }
   function indexItem(it){
     if (it._ix) return it._ix;
-    var t = toks(it.title), w = toks(it.what), b = toks(it.source + " " + storyText(it));
+    var t = toks(it.title), w = toks(it.what), b = toks(it.source + " " + (it.store || "") + " " + storyText(it));
     function pack(list){ var s = {}; list.forEach(function(x){ s[stem(x)] = 1; }); return { set:s, raw:list }; }
     return (it._ix = { t:pack(t), w:pack(w), b:pack(b) });
   }
@@ -520,15 +539,24 @@
     all.forEach(function(it){ var ix = indexItem(it); [ix.t, ix.w, ix.b].forEach(function(p){ p.raw.forEach(function(x){ var s = stem(x); if (s.length < 3 || /^\d+$/.test(s)) return; var v = VOCAB[s] || (VOCAB[s] = { n:0, form:x }); v.n++; }); }); });
     return (POOL = all);
   }
-  function known(w){ if (VOCAB[w] || SYN[w]) return true; if (w.length < 4) return false; for (var k in VOCAB) if (k.indexOf(w) === 0) return true; return false; }
+  function known(w){ if (VOCAB[w] || SYN[w] || NAMES.indexOf(w) >= 0) return true; if (w.length < 4) return false; for (var k in VOCAB) if (k.indexOf(w) === 0) return true; return false; }
+  var NAMES = ("amazon walmart costco best buy canadian tire ikea home depot rona reno depot loblaws provigo maxi frills superstore metro super iga sobeys shoppers drug mart pharmaprix jean coutu dollarama giant tiger winners homesense marshalls simons sport chek experts staples bureau gros apple nike lululemon sephora lego target gamestop shein temu brick structube toys " +
+    "mcdonald tim hortons starbucks subway wendy burger king popeyes kfc taco bell pizza domino chipotle a&w harvey poutine " +
+    "playstation xbox nintendo switch steam fortnite minecraft pokemon zelda mario gta rockstar call duty " +
+    "toyota honda ford chevrolet tesla hyundai kia nissan infiniti subaru mazda bmw mercedes audi porsche ferrari volkswagen lexus acura jeep dodge ram " +
+    "iphone samsung google pixel android netflix disney spotify youtube tiktok instagram " +
+    "canadiens hockey basketball football soccer baseball raptors maple leafs blue jays alouettes " +
+    "montreal quebec toronto ottawa vancouver calgary laval gatineau sherbrooke christmas halloween").split(" ").map(stem);
+  var JOINED = { bestbuy:"best buy", canadiantire:"canadian tire", homedepot:"home depot", gianttiger:"giant tiger", jeancoutu:"jean coutu", sportchek:"sport chek", timhortons:"tim hortons", burgerking:"burger king", tacobell:"taco bell", mcdonalds:"mcdonald", mcdo:"mcdonald", macdo:"mcdonald", timmies:"tim hortons", walmart:"walmart", ps5:"ps5", gta6:"gta 6", nofrills:"no frills", superc:"super c", homesense:"homesense", ebgames:"eb games", gamestop:"gamestop" };
   function isSub(a, b){ for (var i = 0, j = 0; j < b.length && i < a.length; j++) if (a[i] === b[j]) i++; return i === a.length; }
   function fixWord(w){
-    var best = null, max = w.length >= 8 ? 2 : 1;
+    var best = null, max = w.length >= 6 ? 2 : 1;
     if (w.length < 4) return null;
-    var cands = Object.keys(VOCAB).concat(Object.keys(SYN).filter(function(k){ return !VOCAB[k]; }));
+    var cands = Object.keys(VOCAB).concat(Object.keys(SYN), NAMES).filter(function(k, i, a){ return a.indexOf(k) === i; });
     cands.forEach(function(k){
       var d = editDist(w, k, max); if (d > max) return;
-      var rank = d * 100 - (isSub(w, k) ? 50 : 0) - (k[0] === w[0] ? 20 : 0) - Math.min(VOCAB[k] ? VOCAB[k].n : 3, 19);
+      if (d === 2 && (k[0] !== w[0] || !(isSub(w, k) || isSub(k, w)))) return;
+      var rank = d * 100 - (isSub(w, k) || isSub(k, w) ? 50 : 0) - (k[0] === w[0] ? 20 : 0) - (NAMES.indexOf(k) >= 0 ? 15 : 0) - Math.min(VOCAB[k] ? VOCAB[k].n : 3, 19);
       if (!best || rank < best.rank) best = { k:k, rank:rank };
     });
     return best ? best.k : null;
@@ -536,7 +564,7 @@
   function wordScore(alts, prefix, p){
     var best = 0;
     for (var i = 0; i < alts.length; i++) if (p.set[alts[i]]) { best = i === 0 ? 2 : 1.6; break; }
-    if (!best && prefix.length >= 4) for (var j = 0; j < p.raw.length; j++) if (p.raw[j].indexOf(prefix) === 0) { best = 1.2; break; }
+    if (!best && prefix.length >= 4) for (var j = 0; j < p.raw.length; j++) if (p.raw[j].indexOf(prefix) === 0 || (alts[0].length >= 4 && p.raw[j].indexOf(alts[0]) === 0)) { best = 1.2; break; }
     return best;
   }
   // returns { items, close, fixed:[[typed, used]], words, when }
@@ -549,6 +577,7 @@
     else if (when) since = localDay(Date.now() - ({ today:0, week:6, month:30 }[when] || 0) * 864e5);
     var tests = Object.keys(opts).filter(function(k){ return k !== "when" && KW[k] && KW[k][opts[k]]; }).map(function(k){ return { k:k, v:opts[k], re:new RegExp(KW[k][opts[k]], "i") }; });
     var fixed = [], words = [];
+    q = q.split(/\s+/).map(function(w){ return JOINED[w] || w; }).join(" ").replace(/\bcanadien(ne)? tire\b/g, "canadian tire").replace(/\bmac ?donald/g, "mcdonald").replace(/\bmc donald/g, "mcdonald");
     toks(q).filter(function(w){ return !STOP.test(w); }).forEach(function(w){
       var s = stem(w);
       if (!known(s)) { var f = fixWord(s); if (f) { fixed.push([w, VOCAB[f] ? VOCAB[f].form : f]); s = f; } }
@@ -561,7 +590,7 @@
     pool.forEach(function(it){
       if (since && it.date < since) return;
       if (until && it.date > until) return;
-      var hay = it.title + " " + it.what + " " + it.source;
+      var hay = it.title + " " + it.what + " " + it.source + " " + (it.store || "");
       for (var i = 0; i < tests.length; i++) {
         var t = tests[i];
         if (t.k === "where" && ((t.v === "canada" && it.ca) || (t.v === "quebec" && it.qc))) continue;
@@ -736,6 +765,27 @@
     var hot = trending("all", 7);
     if (hot.length) { $("hot").innerHTML = "Hot right now: " + hot.map(function(w){ return '<button type="button" class="qchip link" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(" "); $("hot").hidden = false; }
   }).catch(function(){ $("nowMeta").textContent = "The news isn't available right now. Try again in a minute."; });
+
+  /* ---------- "Welcome back, Simon" when he opens the site ---------- */
+  (function(){
+    var w = $("welcome"), last = 0, timer;
+    try { last = +localStorage.getItem("ns-visit") || 0; localStorage.setItem("ns-visit", String(Date.now())); } catch (e) {}
+    var h = new Date().getHours();
+    $("welcomeWhen").textContent = (h < 5 ? "Late night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + " · " + new Date().toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" });
+    function close(){ if (w.hidden || w.classList.contains("out")) return; w.classList.add("out"); clearTimeout(timer); setTimeout(function(){ w.hidden = true; }, 650); }
+    w.hidden = false;
+    w.addEventListener("click", close);
+    document.addEventListener("keydown", function(e){ if (!w.hidden && (e.key === "Escape" || e.key === "Enter")) close(); });
+    timer = setTimeout(close, 4200);
+    newsReady.then(function(j){
+      if (!j) return;
+      var cats = j.categories || {}, total = 0, fresh = 0, cut = last || Date.now() - 864e5;
+      Object.keys(cats).forEach(function(k){ cats[k].forEach(function(it){ total++; if (Date.parse(it.iso) > cut) fresh++; }); });
+      $("welcomeSub").textContent = last
+        ? (fresh ? fresh + " new " + (fresh === 1 ? "story" : "stories") + " since your last visit." : "You're all caught up. Here's the newest.")
+        : fresh + " new stories today, from " + (j.sources || "dozens of") + " news sites.";
+    });
+  })();
 
   /* ---------- "What's new today": a brief + highlights every day, with the days before ---------- */
   var day = null, lastSeen = "";

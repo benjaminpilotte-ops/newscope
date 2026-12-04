@@ -185,6 +185,50 @@ for (const cat of Object.keys(FEEDS)) {
   categories[cat] = list;
 }
 
+// ---------- 1b. news about each big store (Bing News search feeds) ----------
+const BIG_STORES = [
+  ["Amazon", "Amazon Canada"], ["Walmart", "Walmart Canada"], ["Costco", "Costco Canada"], ["Best Buy", "Best Buy Canada"],
+  ["Canadian Tire", "Canadian Tire"], ["IKEA", "IKEA Canada"], ["Home Depot", "Home Depot Canada"], ["RONA", "RONA Réno-Dépôt"],
+  ["Loblaw", "Loblaw Provigo Maxi No Frills"], ["Metro", "Metro épicerie Super C"], ["Sobeys / IGA", "Sobeys IGA"],
+  ["Shoppers Drug Mart", "Shoppers Drug Mart Pharmaprix"], ["Jean Coutu", "Jean Coutu"], ["Dollarama", "Dollarama"],
+  ["Giant Tiger", "Giant Tiger"], ["Winners / HomeSense", "Winners HomeSense"], ["Simons", "La Maison Simons"],
+  ["Sport Chek", "Sport Chek Sports Experts"], ["Staples", "Staples Canada Bureau en Gros"], ["Apple Store", "Apple Store"],
+  ["Nike", "Nike store"], ["Lululemon", "Lululemon"], ["Sephora", "Sephora Canada"], ["LEGO", "LEGO store"], ["Target", "Target store"],
+  ["GameStop / EB Games", "GameStop EB Games"], ["Shein", "Shein"], ["Temu", "Temu"], ["Leon's / The Brick / Structube", "Leon's The Brick Structube"],
+  ["Toys R Us", "Toys R Us Canada"],
+  ["McDonald's", "McDonald's Canada", "food"], ["Tim Hortons", "Tim Hortons", "food"], ["Starbucks", "Starbucks", "food"], ["A&W", "A&W Canada", "food"],
+  ["Burger King", "Burger King", "food"], ["Subway", "Subway restaurant", "food"], ["Taco Bell", "Taco Bell", "food"], ["Popeyes", "Popeyes", "food"],
+  ["KFC", "KFC Canada", "food"], ["Wendy's", "Wendy's", "food"], ["Domino's", "Domino's Pizza", "food"], ["St-Hubert", "St-Hubert", "food"],
+];
+function bingUrl(u) { try { const x = new URL(decode(u)); return x.searchParams.get("url") || u; } catch { return u; } }
+const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store"]) => {
+  const xml = await get(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&cc=CA&setlang=en-CA`, 15000);
+  const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || [];
+  const out = [];
+  for (const b of blocks) {
+    const title = text(tag(b, ["title"]), 200), link = cleanUrl(bingUrl(text(tag(b, ["link"]), 1500)));
+    const when = Date.parse(text(tag(b, ["pubDate"]), 60));
+    if (!title || !/^https:\/\//.test(link) || !when || /bing\.com|msn\.com/.test(new URL(link).hostname)) continue;
+    let image = text(tag(b, ["News:Image"]), 600).replace(/^http:/, "https:");
+    if (image) image += (image.includes("?") ? "&" : "?") + "w=640&h=360&c=7";
+    const source = text(tag(b, ["News:Source"]), 80) || new URL(link).hostname.replace(/^www\./, "");
+    out.push({ id: id(link), title, what: text(tag(b, ["description"]), 320), date: dayOf(new Date(when)), iso: new Date(when).toISOString(),
+      source, url: link, image, category: cat, store: name, ca: /\.ca$/.test(new URL(link).hostname), qc: false });
+  }
+  return out.filter((it) => Date.parse(it.iso) >= minTime && !MONEY_RE.test(it.title + " " + it.what)).sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, 4);
+});
+let storeAdded = 0;
+storeNews.forEach((r, k) => {
+  if (!Array.isArray(r)) { report.push(`store   FAIL  ${BIG_STORES[k][0]} (Bing): ${r?.error?.message}`); return; }
+  for (const it of r) {
+    const key = it.title.toLowerCase().replace(/\W+/g, " ").trim();
+    if (seen.has(it.url) || seen.has(key)) continue;
+    seen.add(it.url); seen.add(key); categories[it.category].push(it); storeAdded++;
+  }
+});
+for (const c of ["store", "food"]) categories[c].sort((a, b) => b.iso.localeCompare(a.iso));
+console.log(`big stores: ${storeAdded} stories from ${storeNews.filter((r) => Array.isArray(r) && r.length).length}/${BIG_STORES.length} stores`);
+
 // ---------- 2. reader copies for the top stories (and a photo when the feed had none) ----------
 await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(OUT + "read", { recursive: true });
