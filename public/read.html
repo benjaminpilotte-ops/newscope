@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading · NewScope</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c1916">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%229%22 fill=%22none%22 stroke=%22%23ffb35c%22 stroke-width=%224%22/%3E%3Cpath d=%22M21 21l7 7%22 stroke=%22%23ffb35c%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1c1916; --ink:#f2e9dd; --soft:rgba(242,233,221,.66); --accent:#ffb35c; --edge:rgba(255,228,196,.13);
+    --display:"Unbounded","Arial Black",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#3a2f25 0%,transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 var(--body);min-height:100vh}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,40px);background:rgba(28,25,22,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge)}
+  .logo{font-family:var(--display);font-weight:800;text-decoration:none;letter-spacing:.02em}
+  .back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--edge);border-radius:999px;background:rgba(255,255,255,.04);color:var(--ink);text-decoration:none;cursor:pointer;font:inherit}
+  .back:hover{background:rgba(255,255,255,.1)}
+  main{max-width:720px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(18px,4vw,24px) 80px}
+  .kicker{color:var(--accent);display:flex;flex-wrap:wrap;gap:6px 14px}
+  h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4.4vw,2.6rem);line-height:1.12;margin:14px 0 12px;letter-spacing:-.01em}
+  .lede{color:var(--soft);font-size:1.08rem;margin:0 0 22px}
+  .hero{width:100%;max-height:440px;object-fit:cover;border-radius:16px;border:1px solid var(--edge);background:#2a241f;margin:6px 0 26px;display:block}
+  article{font-family:var(--serif);font-size:1.16rem;line-height:1.72}
+  article p{margin:0 0 1.1em}
+  article h2{font-family:var(--body);font-weight:600;font-size:1.3rem;margin:1.6em 0 .6em}
+  article ul{padding-left:1.2em;margin:0 0 1.1em} article li{margin:.25em 0}
+  article blockquote{margin:1.3em 0;padding:.2em 0 .2em 1em;border-left:3px solid var(--accent);color:var(--soft);font-style:italic}
+  article figure{margin:1.4em 0} article figure img{width:100%;border-radius:12px;border:1px solid var(--edge);display:block}
+  article figcaption,.cap{font-family:var(--body);font-size:.85rem;color:var(--soft);margin:.4em 0 1.2em}
+  .note{border:1px solid var(--edge);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.04);color:var(--soft);font-size:.95rem;margin:10px 0 24px}
+  .src{margin-top:36px;padding-top:18px;border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;color:var(--soft);font-size:.9rem}
+  .src a{color:var(--soft)}
+  .loading span{display:block;height:1em;margin:.7em 0;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:sh 1.2s linear infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){.loading span{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">NEWSCOPE</a>
+  <button class="back mono" id="back" type="button">← Back to NewScope</button>
+</header>
+<main id="main">
+  <p class="kicker mono" id="kicker"></p>
+  <h1 id="title">Loading…</h1>
+  <p class="lede" id="lede"></p>
+  <img class="hero" id="hero" alt="" hidden referrerpolicy="no-referrer">
+  <div class="note" id="note" hidden></div>
+  <article id="body" aria-live="polite"><div class="loading" aria-hidden="true"><span></span><span></span><span style="width:80%"></span><span></span><span style="width:60%"></span></div></article>
+  <p class="src" id="src" hidden></p>
+</main>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  var url = new URLSearchParams(location.search).get("u") || "";
+  var item = {}; try { item = JSON.parse(sessionStorage.getItem("ns-read:" + url) || "{}"); } catch (e) {}
+
+  $("back").addEventListener("click", function(){
+    var same = document.referrer && document.referrer.indexOf(location.origin) === 0;
+    if (same && history.length > 1) history.back(); else location.href = "/";
+  });
+
+  function host(u){ try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+  function kicker(site, date){
+    $("kicker").innerHTML = (item.label ? "<span>" + esc(item.label) + "</span>" : "") + "<span>" + esc(site || host(url)) + "</span>" + (date ? "<time>" + esc(date) + "</time>" : "");
+  }
+  function original(text){
+    $("src").hidden = false;
+    $("src").innerHTML = "<span>" + esc(text) + "</span><a href=\"" + esc(url) + "\" rel=\"noopener noreferrer nofollow\">Original page on " + esc(host(url)) + "</a>";
+  }
+
+  if (!/^https?:\/\//.test(url)) { $("title").textContent = "Nothing to read here"; $("body").innerHTML = ""; return; }
+  if (item.title) { $("title").textContent = item.title; document.title = item.title + " · NewScope"; $("lede").textContent = item.what || ""; }
+  kicker(item.source, item.date);
+
+  fetch("/api/read?u=" + encodeURIComponent(url)).then(function(r){ return r.json(); }).then(function(p){
+    var title = item.title || p.title || host(url);
+    $("title").textContent = title; document.title = title + " · NewScope";
+    if (!item.what && p.description) $("lede").textContent = p.description;
+    kicker(p.site || item.source, item.date || p.date);
+    if (/^https:\/\//.test(p.image || item.image || "")) { $("hero").src = p.image || item.image; $("hero").hidden = false; }
+    $("hero").onerror = function(){ this.hidden = true; };
+
+    var blocks = p.blocks || [], out = [], inList = false;
+    blocks.forEach(function(b){
+      if (b.t !== "li" && inList) { out.push("</ul>"); inList = false; }
+      if (b.t === "p") out.push("<p>" + esc(b.text) + "</p>");
+      else if (b.t === "h") out.push("<h2>" + esc(b.text) + "</h2>");
+      else if (b.t === "li") { if (!inList) { out.push("<ul>"); inList = true; } out.push("<li>" + esc(b.text) + "</li>"); }
+      else if (b.t === "quote") out.push("<blockquote>" + esc(b.text) + "</blockquote>");
+      else if (b.t === "cap") out.push('<p class="cap">' + esc(b.text) + "</p>");
+      else if (b.t === "img" && /^https:\/\//.test(b.src)) out.push('<figure><img loading="lazy" referrerpolicy="no-referrer" alt="' + esc(b.alt) + '" src="' + esc(b.src) + '" onerror="this.parentNode.remove()"></figure>');
+    });
+    if (inList) out.push("</ul>");
+    var words = blocks.filter(function(b){ return b.t === "p"; }).length;
+    $("body").innerHTML = out.join("");
+
+    if (words < 2) {
+      $("note").hidden = false;
+      $("note").textContent = p.error === "not-allowed" ? "This page wasn't found in NewScope's results, so it can't be opened here."
+        : p.error === "too-many" ? "You've opened a lot of pages. Wait a few minutes and try again."
+        : "This site doesn't let NewScope show the full story (it may need a subscription or block readers). Here's the summary NewScope checked.";
+    }
+    original(words >= 2 ? "Story from " + (p.site || host(url)) + (p.byline ? " · " + p.byline : "") + ". Shown on NewScope in reader view." : "Full story:");
+  }).catch(function(){
+    $("body").innerHTML = "";
+    $("note").hidden = false; $("note").textContent = "The story couldn't be loaded right now. Try again in a moment.";
+    original("Full story:");
+  });
+})();
+</script>
+</body>
+</html>

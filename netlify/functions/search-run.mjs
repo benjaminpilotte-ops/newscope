@@ -6,7 +6,7 @@
 //
 // Every link we return must come from a real web_search result Claude received,
 // so the page never shows invented URLs.
-import { env, clientIp, sha256, db, rateLimit, claude, explainError, logProblem } from "../lib/util.mjs";
+import { env, clientIp, sha256, db, rateLimit, claude, explainError, logProblem, markReadable } from "../lib/util.mjs";
 import { addImages } from "../lib/images.mjs";
 
 const CATEGORIES = ["all", "gaming", "food", "store", "tech", "movies", "music", "sport", "cars", "canada"];
@@ -101,7 +101,7 @@ export default async (req, context) => {
     const optsKey = Object.keys(opts).sort().map((k) => k + "=" + opts[k]).join("&");
     const cacheKey = `search-cache/${sha256(category + "|" + q.toLowerCase() + "|" + optsKey)}`;
     const cached = await db().get(cacheKey, { type: "json" });
-    if (cached && Date.now() - cached.at < CACHE_SECONDS * 1000) { await save(jobId, { status: "done", ...cached.result, cached: true }); return; }
+    if (cached && Date.now() - cached.at < CACHE_SECONDS * 1000) { await markReadable((cached.result.items || []).map((it) => it.url)); await save(jobId, { status: "done", ...cached.result, cached: true }); return; }
 
     // Only new searches (the ones that cost money) count: 12 per hour per visitor.
     const rl = await rateLimit("search2-" + sha256(clientIp(req, context)).slice(0, 16), 12, 3600);
@@ -158,6 +158,7 @@ export default async (req, context) => {
     await save(jobId, { status: "running", step: "images" });
     await addImages(items);
     const result = { summary: clip(data.summary, 300), items, q, category, opts };
+    await markReadable(items.map((it) => it.url));
     await save(jobId, { status: "done", ...result });
     if (items.length) await db().setJSON(cacheKey, { at: Date.now(), result });
   } catch (err) {

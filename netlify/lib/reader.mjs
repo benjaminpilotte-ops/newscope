@@ -1,0 +1,91 @@
+// Reader: opens a news page on the server and turns it into plain blocks of
+// text (title, paragraphs, sub-titles, list items, pictures) so the visitor can
+// read it on NewScope. No HTML, scripts or styles from the page are kept.
+import dns from "node:dns/promises";
+import net from "node:net";
+import { Readability } from "@mozilla/readability";
+import { parseHTML } from "linkedom";
+
+const MAX_BYTES = 3 * 1024 * 1024;
+const UA = "Mozilla/5.0 (compatible; NewScopeReader/1.0; +https://newscope-r680.netlify.app)";
+
+function privateIp(ip) {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split(".").map(Number);
+    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  }
+  const v = ip.toLowerCase();
+  if (v.startsWith("::ffff:")) return privateIp(v.slice(7));
+  return v === "::" || v === "::1" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
+}
+
+// Only public web pages: http(s), normal host names that resolve to public addresses.
+async function safeUrl(raw) {
+  let u; try { u = new URL(raw); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null;
+  if (u.port && !["80", "443"].includes(u.port)) return null;
+  const host = u.hostname.toLowerCase();
+  if (net.isIP(host.replace(/^\[|\]$/g, "")) || !host.includes(".") || /\.(local|internal|localhost|lan)$/.test(host)) return null;
+  try { const addrs = await dns.lookup(host, { all: true }); if (!addrs.length || addrs.some((a) => privateIp(a.address))) return null; }
+  catch { return null; }
+  return u;
+}
+
+export async function fetchPage(raw) {
+  let url = raw;
+  for (let hop = 0; hop < 5; hop++) {
+    const u = await safeUrl(url);
+    if (!u) throw new Error("blocked url");
+    const res = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(12000),
+      headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml", "accept-language": "en-CA,en;q=0.9,fr-CA;q=0.8" } });
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) { url = new URL(res.headers.get("location"), u).href; continue; }
+    if (!res.ok) throw new Error("page answered " + res.status);
+    if (!/html|xml/i.test(res.headers.get("content-type") || "")) throw new Error("not a web page");
+    const reader = res.body.getReader(); const chunks = []; let n = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (n > MAX_BYTES) { reader.cancel(); break; } chunks.push(value); }
+    return { html: Buffer.concat(chunks).toString("utf8"), finalUrl: u.href };
+  }
+  throw new Error("too many redirects");
+}
+
+const clean = (s, n = 2000) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
+function absImg(src, base) {
+  try { const u = new URL(src, base); return u.protocol === "https:" ? u.href.slice(0, 800) : ""; } catch { return ""; }
+}
+
+export function extract(html, url) {
+  const { document } = parseHTML(html);
+  const meta = (sel) => clean(document.querySelector(sel)?.getAttribute("content"), 400);
+  const info = {
+    title: meta('meta[property="og:title"]') || clean(document.querySelector("title")?.textContent, 300),
+    site: meta('meta[property="og:site_name"]') || new URL(url).hostname.replace(/^www\./, ""),
+    image: absImg(meta('meta[property="og:image"]') || meta('meta[name="twitter:image"]'), url),
+    date: (meta('meta[property="article:published_time"]') || meta('meta[name="date"]') || meta('meta[itemprop="datePublished"]')).slice(0, 10),
+    description: meta('meta[property="og:description"]') || meta('meta[name="description"]'),
+  };
+  let article = null;
+  try { article = new Readability(document, { charThreshold: 300 }).parse(); } catch {}
+  const blocks = [];
+  if (article?.content) {
+    const { document: d } = parseHTML("<!doctype html><html><body>" + article.content + "</body></html>");
+    let chars = 0;
+    for (const el of d.querySelectorAll("p, h2, h3, h4, li, blockquote, img, figcaption")) {
+      if (blocks.length >= 120 || chars > 40000) break;
+      const tag = el.tagName.toLowerCase();
+      if (tag === "img") {
+        const src = absImg(el.getAttribute("src") || el.getAttribute("data-src"), url);
+        if (src && src !== info.image && !blocks.some((b) => b.src === src)) blocks.push({ t: "img", src, alt: clean(el.getAttribute("alt"), 200) });
+        continue;
+      }
+      if (tag === "p" && el.closest("li, blockquote")) continue;
+      const text = clean(el.textContent);
+      if (text.length < (tag === "p" ? 25 : 3)) continue;
+      blocks.push({ t: tag === "li" ? "li" : tag === "blockquote" ? "quote" : tag === "figcaption" ? "cap" : /^h/.test(tag) ? "h" : "p", text });
+      chars += text.length;
+    }
+    if (!info.title) info.title = clean(article.title, 300);
+    info.byline = clean(article.byline, 120);
+  }
+  return { ...info, blocks };
+}

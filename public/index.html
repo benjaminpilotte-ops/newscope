@@ -165,6 +165,8 @@
   .item p.what{margin:0 0 14px;color:var(--soft);font-size:.95rem}
   .item a.open{text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
   .item a.open::after{content:"";position:absolute;inset:0}
+  .retry{margin:10px 8px 0 0;padding:9px 16px;border-radius:999px;border:1px solid var(--edge);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+  .retry[data-clear]{background:transparent;color:var(--ink)}
   .notice{grid-column:1/-1;padding:22px;border-radius:20px;background:var(--panel);border:1px solid var(--edge);backdrop-filter:blur(14px);font-weight:600}
 
   /* ---------- particle footer ---------- */
@@ -352,6 +354,11 @@
     optState[sel.dataset.k] = sel.value; sel.classList.toggle("set", !!sel.value); countOptions();
   });
   $("optsReset").addEventListener("click", function(){ optState = {}; renderOptions(currentCat); });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-retry],[data-clear]"); if (!b) return;
+    if (b.hasAttribute("data-clear")) { optState = {}; renderOptions(currentCat); }
+    form.requestSubmit();
+  });
   renderOptions(currentCat);
   cats.addEventListener("change", function(){ useCategory(category()); });
   document.querySelectorAll(".ideas button").forEach(function(b){
@@ -369,7 +376,15 @@
   /* ---------- search ---------- */
   function uuid(){ return crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g,function(){return (Math.random()*16|0).toString(16);}); }
   function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-  function webLink(text){ return "https://duckduckgo.com/?q=" + encodeURIComponent(text); }
+  // every story opens on NewScope's own reader page (/read)
+  function readHref(url){ return "/read?u=" + encodeURIComponent(url); }
+  var readItems = {};
+  function rememberItems(list){ (list || []).forEach(function(it){ if (it && it.url) readItems[it.url] = it; }); }
+  document.addEventListener("click", function(e){
+    var a = e.target.closest && e.target.closest("a[data-read]"); if (!a) return;
+    var it = readItems[a.getAttribute("data-read")]; if (!it) return;
+    try { sessionStorage.setItem("ns-read:" + it.url, JSON.stringify({ title: it.title, what: it.what, date: it.date, source: it.source, image: it.image, label: LABEL[it.category] || "" })); } catch (err) {}
+  });
 
   var busy = false;
   function setSearching(v){ searching = v; world.setSearching(v); updateHud(); if (window.simonCar) simonCar.searching(v); }
@@ -408,7 +423,9 @@
   function done(){ busy = false; go.disabled = false; setSearching(false); }
   function fail(msg, text){
     done(); statusEl.textContent = "";
-    grid.innerHTML = '<li class="notice">' + esc(msg) + ' You can <a href="' + webLink(text) + '" target="_blank" rel="noopener">search the web for “' + esc(text) + '”</a> instead.</li>';
+    var n = Object.keys(chosenOpts()).length;
+    grid.innerHTML = '<li class="notice">' + esc(msg) + ' <button type="button" class="retry mono" data-retry>Try again</button>' +
+      (n ? ' <button type="button" class="retry mono" data-clear>Search without the ' + n + ' option' + (n > 1 ? 's' : '') + '</button>' : '') + '</li>';
     $("results").focus({ preventScroll:true }); $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }
   function manifesto(text){
@@ -432,6 +449,7 @@
     $("results").focus({ preventScroll:true }); $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }
   function cardsHTML(items){
+    rememberItems(items);
     return items.map(function(it, i){
       var c = ACC[it.category] ? it.category : "all", photo = /^https:\/\//.test(it.image || "") ? it.image : "", src = photo || world.thumb(c);
       var name = c === "all" ? (it.category || "new") : LABEL[c];
@@ -443,7 +461,7 @@
         (it.popular ? '<span class="pop mono"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
         (it.brand ? '<p class="brand mono">' + esc(it.brand) + '</p>' : '') +
         '<h3>' + esc(it.title) + '</h3><p class="what">' + esc(it.what) + '</p>' +
-        '<a class="open mono" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">Open source<span class="sr-only"> (opens in a new tab)</span> ↗</a></div></li>';
+        '<a class="open mono" data-read="' + esc(it.url) + '" href="' + readHref(it.url) + '">Read on NewScope →</a></div></li>';
     }).join("");
   }
 
@@ -501,13 +519,14 @@
     $("todayBrief").textContent = d.brief || "Here are the day's highlights.";
     $("todayMeta").textContent = longDate(d.date) + " · " + (d.items || []).length + " highlights, checked against their sources" +
       (d.updatedAt ? " · updated " + ago(d.updatedAt) : "") + " · new every day at " + updateTimes();
+    rememberItems(d.items);
     list.innerHTML = (d.items || []).map(function(it){
       var c = ACC[it.category] ? it.category : "all";
       var fresh = it.date && it.date === d.date ? "New today" : it.fresh ? "New" : (lastSeen && it.date && it.date > lastSeen ? "Since your last visit" : "");
       return '<li style="--c:' + ACC[c] + '"><div class="tagrow"><span class="tag">' + esc(LABEL[c] || it.category) + '</span>' +
         (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(it.date) + '</time>' : '') +
         (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
-        '<h3><a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(it.title) + '<span class="sr-only"> (opens in a new tab)</span></a></h3>' +
+        '<h3><a data-read="' + esc(it.url) + '" href="' + readHref(it.url) + '">' + esc(it.title) + '</a></h3>' +
         '<p>' + esc(it.what) + '</p></li>';
     }).join("");
   }

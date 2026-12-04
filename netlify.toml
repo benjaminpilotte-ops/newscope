@@ -18,3 +18,8 @@
   [headers.values]
     X-Robots-Tag = "noindex"
     Cache-Control = "no-store"
+
+[[redirects]]
+  from = "/read"
+  to = "/read.html"
+  status = 200

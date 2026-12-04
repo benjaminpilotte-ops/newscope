@@ -6,7 +6,7 @@
 //              and keeps an item only if the page really shows it and it is recent.
 //   3. apply:  only items that passed are saved; the rest go in the report
 //              with the reason they were rejected.
-import { env, db, claude, explainError, logProblem } from "./util.mjs";
+import { env, db, claude, explainError, logProblem, markReadable } from "./util.mjs";
 import { addImages } from "./images.mjs";
 
 // Each category: what to look for, the famous names to cover first, and where
@@ -128,31 +128,59 @@ Answer ONLY with JSON: {"items":[{"url":"","verified":true,"reason":"","title":"
   return { kept, rejected };
 }
 
-// Build the whole feed. Categories that fail keep their previous items.
-export async function buildFeed(log = () => {}) {
-  const today = new Date().toISOString().slice(0, 10);
-  const prev = (await db().get("feed/current", { type: "json" })) || { categories: {} };
-  const categories = { ...prev.categories }, report = { startedAt: new Date().toISOString(), categories: {} };
-  const seen = new Set();
-  const cats = Object.keys(FEED_CATS);
-  for (let i = 0; i < cats.length; i += 3) {            // 3 categories at a time
-    await Promise.all(cats.slice(i, i + 3).map(async (cat) => {
-      try {
-        const found = await find(cat, today);
-        const { kept, rejected } = found.length ? await check(cat, found, today) : { kept: [], rejected: [] };
-        report.categories[cat] = { found: found.length, published: kept.length, rejected };
-        if (kept.length) categories[cat] = await addImages(kept);
-        log(`${cat}: ${found.length} found, ${kept.length} verified`);
-      } catch (e) {
-        report.categories[cat] = { error: explainError(e) };
-        await logProblem("feed " + cat, explainError(e));
-        log(`${cat}: failed ${e?.message || e}`);
-      }
-    }));
-  }
-  // remove the same story appearing in two categories
-  for (const cat of cats) categories[cat] = (categories[cat] || []).filter((it) => !seen.has(it.url) && seen.add(it.url));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const busy = (e) => e?.status === 429 || e?.status === 529 || (e?.status >= 500 && e?.status < 600);
 
+// One section: find candidates, fact-check them. On a rate limit / busy API it
+// waits and tries again (up to 3 tries), so one slow minute doesn't lose a section.
+async function buildCategory(cat, today, log) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const found = await find(cat, today);
+      const { kept, rejected } = found.length ? await check(cat, found, today) : { kept: [], rejected: [] };
+      log(`${cat}: ${found.length} found, ${kept.length} verified`);
+      return { found, kept, rejected };
+    } catch (e) {
+      if (attempt >= 3 || !busy(e)) throw e;
+      log(`${cat}: API busy (${e.status}), waiting before try ${attempt + 1}`);
+      await sleep(60000 * attempt);
+    }
+  }
+}
+
+// Build some sections of the feed (one at a time, to stay under the API rate
+// limit). The builder calls this in a chain of small batches so every batch
+// finishes well inside Netlify's 15-minute limit. `last` = final batch: then
+// duplicates are removed and the daily page is written.
+export async function buildFeed(log = () => {}, { cats = Object.keys(FEED_CATS), first = true, last = true } = {}) {
+  const today = new Date().toISOString().slice(0, 10);
+  const report = first ? { startedAt: new Date().toISOString(), categories: {} }
+    : ((await db().get("feed/report", { type: "json" })) || { startedAt: new Date().toISOString(), categories: {} });
+  for (const cat of cats) {
+    try {
+      const { found, kept, rejected } = await buildCategory(cat, today, log);
+      report.categories[cat] = { found: found.length, published: kept.length, rejected };
+      if (kept.length) {
+        await addImages(kept);
+        const cur = (await db().get("feed/current", { type: "json" })) || { categories: {} };
+        cur.categories = { ...cur.categories, [cat]: kept };
+        cur.published = Object.values(cur.categories).reduce((n, l) => n + l.length, 0);
+        await db().setJSON("feed/current", cur);
+        await markReadable(kept.map((it) => it.url));
+      }
+    } catch (e) {
+      report.categories[cat] = { error: explainError(e) };
+      await logProblem("feed " + cat, explainError(e));
+      log(`${cat}: failed ${e?.message || e}`);
+    }
+    await db().setJSON("feed/report", report);
+  }
+  if (!last) return null;
+
+  // remove the same story appearing in two sections; keep only known sections
+  const cur = (await db().get("feed/current", { type: "json" })) || { categories: {} };
+  const categories = {}, seen = new Set();
+  for (const cat of Object.keys(FEED_CATS)) categories[cat] = (cur.categories?.[cat] || []).filter((it) => !seen.has(it.url) && seen.add(it.url));
   const checked = Object.values(report.categories).reduce((n, c) => n + (c.found || 0), 0);
   const published = Object.values(categories).reduce((n, l) => n + l.length, 0);
   const feed = { updatedAt: new Date().toISOString(), checked, published, categories };

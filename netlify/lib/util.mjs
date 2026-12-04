@@ -33,7 +33,7 @@ export async function rateLimit(key, limit, windowSec) {
 // even if Netlify's AI Gateway set ANTHROPIC_BASE_URL for the project.
 export function claude() {
   const key = (env("ANTHROPIC_API_KEY") || "").trim();
-  const opts = { apiKey: key, maxRetries: 2, timeout: 240000 };
+  const opts = { apiKey: key, maxRetries: 3, timeout: 240000 };
   if (key.startsWith("sk-ant-")) opts.baseURL = "https://api.anthropic.com";
   return new Anthropic(opts);
 }
@@ -54,4 +54,18 @@ export function explainError(err) {
 // Keep the last problem (no secrets) so /api/status can show it.
 export async function logProblem(where, text) {
   try { await db().setJSON("status/last-problem", { where, text: String(text).slice(0, 300), at: new Date().toISOString() }); } catch {}
+}
+
+// Links NewScope showed to visitors: only these can be opened in the reader (/api/read).
+export async function markReadable(urls) {
+  const s = db();
+  await Promise.all([...new Set(urls.filter(Boolean))].map((u) => s.set(`readable/${sha256(u)}`, "1").catch(() => {})));
+}
+
+// Start the background feed builder for these sections, with a one-time token.
+export async function startBuild(base, cats, first) {
+  const token = crypto.randomBytes(24).toString("hex");
+  await db().setJSON("feed/token", { token, at: Date.now(), cats, first });
+  const r = await fetch(base + "/api/feed-build", { method: "POST", headers: { "x-feed-token": token } });
+  return r.status;
 }
