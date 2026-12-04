@@ -79,6 +79,9 @@
   .ideas{margin:14px 0 0;color:var(--soft);font-size:.88rem}
   .ideas button{background:none;border:0;color:var(--ink);cursor:pointer;font:600 .88rem var(--body);text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
   .scroll{margin-top:34px;color:var(--soft)}
+  .simon{display:inline-block;margin-top:14px;text-decoration:none;background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .simon[hidden]{display:none}
+  .kicker a{color:var(--accent);text-underline-offset:3px}
 
   /* ---------- sections over the landscape ---------- */
   section.panelwrap{max-width:1240px;margin:0 auto;padding:40px 4vw 60px;scroll-margin-top:70px;outline:none}
@@ -163,7 +166,7 @@
 <main class="layer">
   <section class="hero">
     <div class="hero-in">
-      <p class="kicker mono fade">// 01 — what's new, right now · made for Simon</p>
+      <p class="kicker mono fade">// 01 — what's new, right now · <a href="/simon/">made for Simon</a></p>
       <h1 class="fade d2">New<em>Scope</em></h1>
       <p class="tagline fade d3">The newest games, fast-food menus, store drops, tech, movies, music and sport, from the biggest names. AI searches the live web for you.</p>
       <form id="f" role="search" autocomplete="off" class="fade d4">
@@ -173,6 +176,7 @@
           <button class="go" id="go" type="submit">Search</button>
         </div>
         <fieldset id="cats"><legend>Category</legend></fieldset>
+        <a class="simon pill" id="simonLink" href="/simon/" hidden>▶ See Simon's G35 live</a>
         <p class="ideas" id="qhint">Leave it empty and press Search: you get the newest news for the section you pick.</p>
         <p class="ideas">Try:
           <button type="button" data-q="new video game releases this week" data-c="gaming">new games this week</button>
@@ -249,6 +253,7 @@
     if (id === currentCat) return; currentCat = id;
     form.querySelector('input[value="' + id + '"]').checked = true;
     root.style.setProperty("--accent", ACC[id] || ACC.all);
+    $("simonLink").hidden = id !== "gaming";
     world.burst(); world.setShape(id); renderFeed(); updateHud();
   }
   cats.addEventListener("change", function(){ useCategory(category()); });
