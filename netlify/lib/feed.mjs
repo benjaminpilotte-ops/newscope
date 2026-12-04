@@ -8,6 +8,7 @@
 //              with the reason they were rejected.
 import Anthropic from "@anthropic-ai/sdk";
 import { env, db } from "./util.mjs";
+import { addImages } from "./images.mjs";
 
 // Each category: what to look for, the famous names to cover first, and where
 // "most searched / trending" can be seen. The famous lists only guide the search:
@@ -134,7 +135,7 @@ export async function buildFeed(log = () => {}) {
         const found = await find(cat, today);
         const { kept, rejected } = found.length ? await check(cat, found, today) : { kept: [], rejected: [] };
         report.categories[cat] = { found: found.length, published: kept.length, rejected };
-        if (kept.length) categories[cat] = kept;
+        if (kept.length) categories[cat] = await addImages(kept);
         log(`${cat}: ${found.length} found, ${kept.length} verified`);
       } catch (e) {
         report.categories[cat] = { error: String(e?.message || e).slice(0, 200) };

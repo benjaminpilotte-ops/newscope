@@ -5,26 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NewScope: find what's new, live in 3D</title>
 <meta name="description" content="NewScope: what's new and big right now in gaming, fast food, stores, tech, movies, music and sport. AI searches the live web, checks every source, and shows it in 3D.">
-<meta name="theme-color" content="#e3e8ec">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%229%22 fill=%22none%22 stroke=%22%230f1215%22 stroke-width=%224%22/%3E%3Cpath d=%22M21 21l7 7%22 stroke=%22%230f1215%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1c1916">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%229%22 fill=%22none%22 stroke=%22%23ffb35c%22 stroke-width=%224%22/%3E%3Cpath d=%22M21 21l7 7%22 stroke=%22%23ffb35c%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --frost:#e3e8ec; --ink:#0f1215; --soft:rgba(15,18,21,.7); --accent:#5cc8ff;
-    --panel:rgba(255,255,255,.58); --edge:rgba(255,255,255,.9);
+    --bg:#1c1916; --frost:#1c1916; --ink:#f2e9dd; --soft:rgba(242,233,221,.66); --accent:#ffb35c;
+    --panel:rgba(40,34,29,.66); --edge:rgba(255,228,196,.13);
     --display:"Unbounded", "Arial Black", system-ui, sans-serif;
     --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     --body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--frost);color:var(--ink);font:16px/1.55 var(--body);overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:hidden}
   a{color:inherit}
   :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;z-index:100}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:8px;z-index:100}
   .skip:focus{left:8px}
 
   /* the 3D world sits behind the whole page */
@@ -43,7 +43,7 @@
   .logo b{display:block;font:800 1.15rem/1 var(--display);letter-spacing:.02em}
   .logo span{display:block;margin-top:6px;color:var(--soft)}
   .pill{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--ink);border-radius:999px;padding:8px 14px;background:var(--panel);color:var(--ink);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  .pill:hover{background:var(--ink);color:#fff}
+  .pill:hover{background:var(--ink);color:var(--bg)}
 
   /* ---------- HUD label that follows the 3D object ---------- */
   #hud{position:fixed;left:0;top:0;z-index:2;pointer-events:none;padding:8px 10px 8px 14px;border-left:1px solid var(--ink);line-height:1.7;
@@ -61,20 +61,20 @@
   .tagline{margin:0 0 26px;color:var(--soft);font-weight:600;max-width:470px}
   form{max-width:560px}
   .bar{display:flex;gap:6px;align-items:center;padding:6px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);
-       backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(15,18,21,.12);transition:box-shadow .3s}
-  .bar:focus-within{box-shadow:0 0 0 2px var(--ink),0 14px 50px rgba(15,18,21,.18)}
+       backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(0,0,0,.35);transition:box-shadow .3s}
+  .bar:focus-within{box-shadow:0 0 0 2px var(--ink),0 14px 50px rgba(0,0,0,.45)}
   .bar input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:600 1.05rem var(--body);padding:12px 16px;outline:none}
-  .bar input::placeholder{color:rgba(15,18,21,.5)}
-  .go{border:0;border-radius:999px;padding:13px 22px;font:600 .8rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--ink);cursor:pointer}
-  .go:hover{background:#2a3138}
+  .bar input::placeholder{color:rgba(242,233,221,.5)}
+  .go{border:0;border-radius:999px;padding:13px 22px;font:600 .8rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bg);background:var(--ink);cursor:pointer}
+  .go:hover{background:#fff6ea}
   .go:disabled{opacity:.6;cursor:wait}
   fieldset{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
   legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .chip input{position:absolute;opacity:0;pointer-events:none}
-  .chip > span{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid rgba(15,18,21,.35);background:var(--panel);cursor:pointer;
+  .chip > span{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:var(--panel);cursor:pointer;
                font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .chip > span:hover{border-color:var(--ink)}
-  .chip input:checked + span{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip input:checked + span{background:var(--accent);color:var(--bg);border-color:var(--accent)}
   .chip input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
   .ideas{margin:14px 0 0;color:var(--soft);font-size:.88rem}
   .ideas button{background:none;border:0;color:var(--ink);cursor:pointer;font:600 .88rem var(--body);text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
@@ -93,26 +93,30 @@
 
   .gallery{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
   .item{position:relative;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--edge);
-        backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(15,18,21,.10);
+        backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.35);
         opacity:0;transform:translateY(50px) scale(.97);filter:blur(6px);
         transition:opacity .8s,transform .9s cubic-bezier(.2,.9,.2,1),filter .8s,box-shadow .3s;transition-delay:calc(var(--k,0)*70ms)}
   .item.in{opacity:1;transform:none;filter:none}
-  .item:hover,.item:focus-within{box-shadow:0 20px 60px rgba(15,18,21,.18),0 0 0 1px var(--ink)}
+  .item:hover,.item:focus-within{box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--accent)}
   .obj{position:relative;height:210px;display:grid;place-items:center;
-       background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0)),
-                  linear-gradient(rgba(15,18,21,.06) 1px,transparent 1px) 0 0/22px 22px,
-                  linear-gradient(90deg,rgba(15,18,21,.06) 1px,transparent 1px) 0 0/22px 22px}
+       overflow:hidden;background:radial-gradient(closest-side,rgba(255,179,92,.20),rgba(255,179,92,0)),
+                  linear-gradient(rgba(242,233,221,.05) 1px,transparent 1px) 0 0/22px 22px,
+                  linear-gradient(90deg,rgba(242,233,221,.05) 1px,transparent 1px) 0 0/22px 22px}
   .obj img{width:78%;max-width:230px;transition:transform .5s cubic-bezier(.2,.9,.2,1),filter .3s;animation:float 5s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}
   @keyframes float{50%{translate:0 -8px}}
   .item:hover .obj img,.item:focus-within .obj img{transform:scale(1.07);
        filter:drop-shadow(4px 0 0 rgba(255,40,90,.55)) drop-shadow(-4px 0 0 rgba(0,210,255,.55));animation:float 5s ease-in-out infinite,glitch .35s steps(2) 2}
   @keyframes glitch{50%{translate:3px -2px}}
-  .idx{position:absolute;left:14px;top:12px;color:var(--soft)}
+  .idx{position:absolute;left:12px;top:10px;z-index:2;color:var(--ink);background:rgba(28,25,22,.6);padding:2px 7px;border-radius:6px}
+  /* real photo of the news (the source page's own preview image) */
+  .obj img.photo{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;animation:none;filter:saturate(.92) brightness(.88)}
+  .obj.has-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,25,22,0) 55%,rgba(28,25,22,.55));pointer-events:none}
+  .item:hover .obj img.photo,.item:focus-within .obj img.photo{animation:glitch .35s steps(2) 2;transform:scale(1.05)}
   .body{padding:16px 18px 20px}
   .label{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;color:var(--soft);white-space:nowrap}
-  .label b{color:var(--ink);border:1px solid rgba(15,18,21,.4);border-radius:999px;padding:2px 8px;font-weight:600}
-  .label .ok{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .pop{display:inline-block;margin:12px 0 0;padding:4px 9px;border-radius:6px;background:var(--ink);color:#fff}
+  .label b{color:var(--ink);border:1px solid rgba(242,233,221,.4);border-radius:999px;padding:2px 8px;font-weight:600}
+  .label .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .pop{display:inline-block;margin:12px 0 0;padding:4px 9px;border-radius:6px;background:var(--ink);color:var(--bg)}
   .brand{margin:10px 0 0;color:var(--soft)}
   .item h3{font:600 1.05rem/1.25 var(--display);margin:8px 0 8px;text-transform:uppercase}
   .item p.what{margin:0 0 14px;color:var(--soft);font-size:.95rem}
@@ -124,8 +128,8 @@
   footer{padding:40px 4vw 50px;text-align:center}
   #pfx{width:100%;height:240px;display:block}
   .morphs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0 18px}
-  .morphs button{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid rgba(15,18,21,.35);background:var(--panel);border-radius:999px;padding:7px 12px;cursor:pointer;color:var(--ink)}
-  .morphs button:hover,.morphs button:focus-visible{background:var(--ink);color:#fff}
+  .morphs button{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid rgba(242,233,221,.35);background:var(--panel);border-radius:999px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+  .morphs button:hover,.morphs button:focus-visible{background:var(--ink);color:var(--bg)}
   footer p{color:var(--soft);font-size:.8rem;margin:0}
 
   /* ---------- calm mode: OS "reduce motion" or the Pause button ---------- */
@@ -165,10 +169,11 @@
       <form id="f" role="search" autocomplete="off" class="fade d4">
         <label for="q" class="sr-only">Search what's new</label>
         <div class="bar">
-          <input id="q" name="q" type="search" maxlength="200" required minlength="2" placeholder="e.g. new McDonald's menu items">
+          <input id="q" name="q" type="search" maxlength="200" placeholder="Type anything, or just press Search" aria-describedby="qhint">
           <button class="go" id="go" type="submit">Search</button>
         </div>
         <fieldset id="cats"><legend>Category</legend></fieldset>
+        <p class="ideas" id="qhint">Leave it empty and press Search: you get the newest news for the section you pick.</p>
         <p class="ideas">Try:
           <button type="button" data-q="new video game releases this week" data-c="gaming">new games this week</button>
           <button type="button" data-q="new fast food menu items" data-c="food">new fast-food items</button>
@@ -204,7 +209,7 @@
 (function(){
   "use strict";
   var CATS = [
-    {id:"all",   label:"Everything", accent:"#5cc8ff"},
+    {id:"all",   label:"Everything", accent:"#ffb35c"},
     {id:"gaming",label:"Gaming",     accent:"#8b6bff"},
     {id:"food",  label:"Fast food",  accent:"#ff8a3d"},
     {id:"store", label:"Stores",     accent:"#21d39a"},
@@ -268,10 +273,14 @@
   function setSearching(v){ searching = v; world.setSearching(v); updateHud(); }
   form.addEventListener("submit", function(e){
     e.preventDefault();
-    var text = q.value.trim(); if (busy || text.length < 2) return;
-    var cat = category(); busy = true; go.disabled = true;
+    if (busy) return;
+    var cat = category(), text = q.value.trim(), auto = text.length < 2;
+    // nothing typed: search the newest news of the chosen section
+    if (auto) text = cat === "all" ? "the biggest new things right now everywhere" : "the newest " + LABEL[cat].toLowerCase() + " news right now";
+    busy = true; go.disabled = true;
     $("results").hidden = false; grid.innerHTML = ""; summary.innerHTML = "";
-    statusEl.textContent = "// scanning the web for “" + text + "”… up to a minute";
+    statusEl.textContent = auto ? "// getting the newest in " + LABEL[cat].toLowerCase() + "… up to a minute"
+                                : "// scanning the web for “" + text + "”… up to a minute";
     useCategory(cat); setSearching(true);
 
     if (location.protocol === "file:") { return fail("Live search runs when this page is on your Netlify site.", text); }
@@ -321,10 +330,11 @@
   }
   function cardsHTML(items){
     return items.map(function(it, i){
-      var c = ACC[it.category] ? it.category : "all", src = world.thumb(c);
+      var c = ACC[it.category] ? it.category : "all", photo = /^https:\/\//.test(it.image || "") ? it.image : "", src = photo || world.thumb(c);
       var name = c === "all" ? (it.category || "new") : LABEL[c];
       return '<li class="item" style="--i:' + i + '">' +
-        '<div class="obj" aria-hidden="true"><span class="idx mono">// ' + String(i + 1).padStart(2, "0") + '</span>' + (src ? '<img alt="" src="' + src + '">' : '') + '</div>' +
+        '<div class="obj' + (photo ? ' has-photo' : '') + '" aria-hidden="true"><span class="idx mono">// ' + String(i + 1).padStart(2, "0") + '</span>' +
+          (photo ? '<img class="photo" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb="' + c + '" src="' + esc(photo) + '">' : (src ? '<img alt="" src="' + src + '">' : '')) + '</div>' +
         '<div class="body"><div class="label mono">' + (it.checked ? '<b class="ok" title="Checked against the source page">✓ Checked</b>' : '') +
         '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.date) + '">' + esc(it.date) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
         (it.popular ? '<span class="pop mono"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
@@ -333,6 +343,13 @@
         '<a class="open mono" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">Open source<span class="sr-only"> (opens in a new tab)</span> ↗</a></div></li>';
     }).join("");
   }
+
+  // a photo that can't load: show the 3D object instead
+  document.addEventListener("error", function(e){
+    var img = e.target; if (!img || !img.classList || !img.classList.contains("photo")) return;
+    img.classList.remove("photo"); img.parentNode.classList.remove("has-photo");
+    var t = world.thumb(img.dataset.fb || "all"); if (t) img.src = t; else img.remove();
+  }, true);
 
   /* ---------- "Big right now": the checked feed ---------- */
   var feed = null, sceneReady = false;
@@ -374,9 +391,9 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = .95;
+    renderer.toneMappingExposure = .72;
 
-    var FROST = new THREE.Color(0xdde2e7);
+    var FROST = new THREE.Color(0x2a2420);
     var scene = new THREE.Scene();
     scene.background = FROST.clone();
     scene.fog = new THREE.FogExp2(FROST.clone(), .09);
@@ -384,8 +401,8 @@
     /* studio reflections built from glowing panels (no image files needed) */
     function studioEnv(r){
       var s = new THREE.Scene(), box = new THREE.BoxGeometry(1, 1, 1);
-      var room = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color:0xb8c2cc, side:THREE.BackSide })); room.scale.setScalar(20); s.add(room);
-      [[0, 9, 0, 14, .2, 14, 0xffffff, 3], [-9, 2, 0, .2, 8, 10, 0xcfefff, 2], [9, 1, 2, .2, 7, 8, 0xffffff, 1.6], [0, -6, 0, 14, .2, 14, 0x8a96a3, 1]].forEach(function(p){
+      var room = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color:0x3a3029, side:THREE.BackSide })); room.scale.setScalar(20); s.add(room);
+      [[0, 9, 0, 14, .2, 14, 0xffe2c4, 1.1], [-9, 2, 0, .2, 8, 10, 0xffa95e, 1.3], [9, 1, 2, .2, 7, 8, 0xffd2a0, .6], [0, -6, 0, 14, .2, 14, 0x3a2c22, 1]].forEach(function(p){
         var m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color:new THREE.Color(p[6]).multiplyScalar(p[7]) }));
         m.position.set(p[0], p[1], p[2]); m.scale.set(p[3], p[4], p[5]); s.add(m);
       });
@@ -393,8 +410,8 @@
       return tex;
     }
     scene.environment = studioEnv(renderer);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8d9aa8, .85));
-    var sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-30, 40, 20); scene.add(sun);
+    scene.add(new THREE.HemisphereLight(0xffd9b0, 0x2a1e16, .32));
+    var sun = new THREE.DirectionalLight(0xffa860, 1.05); sun.position.set(-40, 18, 10); scene.add(sun);
     var glow = new THREE.PointLight(new THREE.Color(ACC.all), 2.2, 26); glow.position.set(3, 6, 5); scene.add(glow);
 
     /* ---- procedural snowy terrain ---- */
@@ -417,18 +434,18 @@
     tg.computeVertexNormals();
     var tn = tg.attributes.normal, cols = new Float32Array(tp.count * 3);
     for (i = 0; i < tp.count; i++){
-      var steep = smooth(.94, .68, tn.getY(i)), shade = .88 - steep*.46 - (hash(i, 7)*.05);
-      cols[i*3] = shade*.97; cols[i*3+1] = shade*.99; cols[i*3+2] = shade;
+      var steep = smooth(.94, .68, tn.getY(i)), shade = .34 - steep*.2 - (hash(i, 7)*.05);
+      cols[i*3] = shade; cols[i*3+1] = shade*.92; cols[i*3+2] = shade*.84;
     }
     tg.setAttribute("color", new THREE.BufferAttribute(cols, 3));
-    scene.add(new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.95, metalness:0, flatShading:true })));
+    scene.add(new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.95, metalness:0, flatShading:true, envMapIntensity:.25 })));
     var BASE = H(0, 0);
 
     /* ---- falling snow ---- */
     var SN = small ? 700 : 1500, sp = new Float32Array(SN*3);
     for (i = 0; i < SN; i++){ sp[i*3] = (Math.random()-.5)*80; sp[i*3+1] = Math.random()*30; sp[i*3+2] = (Math.random()-.5)*80; }
     var sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
-    var snow = new THREE.Points(sg, new THREE.PointsMaterial({ color:0xffffff, size:.09, transparent:true, opacity:.85, depthWrite:false }));
+    var snow = new THREE.Points(sg, new THREE.PointsMaterial({ color:0xffe2c0, size:.09, transparent:true, opacity:.55, depthWrite:false }));
     scene.add(snow);
 
     /* ---- constellation line network (intro "wireframe" look) ---- */
@@ -436,14 +453,14 @@
     for (i = 0; i < NP; i++) pts.push(new THREE.Vector3((Math.random()-.5)*22, BASE + 1 + Math.random()*9, (Math.random()-.5)*14 - 2));
     for (i = 0; i < NP; i++) for (var j = i+1; j < NP; j++) if (pts[i].distanceTo(pts[j]) < 3.4) lp.push(pts[i].x, pts[i].y, pts[i].z, pts[j].x, pts[j].y, pts[j].z);
     var lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lp, 3));
-    var net = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color:0x6b7884, transparent:true, opacity:0, depthWrite:false }));
+    var net = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color:0xc9a27a, transparent:true, opacity:0, depthWrite:false }));
     scene.add(net);
 
     /* ---- pedestal with glowing rings ---- */
     var accentMats = [];
     function accentMat(op){ var m = new THREE.MeshBasicMaterial({ color:new THREE.Color(ACC.all), transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, toneMapped:false }); m.userData.op = op; accentMats.push(m); return m; }
     var ped = new THREE.Group(); ped.position.y = BASE + .1; scene.add(ped);
-    ped.add(new THREE.Mesh(new THREE.CylinderGeometry(3, 3.4, .4, 72), new THREE.MeshPhysicalMaterial({ color:0xf4f7fa, roughness:.3, clearcoat:1, clearcoatRoughness:.15 })));
+    ped.add(new THREE.Mesh(new THREE.CylinderGeometry(3, 3.4, .4, 72), new THREE.MeshPhysicalMaterial({ color:0x3b322b, roughness:.35, clearcoat:1, clearcoatRoughness:.15 })));
     var rings = [];
     [[2.55, 2.68, 2*Math.PI, .9], [3.7, 3.78, Math.PI*1.55, .6], [4.5, 4.54, Math.PI*.9, .45], [5.4, 5.43, Math.PI*1.8, .3]].forEach(function(r, k){
       var m = new THREE.Mesh(new THREE.RingGeometry(r[0], r[1], 120, 1, 0, r[2]), accentMat(r[3]));
@@ -545,13 +562,13 @@
     }
     function makeCrystal(seed){
       var c = new THREE.Group(), g = crystalGeo(seed);
-      c.add(new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color:0xe6f6ff, roughness:.06, metalness:0, clearcoat:1, transparent:true, opacity:.2, flatShading:true, side:THREE.DoubleSide, depthWrite:false })));
-      c.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 8), new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:.75 })));
+      c.add(new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color:0xffd9a8, roughness:.06, metalness:0, clearcoat:1, transparent:true, opacity:.1, flatShading:true, side:THREE.DoubleSide, depthWrite:false })));
+      c.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 8), new THREE.LineBasicMaterial({ color:0xffe6c8, transparent:true, opacity:.6 })));
       return c;
     }
     var stageGrp = new THREE.Group(); stageGrp.position.y = BASE + 2.85; scene.add(stageGrp);
     var crystal = makeCrystal(1); crystal.scale.setScalar(.001); stageGrp.add(crystal);
-    var dome = new THREE.Mesh(new THREE.IcosahedronGeometry(2.75, 2), new THREE.MeshBasicMaterial({ color:0x55606b, wireframe:true, transparent:true, opacity:0, depthWrite:false }));
+    var dome = new THREE.Mesh(new THREE.IcosahedronGeometry(2.75, 2), new THREE.MeshBasicMaterial({ color:0xb08a66, wireframe:true, transparent:true, opacity:0, depthWrite:false }));
     stageGrp.add(dome);
     var holder = new THREE.Group(); stageGrp.add(holder);
 
@@ -613,8 +630,8 @@
         "void main(){",
         "  vec2 d = vUv - .5; float r2 = dot(d, d); vec2 o = d * uAmt * (.6 + r2 * 2.5);",
         "  vec3 c = vec3(texture2D(tDiffuse, vUv + o).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - o).b);",
-        "  c *= 1. - r2 * .32;",
-        "  c += (h(vUv * 900. + uTime) - .5) * .03;",
+        "  c *= 1. - r2 * .62;",
+        "  c += (h(vUv * 900. + uTime) - .5) * .018;",
         "  gl_FragColor = vec4(c, 1.);",
         "}"].join("\n"),
       depthTest:false, depthWrite:false
@@ -730,8 +747,8 @@
           thumbR = new THREE.WebGLRenderer({ canvas:c, antialias:true, alpha:true, preserveDrawingBuffer:true });
           thumbR.setSize(380, 380, false); thumbR.outputEncoding = THREE.sRGBEncoding; thumbR.toneMapping = THREE.ACESFilmicToneMapping;
           thumbScene = new THREE.Scene(); thumbScene.environment = studioEnv(thumbR);
-          thumbScene.add(new THREE.HemisphereLight(0xffffff, 0x8d9aa8, .85));
-          var k = new THREE.DirectionalLight(0xffffff, 1.5); k.position.set(-3, 5, 4); thumbScene.add(k);
+          thumbScene.add(new THREE.HemisphereLight(0xffe2c4, 0x3a2c22, .8));
+          var k = new THREE.DirectionalLight(0xffc890, 1.4); k.position.set(-3, 5, 4); thumbScene.add(k);
         }
         var grp = new THREE.Group(), o = build(id); o.rotation.y -= .45; o.rotation.x += .15; o.scale.setScalar(.8);
         grp.add(o); var cr = makeCrystal(id.length * 7); cr.scale.setScalar(.85); grp.add(cr);
@@ -799,7 +816,7 @@
       if (calm) { parts.forEach(function(p){ p.x = p.tx; p.y = p.ty; }); draw(); } else start();
     }
     function draw(){
-      ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = (getComputedStyle(root).getPropertyValue("--ink") || "#0f1215").trim();
+      ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = (getComputedStyle(root).getPropertyValue("--ink") || "#f2e9dd").trim();
       parts.forEach(function(p){ ctx.fillRect(p.x, p.y, 2, 2); });
     }
     function step(){

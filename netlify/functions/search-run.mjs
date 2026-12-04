@@ -8,6 +8,7 @@
 // so the page never shows invented URLs.
 import Anthropic from "@anthropic-ai/sdk";
 import { env, clientIp, sha256, db, rateLimit } from "../lib/util.mjs";
+import { addImages } from "../lib/images.mjs";
 
 const CATEGORIES = ["all", "gaming", "food", "store", "tech", "movies", "music", "sport"];
 const CACHE_SECONDS = 6 * 60 * 60;
@@ -107,6 +108,8 @@ export default async (req, context) => {
         url: String(it.url).slice(0, 600),
       }));
 
+    await save(jobId, { status: "running", step: "images" });
+    await addImages(items);
     const result = { summary: clip(data.summary, 300), items, q, category };
     await save(jobId, { status: "done", ...result });
     if (items.length) await db().setJSON(cacheKey, { at: Date.now(), result });
