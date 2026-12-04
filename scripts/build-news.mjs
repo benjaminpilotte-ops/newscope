@@ -200,6 +200,9 @@ const BIG_STORES = [
   ["Burger King", "Burger King", "food"], ["Subway", "Subway restaurant", "food"], ["Taco Bell", "Taco Bell", "food"], ["Popeyes", "Popeyes", "food"],
   ["KFC", "KFC Canada", "food"], ["Wendy's", "Wendy's", "food"], ["Domino's", "Domino's Pizza", "food"], ["St-Hubert", "St-Hubert", "food"],
 ];
+// store news from finance sites is about investing: leave it out
+const MONEY_MORE = /((?<!in |out of |back in )\bstock\b|\bshares?\b(?! (a|the|his|her|their|its|new|photos?|video))|shareholders?|buy rating|sell rating|hold rating|price target|analysts?\b|earnings|quarterly results|market cap|valuation|outperform|underperform|upgrade[sd]? to|downgrade[sd]?|short sellers?|wall street|\bbuy now\?)/i;
+const MONEY_HOSTS = /(^|\.)(finance\.yahoo|marketbeat|fool|zacks|seekingalpha|investing|tipranks|nasdaq|benzinga|simplywall|stocktitan|gurufocus|investorplace|barrons|marketwatch|thestreet|insidermonkey|morningstar|financialpost|theglobeandmail\.com\/investing|ainvest|tradingview|stockstory|247wallst|baystreet|moneysense)\./i;
 function bingUrl(u) { try { const x = new URL(decode(u)); return x.searchParams.get("url") || u; } catch { return u; } }
 const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store"]) => {
   const xml = await get(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&cc=CA&setlang=en-CA`, 15000);
@@ -215,7 +218,7 @@ const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store"]) => 
     out.push({ id: id(link), title, what: text(tag(b, ["description"]), 320), date: dayOf(new Date(when)), iso: new Date(when).toISOString(),
       source, url: link, image, category: cat, store: name, ca: /\.ca$/.test(new URL(link).hostname), qc: false });
   }
-  return out.filter((it) => Date.parse(it.iso) >= minTime && !MONEY_RE.test(it.title + " " + it.what)).sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, 4);
+  return out.filter((it) => Date.parse(it.iso) >= minTime && !MONEY_RE.test(it.title + " " + it.what) && !MONEY_MORE.test(it.title + " " + it.what) && !MONEY_HOSTS.test(new URL(it.url).hostname + new URL(it.url).pathname)).sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, 4);
 });
 let storeAdded = 0;
 storeNews.forEach((r, k) => {
