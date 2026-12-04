@@ -858,10 +858,16 @@
   window.tileHTML = tileHTML;
   function when(it){
     var t = Date.parse(it.iso || ""), m = (Date.now() - t) / 6e4;
-    if (!isFinite(m) || m < -60) return it.date ? dayWord(it.date) : "";
-    if (m < 1) return "Just now"; if (m < 60) return Math.round(m) + " min ago"; if (m < 24 * 60) return Math.round(m / 60) + " h ago";
-    return dayWord(it.date);
+    if (!isFinite(m)) return it.date ? dayWord(it.date) : "";
+    if (m < 1) return "Just now"; if (m < 60) return Math.floor(m) + " min ago"; if (m < 24 * 60) return Math.floor(m / 60) + " h ago";
+    return dayWord(localDay(t));
   }
+  // times stay right while the page is open
+  setInterval(function(){
+    document.querySelectorAll("time[datetime]").forEach(function(el){
+      var v = el.getAttribute("datetime"); if (v.length > 10) { var w = when({ iso:v, date:v.slice(0, 10) }); if (w && el.textContent !== w) el.textContent = w; }
+    });
+  }, 60000);
   function dayWord(d){ var t = localDay(Date.now()), y = localDay(Date.now() - 864e5); return d === t ? "Today" : d === y ? "Yesterday" : new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { month:"short", day:"numeric" }); }
   function cardsHTML(items){
     rememberItems(items);

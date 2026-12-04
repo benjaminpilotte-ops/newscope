@@ -96,9 +96,17 @@ const reader = `
   var LBL = { gaming:"Gaming", food:"Fast food", store:"Stores", tech:"Tech", movies:"Movies", music:"Music", sport:"Sport", cars:"Cars", canada:"Canada" };
   function el(tag, text){ var e = document.createElement(tag); e.textContent = text; return e; }
   var back = null;
+  // full date and time the story came out, in the reader's own time zone
+  function stamp(it){
+    var t = Date.parse(it.iso || ""); if (!isFinite(t)) return it.date || "";
+    var d = new Date(t), m = (Date.now() - t) / 6e4;
+    var s = d.toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) +
+      " at " + d.toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" });
+    return s + (m < 1 ? " (just now)" : m < 60 ? " (" + Math.floor(m) + " min ago)" : m < 1440 ? " (" + Math.floor(m / 60) + " h ago)" : "");
+  }
   function open(it){
     var r = NS.read[it.id], b = $("rdB"); back = document.activeElement;
-    $("rdK").textContent = [LBL[it.category] || "", it.source || "", it.date || ""].filter(Boolean).join("  ·  ");
+    $("rdK").textContent = [LBL[it.category] || "", it.source || "", stamp(it)].filter(Boolean).join("  ·  ");
     $("rdP").innerHTML = window.tileHTML ? window.tileHTML(it) : "";
     $("rdT").textContent = it.title; $("rdL").textContent = it.what || ""; b.textContent = "";
     if (r && r.blocks.filter(function(x){ return x.t === "p"; }).length >= 2) {

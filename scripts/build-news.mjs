@@ -5,7 +5,7 @@
 // in public/data/, which GitHub Pages serves with the site.
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
-import { fetchPage, extract } from "./reader.mjs";
+import { fetchPage, extract, pageTimes } from "./reader.mjs";
 
 const OUT = new URL("../public/data/", import.meta.url).pathname;
 const SITE = process.env.SITE_URL || "https://raw.githubusercontent.com/benjaminpilotte-ops/newscope/gh-pages";
@@ -234,6 +234,13 @@ const BIG_STORES = [
 // store news from finance sites is about investing: leave it out
 const MONEY_MORE = /((?<!in |out of |back in )\bstock\b|\bshares?\b(?! (a|the|his|her|their|its|new|photos?|video))|shareholders?|buy rating|sell rating|hold rating|price target|analysts?\b|earnings|quarterly results|market cap|valuation|outperform|underperform|upgrade[sd]? to|downgrade[sd]?|short sellers?|wall street|\bbuy now\?)/i;
 const MONEY_HOSTS = /(^|\.)(finance\.yahoo|marketbeat|fool|zacks|seekingalpha|investing|tipranks|nasdaq|benzinga|simplywall|stocktitan|gurufocus|investorplace|barrons|marketwatch|thestreet|insidermonkey|morningstar|financialpost|theglobeandmail\.com\/investing|ainvest|tradingview|stockstory|247wallst|baystreet|moneysense)\./i;
+// Bing News writes Pacific time but labels it GMT (checked against the story pages: 8 hours off).
+// Read its clock as Pacific time. If that would put stories in the future, Bing fixed it: keep it as is.
+function pacific(t) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .formatToParts(t).map((x) => [x.type, x.value]));
+  return t - (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t);
+}
 function bingUrl(u) { try { const x = new URL(decode(u)); return x.searchParams.get("url") || u; } catch { return u; } }
 const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store", flag]) => {
   const xml = await get(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&cc=CA&setlang=en-CA&qft=sortbydate%3d%221%22`, 15000);
@@ -249,6 +256,9 @@ const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store", flag
     out.push({ id: id(link), title, what: text(tag(b, ["description"]), 320), date: dayOf(new Date(when)), iso: new Date(when).toISOString(),
       source, url: link, image, category: cat, store: name || undefined, ca: flag === "ca" || flag === "qc" || /\.ca$/.test(new URL(link).hostname), qc: flag === "qc" });
   }
+  const shifted = out.map((it) => pacific(Date.parse(it.iso)));
+  if (!shifted.some((t) => t > now + 6e5)) out.forEach((it, k) => { it.iso = new Date(shifted[k]).toISOString(); it.date = dayOf(new Date(shifted[k])); });
+  out.forEach((it) => { it.bing = true; });
   const kept = out.filter((it) => Date.parse(it.iso) >= minTime && !MONEY_RE.test(it.title + " " + it.what) && !MONEY_MORE.test(it.title + " " + it.what) && !MONEY_HOSTS.test(new URL(it.url).hostname + new URL(it.url).pathname)).sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, cat === "gaming" ? 6 : 4);
   report.push(`${cat.padEnd(7)} ${String(kept.length).padStart(3)}  Bing: ${q} (${blocks.length} found)`);
   return kept;
@@ -270,15 +280,52 @@ await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(OUT + "read", { recursive: true });
 await fs.mkdir(OUT + "daily", { recursive: true });
 const toRead = Object.entries(categories).flatMap(([c, l]) => l.slice(0, READ_LIMIT(c)));
+const readSet = new Set(toRead);
 let readOk = 0;
-await pool(toRead, 6, async (it) => {
-  const { html, finalUrl } = await fetchPage(it.url);
+// every story: open its page to check the date (only the top of the page, except for stories we copy)
+const allItems = Object.values(categories).flat();
+await pool(allItems, 14, async (it) => {
+  const { html, finalUrl } = await fetchPage(it.url, readSet.has(it) ? undefined : 400000);
+  it._page = pageTimes(html);
+  if (!readSet.has(it)) { if (!it.image) { const m = html.match(/<meta[^>]+property=["']og:image["'][^>]*content=["'](https:\/\/[^"']+)/i); if (m) it.image = decode(m[1]); } return; }
   const page = extract(html, finalUrl);
   if (!it.image && page.image) it.image = page.image;
   if (page.blocks.filter((b) => b.t === "p").length < 2) return;
   await fs.writeFile(OUT + `read/${it.id}.json`, JSON.stringify({ ...page, url: it.url }));
   it.read = true; readOk++;
 });
+
+// ---------- 2b. the right date for every story ----------
+// The feed and the story's own page can both be wrong: some feeds give the time the story was
+// last changed, some pages write local time as if it were world time. Compare both and keep the
+// one that holds up. Old stories that came back after an edit are taken out.
+function urlDay(u) { const m = u.match(/\/(20\d\d)[\/-](0[1-9]|1[0-2])(?:[\/-]([0-3]\d))?[\/-]/); return m ? { y: m[1], m: m[2], d: m[3] } : null; }
+function pageFits(u, t) {
+  const d = urlDay(u); if (!d) return true;
+  return d.d ? Math.abs(t - Date.parse(`${d.y}-${d.m}-${d.d}T12:00:00Z`)) < 2.5 * 864e5 : Math.abs(t - Date.parse(`${d.y}-${d.m}-15T12:00:00Z`)) < 48 * 864e5;
+}
+const H = 36e5, DATES = { checked: 0, same: 0, fromPage: 0, pageWrong: 0, old: 0, noPage: 0, future: 0 };
+for (const it of allItems) {
+  const F = Date.parse(it.iso), P = it._page?.pub; let T = F;
+  if (!P || !pageFits(it.url, P.t) || P.t > now + 6e5) DATES.noPage++;
+  else {
+    DATES.checked++;
+    const d = P.t - F, ad = Math.abs(d), hours = ad / H, offHour = Math.abs(hours - Math.round(hours)) * 60;
+    if (!P.exact) { if (d < -2 * 864e5) { T = P.t; DATES.fromPage++; } else DATES.same++; }          // the page gives only a day
+    else if (ad <= 90 * 6e4) { T = P.t; if (ad > 5 * 6e4) DATES.fromPage++; else DATES.same++; }       // close: the page's own time is the exact one
+    else if (hours >= 1.75 && hours <= 14.3 && offHour <= 15) DATES.pageWrong++;                       // whole hours off: the page mixed up time zones
+    else { T = P.t; DATES.fromPage++; }                                                                  // the feed gave the wrong time
+  }
+  if (T > now) { T = now; DATES.future++; }
+  it.iso = new Date(T).toISOString(); it.date = dayOf(new Date(T));
+  delete it._page; delete it.bing;
+}
+for (const c of Object.keys(categories)) {
+  const before = categories[c].length;
+  categories[c] = categories[c].filter((it) => Date.parse(it.iso) >= minTime).sort((a, b) => b.iso.localeCompare(a.iso));
+  DATES.old += before - categories[c].length;
+}
+console.log(`dates: ${DATES.checked} checked on the story's own page · ${DATES.same} matched · ${DATES.fromPage} corrected from the page · ${DATES.pageWrong} page had the wrong time zone (kept the feed) · ${DATES.old} old stories removed · ${DATES.noPage} pages gave no date · ${DATES.future} future times fixed`);
 
 // ---------- 3. the daily page ----------
 const today = dayOf(new Date()), yday = dayOf(new Date(now - 864e5));

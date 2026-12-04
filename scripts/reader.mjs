@@ -32,7 +32,7 @@ async function safeUrl(raw) {
   return u;
 }
 
-export async function fetchPage(raw) {
+export async function fetchPage(raw, maxBytes = MAX_BYTES) {
   let url = raw;
   for (let hop = 0; hop < 5; hop++) {
     const u = await safeUrl(url);
@@ -43,10 +43,33 @@ export async function fetchPage(raw) {
     if (!res.ok) throw new Error("page answered " + res.status);
     if (!/html|xml/i.test(res.headers.get("content-type") || "")) throw new Error("not a web page");
     const reader = res.body.getReader(); const chunks = []; let n = 0;
-    for (;;) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (n > MAX_BYTES) { reader.cancel(); break; } chunks.push(value); }
+    for (;;) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (n > maxBytes) { reader.cancel(); break; } chunks.push(value); }
     return { html: Buffer.concat(chunks).toString("utf8"), finalUrl: u.href };
   }
   throw new Error("too many redirects");
+}
+
+// When the page says the story came out (and was last changed). exact = the page gave a time with a time zone.
+function when(v) {
+  v = String(v || "").trim(); if (!v) return null;
+  const t = Date.parse(v); if (!t) return null;
+  return { t, exact: /T?\d\d:\d\d.*(Z|[+-]\d\d:?\d\d)$/i.test(v) };
+}
+export function pageTimes(html) {
+  const head = html.slice(0, 800000);
+  const metaOf = (names) => {
+    for (const n of names) {
+      const m = head.match(new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${n}["'][^>]*content=["']([^"']+)`, "i")) ||
+                head.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name|itemprop)=["']${n}["']`, "i"));
+      const w = m && when(m[1]); if (w) return w;
+    }
+    return null;
+  };
+  const ld = (k) => { const m = head.match(new RegExp(`"${k}"\\s*:\\s*"([^"]+)"`, "i")); return m && when(m[1]); };
+  const pub = metaOf(["article:published_time", "og:published_time", "datePublished", "parsely-pub-date", "pubdate", "publish-date", "sailthru\\.date"]) || ld("datePublished") ||
+    (() => { const m = head.match(/<time[^>]+datetime=["']([^"']+)["'][^>]*(?:pubdate|itemprop=["']datePublished)/i); return m && when(m[1]); })();
+  const mod = metaOf(["article:modified_time", "og:updated_time", "dateModified"]) || ld("dateModified");
+  return { pub, mod };
 }
 
 const clean = (s, n = 2000) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);

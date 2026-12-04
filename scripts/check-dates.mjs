@@ -1,6 +1,7 @@
 // Checks how accurate story dates are: compares the date each news feed gives with the
 // date printed on the story's own page. Changes nothing; prints a report.
 import fs from "node:fs";
+import { pageTimes } from "./reader.mjs";
 const src = fs.readFileSync(new URL("./build-news.mjs", import.meta.url), "utf8");
 const grab = (name, close) => { const a = src.indexOf("const " + name), b = src.indexOf(close, a) + close.length - 1; return eval("(" + src.slice(src.indexOf("=", a) + 1, b) + ")"); };
 const FEEDS = grab("FEEDS", "\n};"), BIG = grab("BIG_STORES", "\n];");
@@ -12,7 +13,7 @@ async function pool(list, n, fn) { let i = 0; await Promise.all(Array.from({ len
 const now = Date.now(), H = 36e5;
 const fmt = (ms) => { const a = Math.abs(ms) / 6e4; return (ms < 0 ? "-" : "+") + (a < 120 ? Math.round(a) + "m" : a < 2880 ? Math.round(a / 60) + "h" : Math.round(a / 1440) + "d"); };
 // the published time a page states about itself
-function pageTimes(html) {
+function oldPageTimes(html) {
   const head = html.slice(0, 600000), out = {};
   const meta = (re) => { const m = head.match(re); return m ? Date.parse(m[1]) : 0; };
   out.pub = meta(/<meta[^>]+(?:property|name|itemprop)=["'](?:article:published_time|og:published_time|datePublished|pubdate|publish-date|parsely-pub-date|sailthru\.date|dc\.date)["'][^>]*content=["']([^"']+)/i)
@@ -39,25 +40,22 @@ await pool(jobs, 8, async (j) => {
     if (pub && upd) st.pubVsUpd.push(upd - pub);
     let link = tag(b, ["link"]) || (b.match(/<link[^>]*href=["']([^"']+)/i) || [])[1] || "";
     if (j.bing) try { link = new URL(link).searchParams.get("url") || link; } catch {}
-    if (k < (j.bing ? 2 : 4) && /^https:/.test(link) && !/bing\.com|msn\.com/.test(link)) items.push({ src: j.s, c: j.c, bing: j.bing, link, raw, t });
   });
   if (!j.bing || st.bad || st.fut || st.noTz) feedRows.push(`${j.c.padEnd(7)} ${j.s.slice(0, 40).padEnd(40)} n=${String(st.n).padStart(3)} unparsed=${st.bad} future=${st.fut} noTimezone=${st.noTz} older10d=${st.old}${st.pubVsUpd.length ? " updated-after-published(max)=" + fmt(Math.max(...st.pubVsUpd)) : ""}  e.g. ${[...st.fmts][0] || "-"}`);
 });
 console.log("=== FEEDS ===\n" + feedRows.sort().join("\n"));
-// compare with each story's own page
-await pool(items, 10, async (it) => {
-  try { const p = pageTimes(await get(it.link, 12000)); it.pub = p.pub; it.mod = p.mod; } catch (e) { it.err = e.message; }
-});
-const checked = items.filter((i) => i.pub), bySrc = {};
-for (const i of checked) { i.d = i.t - i.pub; (bySrc[i.src] ||= []).push(i); }
-const bucket = (f) => checked.filter(f).length;
-console.log(`\n=== PAGES: ${items.length} stories, ${checked.length} pages state a publish time, ${items.filter((i) => i.err).length} pages failed ===`);
-console.log(`feed time within 15 min of page: ${bucket((i) => Math.abs(i.d) <= 9e5)}   15m-2h: ${bucket((i) => Math.abs(i.d) > 9e5 && Math.abs(i.d) <= 2 * H)}   2h-24h: ${bucket((i) => Math.abs(i.d) > 2 * H && Math.abs(i.d) <= 24 * H)}   >24h: ${bucket((i) => Math.abs(i.d) > 24 * H)}`);
-console.log("Feed says LATER than page by >2h (old story looks new):", bucket((i) => i.d > 2 * H), "  feed says EARLIER by >2h:", bucket((i) => i.d < -2 * H));
-console.log("\n=== SOURCES WITH A GAP OVER 2h ===");
-for (const [s, l] of Object.entries(bySrc).sort()) {
-  const badL = l.filter((i) => Math.abs(i.d) > 2 * H);
-  if (badL.length) console.log(`${s.slice(0, 45).padEnd(45)} ${badL.length}/${l.length}: ` + badL.map((i) => `${fmt(i.d)} (feed "${i.raw}" page ${new Date(i.pub).toISOString()}${i.mod ? " mod " + new Date(i.mod).toISOString() : ""}) ${i.link.slice(0, 90)}`).join("\n      "));
+// check the dates the site actually shows: every story in the published news against its own page
+const live = JSON.parse(await get("https://raw.githubusercontent.com/benjaminpilotte-ops/newscope/gh-pages/data/news.json?t=" + now));
+const shown = Object.values(live.categories).flat();
+await pool(shown, 12, async (it) => { try { it.p = pageTimes(await get(it.url, 12000)); } catch (e) { it.err = e.message; } });
+const ex = shown.filter((i) => i.p?.pub?.exact), res = { match: 0, near: 0, tz: 0, off: [] };
+for (const i of ex) {
+  const d = Date.parse(i.iso) - i.p.pub.t, h = Math.abs(d) / H;
+  if (Math.abs(d) <= 5 * 6e4) res.match++; else if (Math.abs(d) <= 30 * 6e4) res.near++;
+  else if (h >= 1.75 && h <= 14.3 && Math.abs(h - Math.round(h)) * 60 <= 15) res.tz++; else res.off.push(i);
 }
-const noPub = items.filter((i) => !i.pub && !i.err).map((i) => i.src);
-console.log("\nPages with no stated time:", Object.entries(noPub.reduce((a, s) => (a[s.replace(/^Bing:.*/, "Bing")] = (a[s.replace(/^Bing:.*/, "Bing")] || 0) + 1, a), {})).map(([s, n]) => s + "×" + n).join(", "));
+console.log(`\n=== THE SITE'S DATES (${live.updatedAt}) ===\n${shown.length} stories · ${ex.length} pages state an exact time · ${shown.filter((i) => i.err).length} pages failed`);
+console.log(`same time as the page (5 min): ${res.match} · within 30 min: ${res.near} · page has a time-zone mistake: ${res.tz} · different: ${res.off.length}`);
+res.off.forEach((i) => console.log(`  ${fmt(Date.parse(i.iso) - i.p.pub.t)} site ${i.iso} page ${new Date(i.p.pub.t).toISOString()}${i.p.mod ? " mod " + new Date(i.p.mod.t).toISOString() : ""} ${i.source}: ${i.url.slice(0, 90)}`));
+const ages = shown.map((i) => (now - Date.parse(i.iso)) / H);
+console.log(`future times: ${ages.filter((a) => a < 0).length} · older than 10 days: ${ages.filter((a) => a > 240).length}`);
