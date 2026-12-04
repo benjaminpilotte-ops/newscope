@@ -6,8 +6,8 @@
 <title>Reading · NewScope</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1c1916">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%229%22 fill=%22none%22 stroke=%22%23ffb35c%22 stroke-width=%224%22/%3E%3Cpath d=%22M21 21l7 7%22 stroke=%22%23ffb35c%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,7 @@
 </head>
 <body>
 <header>
-  <a class="logo" href="/">NEWSCOPE</a>
+  <a class="logo" href="./">NEWSCOPE</a>
   <button class="back mono" id="back" type="button">← Back to NewScope</button>
 </header>
 <main id="main">
@@ -67,12 +67,12 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  var url = new URLSearchParams(location.search).get("u") || "";
+  var params = new URLSearchParams(location.search), url = params.get("u") || "", sid = (params.get("id") || "").replace(/[^a-f0-9]/g, "");
   var item = {}; try { item = JSON.parse(sessionStorage.getItem("ns-read:" + url) || "{}"); } catch (e) {}
 
   $("back").addEventListener("click", function(){
     var same = document.referrer && document.referrer.indexOf(location.origin) === 0;
-    if (same && history.length > 1) history.back(); else location.href = "/";
+    if (same && history.length > 1) history.back(); else location.href = "./";
   });
 
   function host(u){ try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
@@ -88,7 +88,12 @@
   if (item.title) { $("title").textContent = item.title; document.title = item.title + " · NewScope"; $("lede").textContent = item.what || ""; }
   kicker(item.source, item.date);
 
-  fetch("/api/read?u=" + encodeURIComponent(url)).then(function(r){ return r.json(); }).then(function(p){
+  var json = function(u){ return fetch(u).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); };
+  // the story's info (if the visitor didn't come from a NewScope page) and its reader copy
+  Promise.all([item.title ? null : json("data/news.json"), sid ? json("data/read/" + sid + ".json") : null]).then(function(r){
+    if (r[0]) Object.keys(r[0].categories || {}).forEach(function(k){ r[0].categories[k].forEach(function(it){ if (it.url === url && !item.title) item = { title:it.title, what:it.what, date:it.date, source:it.source, image:it.image }; }); });
+    return r[1] || { url:url, blocks:[], error:"unreadable" };
+  }).then(function(p){
     var title = item.title || p.title || host(url);
     $("title").textContent = title; document.title = title + " · NewScope";
     if (!item.what && p.description) $("lede").textContent = p.description;
@@ -112,9 +117,7 @@
 
     if (words < 2) {
       $("note").hidden = false;
-      $("note").textContent = p.error === "not-allowed" ? "This page wasn't found in NewScope's results, so it can't be opened here."
-        : p.error === "too-many" ? "You've opened a lot of pages. Wait a few minutes and try again."
-        : "This site doesn't let NewScope show the full story (it may need a subscription or block readers). Here's the summary NewScope checked.";
+      $("note").textContent = "NewScope couldn't get the full story from this site (it may need a subscription or block readers). Here's the summary.";
     }
     original(words >= 2 ? "Story from " + (p.site || host(url)) + (p.byline ? " · " + p.byline : "") + ". Shown on NewScope in reader view." : "Full story:");
   }).catch(function(){

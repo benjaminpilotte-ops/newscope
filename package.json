@@ -2,13 +2,10 @@
   "name": "newscope",
   "private": true,
   "type": "module",
-  "description": "NewScope: AI search for what's new, shown in live 3D (Netlify site + functions)",
-  "engines": {
-    "node": ">=20"
-  },
+  "description": "NewScope: what's new, shown in live 3D. Free news feeds, built on GitHub Actions, hosted on GitHub Pages.",
+  "engines": { "node": ">=20" },
+  "scripts": { "news": "node scripts/build-news.mjs" },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
-    "@netlify/blobs": "^8.1.0",
     "@mozilla/readability": "^0.6.0",
     "linkedom": "^0.18.15"
   }

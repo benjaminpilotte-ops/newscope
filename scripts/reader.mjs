@@ -7,7 +7,7 @@ import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
 
 const MAX_BYTES = 3 * 1024 * 1024;
-const UA = "Mozilla/5.0 (compatible; NewScopeReader/1.0; +https://newscope-r680.netlify.app)";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 NewScopeReader/2.0";
 
 function privateIp(ip) {
   if (net.isIPv4(ip)) {

@@ -1,0 +1,238 @@
+// NewScope news builder (free: no AI, no paid service).
+// Runs on GitHub Actions every few hours. It reads public news feeds (RSS/Atom),
+// keeps the newest stories per section, prepares a reader copy of each story,
+// writes the daily "What's new today" page, and saves everything as JSON files
+// in public/data/, which GitHub Pages serves with the site.
+import fs from "node:fs/promises";
+import crypto from "node:crypto";
+import { fetchPage, extract } from "./reader.mjs";
+
+const OUT = new URL("../public/data/", import.meta.url).pathname;
+const SITE = process.env.SITE_URL || "https://benjaminpilotte-ops.github.io/newscope";
+const TZ = "America/Toronto";
+const MAX_AGE_DAYS = 10, PER_CAT = 40, READ_PER_CAT = 14, KEEP_DAYS = 30;
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 NewScope/2.0";
+
+// Sections and their free news feeds. ca = Canadian source, qc = Québec source.
+export const FEEDS = {
+  gaming: [
+    ["IGN", "https://feeds.feedburner.com/ign/all"],
+    ["GameSpot", "https://www.gamespot.com/feeds/mashup/"],
+    ["Polygon", "https://www.polygon.com/rss/index.xml"],
+    ["PC Gamer", "https://www.pcgamer.com/rss/"],
+    ["Eurogamer", "https://www.eurogamer.net/feed"],
+    ["PlayStation Blog", "https://blog.playstation.com/feed/"],
+    ["Xbox Wire", "https://news.xbox.com/en-us/feed/"],
+    ["Nintendo Life", "https://www.nintendolife.com/feeds/latest"],
+    ["Rock Paper Shotgun", "https://www.rockpapershotgun.com/feed"],
+  ],
+  food: [
+    ["Brand Eating", "https://www.brandeating.com/feeds/posts/default?alt=rss"],
+    ["Chew Boom", "https://www.chewboom.com/feed/"],
+    ["Foodbeast", "https://www.foodbeast.com/feed/"],
+    ["The Fast Food Post", "https://www.thefastfoodpost.com/feed/"],
+    ["Restaurant Business", "https://www.restaurantbusinessonline.com/rss.xml"],
+    ["QSR Magazine", "https://www.qsrmagazine.com/feed/"],
+  ],
+  store: [
+    ["RedFlagDeals", "https://forums.redflagdeals.com/feed/forum/9", "ca"],
+    ["Slickdeals", "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1"],
+    ["9to5Toys", "https://9to5toys.com/feed/"],
+    ["Retail Dive", "https://www.retaildive.com/feeds/news/"],
+    ["Retail Insider", "https://retail-insider.com/feed/", "ca"],
+    ["Hypebeast", "https://hypebeast.com/feed"],
+  ],
+  tech: [
+    ["The Verge", "https://www.theverge.com/rss/index.xml"],
+    ["TechCrunch", "https://techcrunch.com/feed/"],
+    ["Engadget", "https://www.engadget.com/rss.xml"],
+    ["Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"],
+    ["9to5Mac", "https://9to5mac.com/feed/"],
+    ["Android Authority", "https://www.androidauthority.com/feed/"],
+    ["MobileSyrup", "https://mobilesyrup.com/feed/", "ca"],
+  ],
+  movies: [
+    ["Variety", "https://variety.com/v/film/feed/"],
+    ["Deadline", "https://deadline.com/feed/"],
+    ["Collider", "https://collider.com/feed/"],
+    ["/Film", "https://www.slashfilm.com/feed/"],
+    ["Screen Rant", "https://screenrant.com/feed/"],
+    ["What's on Netflix", "https://www.whats-on-netflix.com/feed/"],
+  ],
+  music: [
+    ["Billboard", "https://www.billboard.com/feed/"],
+    ["Pitchfork", "https://pitchfork.com/rss/news/"],
+    ["Rolling Stone", "https://www.rollingstone.com/music/music-news/feed/"],
+    ["Consequence", "https://consequence.net/feed/"],
+    ["NME", "https://www.nme.com/news/music/feed"],
+    ["Exclaim!", "https://exclaim.ca/rss/music", "ca"],
+  ],
+  sport: [
+    ["ESPN", "https://www.espn.com/espn/rss/news"],
+    ["CBC Sports", "https://www.cbc.ca/webfeed/rss/rss-sports", "ca"],
+    ["Sportsnet", "https://www.sportsnet.ca/feed/", "ca"],
+    ["The Guardian Sport", "https://www.theguardian.com/sport/rss"],
+    ["RDS", "https://www.rds.ca/rss/", "qc"],
+    ["Yahoo Sports", "https://sports.yahoo.com/rss/"],
+  ],
+  cars: [
+    ["Car and Driver", "https://www.caranddriver.com/rss/all.xml/"],
+    ["MotorTrend", "https://www.motortrend.com/feed/"],
+    ["Autoblog", "https://www.autoblog.com/rss.xml"],
+    ["Driving.ca", "https://driving.ca/feed/", "ca"],
+    ["Electrek", "https://electrek.co/feed/"],
+    ["Jalopnik", "https://jalopnik.com/rss"],
+    ["Motor1", "https://www.motor1.com/rss/news/all/"],
+    ["Autofocus", "https://www.autofocus.ca/feed/", "ca"],
+  ],
+  canada: [
+    ["CBC News", "https://www.cbc.ca/webfeed/rss/rss-topstories", "ca"],
+    ["CBC Canada", "https://www.cbc.ca/webfeed/rss/rss-canada", "ca"],
+    ["CTV News", "https://www.ctvnews.ca/rss/ctvnews-ca-top-stories-public-rss-1.822009", "ca"],
+    ["Global News", "https://globalnews.ca/feed/", "ca"],
+    ["Radio-Canada", "https://ici.radio-canada.ca/rss/4159", "qc"],
+    ["La Presse", "https://www.lapresse.ca/actualites/rss", "qc"],
+    ["CBC Montreal", "https://www.cbc.ca/webfeed/rss/rss-canada-montreal", "qc"],
+    ["Montreal Gazette", "https://montrealgazette.com/feed", "qc"],
+  ],
+};
+const LABEL = { gaming: "Gaming", food: "Fast food", store: "Stores", tech: "Tech", movies: "Movies", music: "Music", sport: "Sport", cars: "Cars", canada: "Canada" };
+
+// No investing, trading or crypto on this site.
+const MONEY_RE = /\b(invest\w*|investi\w*|placement\w*|trading|traders?|day ?trad\w*|crypto\w*|bitcoin|btc|ethereum|dogecoin|solana|altcoin\w*|blockchain|nft\w*|memecoin\w*|stocks|stock market|share prices?|bourse|nasdaq|nyse|tsx|s&p|dow jones|etfs?|forex|dividend\w*|portfolio|hedge funds?|ipos?|penny stocks?|rrsp|reer|tfsa|celi|brokerage|robinhood|wealthsimple|questrade|coinbase|binance|kraken|casino|betting|sportsbook|parlay)\b/i;
+
+// ---------- small helpers ----------
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const id = (url) => crypto.createHash("sha1").update(url).digest("hex").slice(0, 16);
+const dayOf = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…", eacute: "é", egrave: "è", agrave: "à", ccedil: "ç", ecirc: "ê", ocirc: "ô", icirc: "î", ucirc: "û", Eacute: "É", trade: "™", reg: "®", copy: "©" };
+function decode(s) {
+  return String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (ENT[e] ?? m));
+}
+const text = (s, n) => decode(decode(s).replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim().slice(0, n);
+function tag(block, names) {
+  for (const n of names) {
+    const m = block.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, "i"));
+    if (m && m[1].trim()) return m[1];
+  }
+  return "";
+}
+function attr(block, re) { const m = block.match(re); return m ? decode(m[1]) : ""; }
+function cleanUrl(u) {
+  try { const x = new URL(decode(u).trim()); if (!/^https?:$/.test(x.protocol)) return "";
+    for (const k of [...x.searchParams.keys()]) if (/^utm_|^(ref|cmpid|ncid|src)$/i.test(k)) x.searchParams.delete(k);
+    return x.href; } catch { return ""; }
+}
+
+async function get(url, ms = 15000) {
+  const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(ms),
+    headers: { "user-agent": UA, accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*" } });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.text();
+}
+
+function parseFeed(xml, source, flag, cat) {
+  const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  const out = [];
+  for (const b of blocks) {
+    const title = text(tag(b, ["title"]), 200);
+    let link = text(tag(b, ["link"]), 800) || attr(b, /<link[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)/i) || attr(b, /<link[^>]*href=["']([^"']+)/i) || text(tag(b, ["guid", "id"]), 800);
+    link = cleanUrl(link);
+    const when = Date.parse(text(tag(b, ["pubDate", "published", "updated", "dc:date"]), 60));
+    if (!title || !link || !when) continue;
+    const body = tag(b, ["description", "summary", "content:encoded", "content"]);
+    const image = cleanUrl(attr(b, /<media:content[^>]*url=["']([^"']+)["'][^>]*(?:medium=["']image|type=["']image)/i) ||
+      attr(b, /<media:thumbnail[^>]*url=["']([^"']+)/i) || attr(b, /<media:content[^>]*url=["']([^"']+\.(?:jpe?g|png|webp)[^"']*)/i) ||
+      attr(b, /<enclosure[^>]*url=["']([^"']+)["'][^>]*type=["']image/i) || attr(b, /<enclosure[^>]*type=["']image[^>]*url=["']([^"']+)/i) ||
+      attr(decode(body), /<img[^>]*src=["']([^"']+)/i));
+    const what = text(body, 320);
+    out.push({ id: id(link), title, what, date: dayOf(new Date(when)), iso: new Date(when).toISOString(), source, url: link,
+      image: image.startsWith("https://") ? image : "", category: cat, ca: flag === "ca" || flag === "qc", qc: flag === "qc" });
+  }
+  return out;
+}
+
+async function pool(list, n, fn) {
+  const res = new Array(list.length); let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; try { res[k] = await fn(list[k], k); } catch (e) { res[k] = { error: e }; } } }));
+  return res;
+}
+
+// ---------- 1. read every feed ----------
+const now = Date.now(), minTime = now - MAX_AGE_DAYS * 864e5;
+const jobs = Object.entries(FEEDS).flatMap(([cat, list]) => list.map(([source, url, flag]) => ({ cat, source, url, flag })));
+const report = [];
+const results = await pool(jobs, 8, async (j) => {
+  const xml = await get(j.url);
+  const items = parseFeed(xml, j.source, j.flag, j.cat);
+  report.push(`${j.cat.padEnd(7)} ${String(items.length).padStart(3)}  ${j.source}`);
+  return items;
+});
+results.forEach((r, k) => { if (r?.error) report.push(`${jobs[k].cat.padEnd(7)} FAIL  ${jobs[k].source}: ${r.error.message}`); });
+
+const categories = {}, seen = new Set();
+for (const cat of Object.keys(FEEDS)) {
+  const all = results.filter((r, k) => jobs[k].cat === cat && Array.isArray(r)).flat()
+    .filter((it) => Date.parse(it.iso) >= minTime && Date.parse(it.iso) <= now + 36e5 && !MONEY_RE.test(it.title + " " + it.what))
+    .sort((a, b) => b.iso.localeCompare(a.iso));
+  // newest first, but no more than 3 in a row from the same site, no duplicates
+  const list = [], perSource = {};
+  for (const it of all) {
+    if (list.length >= PER_CAT) break;
+    const key = it.title.toLowerCase().replace(/\W+/g, " ").trim();
+    if (seen.has(it.url) || seen.has(key)) continue;
+    if ((perSource[it.source] = (perSource[it.source] || 0) + 1) > Math.ceil(PER_CAT / 3)) continue;
+    seen.add(it.url); seen.add(key); list.push(it);
+  }
+  categories[cat] = list;
+}
+
+// ---------- 2. reader copies for the top stories (and a photo when the feed had none) ----------
+await fs.rm(OUT, { recursive: true, force: true });
+await fs.mkdir(OUT + "read", { recursive: true });
+await fs.mkdir(OUT + "daily", { recursive: true });
+const toRead = Object.values(categories).flatMap((l) => l.slice(0, READ_PER_CAT));
+let readOk = 0;
+await pool(toRead, 6, async (it) => {
+  const { html, finalUrl } = await fetchPage(it.url);
+  const page = extract(html, finalUrl);
+  if (!it.image && page.image) it.image = page.image;
+  if (page.blocks.filter((b) => b.t === "p").length < 2) return;
+  await fs.writeFile(OUT + `read/${it.id}.json`, JSON.stringify({ ...page, url: it.url }));
+  it.read = true; readOk++;
+});
+
+// ---------- 3. the daily page ----------
+const today = dayOf(new Date()), yday = dayOf(new Date(now - 864e5));
+const highlights = [];
+for (const [cat, list] of Object.entries(categories)) {
+  const fresh = list.filter((it) => it.date === today || it.date === yday);
+  fresh.sort((a, b) => (b.date === today) - (a.date === today) || (!!b.image - !!a.image) || b.iso.localeCompare(a.iso));
+  for (const it of fresh.slice(0, 2)) highlights.push({ ...it, fresh: it.date === today });
+}
+const leads = ["canada", "cars", "gaming", "food", "store", "tech", "movies", "music", "sport"]
+  .map((c) => highlights.find((h) => h.category === c)).filter(Boolean).slice(0, 4);
+const brief = leads.length
+  ? "Top stories today: " + leads.map((h) => `${LABEL[h.category]}: ${h.title.replace(/[.!?]+$/, "")}`).join(". ") + "."
+  : "";
+
+// keep the days before (read them back from the live site)
+let dates = [];
+try { dates = (JSON.parse(await get(`${SITE}/data/daily/index.json`, 10000)).dates || []).filter((d) => d !== today); } catch {}
+dates = [today, ...dates].slice(0, KEEP_DAYS);
+await pool(dates.slice(1), 6, async (d) => { await fs.writeFile(OUT + `daily/${d}.json`, await get(`${SITE}/data/daily/${d}.json`, 10000)); });
+const kept = [today];
+for (const d of dates.slice(1)) { try { await fs.access(OUT + `daily/${d}.json`); kept.push(d); } catch {} }
+await fs.writeFile(OUT + `daily/${today}.json`, JSON.stringify({ date: today, updatedAt: new Date().toISOString(), brief, items: highlights }));
+await fs.writeFile(OUT + "daily/index.json", JSON.stringify({ dates: kept }));
+
+// ---------- 4. the news file ----------
+const total = Object.values(categories).reduce((n, l) => n + l.length, 0);
+const okFeeds = results.filter((r) => Array.isArray(r) && r.length).length;
+await fs.writeFile(OUT + "news.json", JSON.stringify({ updatedAt: new Date().toISOString(), sources: okFeeds, total, categories }));
+
+console.log(report.sort().join("\n"));
+console.log(`\n${okFeeds}/${jobs.length} feeds OK · ${total} stories · ${readOk}/${toRead.length} reader copies · ${highlights.length} highlights for ${today}`);
+for (const [c, l] of Object.entries(categories)) console.log(`${c.padEnd(7)} ${l.length} stories, newest ${l[0]?.date || "-"}`);
+if (total < 30) { console.error("Too few stories, something is wrong."); process.exit(1); }
