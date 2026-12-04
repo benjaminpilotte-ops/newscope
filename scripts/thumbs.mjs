@@ -8,7 +8,7 @@ import sharp from "sharp";
 
 const P = new URL("../public/", import.meta.url).pathname;
 const OUT = P + "data/thumbs/";
-const W = 320, H = 180, COLS = 8, ROWS = 6, PER = COLS * ROWS, MAX = 480;
+const W = 320, H = 180, COLS = 8, ROWS = 6, PER = COLS * ROWS, MAX = 720;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 NewScopeReader/2.0";
 
 const LOOK = {

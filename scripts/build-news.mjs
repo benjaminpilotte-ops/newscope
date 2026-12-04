@@ -199,12 +199,23 @@ const BIG_STORES = [
   ["McDonald's", "McDonald's Canada", "food"], ["Tim Hortons", "Tim Hortons", "food"], ["Starbucks", "Starbucks", "food"], ["A&W", "A&W Canada", "food"],
   ["Burger King", "Burger King", "food"], ["Subway", "Subway restaurant", "food"], ["Taco Bell", "Taco Bell", "food"], ["Popeyes", "Popeyes", "food"],
   ["KFC", "KFC Canada", "food"], ["Wendy's", "Wendy's", "food"], ["Domino's", "Domino's Pizza", "food"], ["St-Hubert", "St-Hubert", "food"],
+  // so every search option has stories behind it
+  ["", "NHL", "sport"], ["", "Canadiens de Montréal", "sport", "qc"], ["", "Toronto Maple Leafs", "sport", "ca"], ["", "Ottawa Senators", "sport", "ca"],
+  ["", "NBA Raptors", "sport"], ["", "NFL", "sport"], ["", "CFL Alouettes", "sport", "ca"], ["", "MLB Blue Jays", "sport"], ["", "CF Montréal soccer", "sport", "qc"],
+  ["", "Premier League", "sport"], ["", "Formula 1", "sport"], ["", "UFC", "sport"], ["", "tennis", "sport"],
+  ["", "GTA 6", "gaming"], ["", "PlayStation PS5", "gaming"], ["", "Xbox", "gaming"], ["", "Nintendo Switch 2", "gaming"], ["", "Steam PC games", "gaming"], ["", "Fortnite", "gaming"], ["", "Call of Duty", "gaming"],
+  ["", "Apple iPhone", "tech"], ["", "Samsung Galaxy", "tech"], ["", "Google Pixel Android", "tech"], ["", "Nvidia AMD", "tech"], ["", "ChatGPT OpenAI", "tech"], ["", "Microsoft Windows", "tech"],
+  ["", "movie trailer", "movies"], ["", "box office weekend", "movies"], ["", "Netflix new series", "movies"], ["", "Disney+ Marvel", "movies"],
+  ["", "new album release", "music"], ["", "concert tour dates", "music"], ["", "musique québécoise", "music", "qc"], ["", "hip-hop rap new", "music"],
+  ["", "Québec", "canada", "qc"], ["", "Montréal", "canada", "qc"], ["", "Ontario", "canada", "ca"], ["", "Alberta", "canada", "ca"], ["", "British Columbia", "canada", "ca"],
+  ["", "Environment Canada weather warning", "canada", "ca"], ["", "Ottawa federal government", "canada", "ca"],
+  ["", "Toyota", "cars"], ["", "Ford", "cars"], ["", "Tesla", "cars"], ["", "Honda", "cars"], ["", "Infiniti Nissan", "cars"], ["", "car recall Canada", "cars", "ca"], ["", "electric vehicle EV", "cars"],
 ];
 // store news from finance sites is about investing: leave it out
 const MONEY_MORE = /((?<!in |out of |back in )\bstock\b|\bshares?\b(?! (a|the|his|her|their|its|new|photos?|video))|shareholders?|buy rating|sell rating|hold rating|price target|analysts?\b|earnings|quarterly results|market cap|valuation|outperform|underperform|upgrade[sd]? to|downgrade[sd]?|short sellers?|wall street|\bbuy now\?)/i;
 const MONEY_HOSTS = /(^|\.)(finance\.yahoo|marketbeat|fool|zacks|seekingalpha|investing|tipranks|nasdaq|benzinga|simplywall|stocktitan|gurufocus|investorplace|barrons|marketwatch|thestreet|insidermonkey|morningstar|financialpost|theglobeandmail\.com\/investing|ainvest|tradingview|stockstory|247wallst|baystreet|moneysense)\./i;
 function bingUrl(u) { try { const x = new URL(decode(u)); return x.searchParams.get("url") || u; } catch { return u; } }
-const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store"]) => {
+const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store", flag]) => {
   const xml = await get(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&cc=CA&setlang=en-CA`, 15000);
   const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || [];
   const out = [];
@@ -216,7 +227,7 @@ const storeNews = await pool(BIG_STORES, 4, async ([name, q, cat = "store"]) => 
     if (image) image += (image.includes("?") ? "&" : "?") + "w=640&h=360&c=7";
     const source = text(tag(b, ["News:Source"]), 80) || new URL(link).hostname.replace(/^www\./, "");
     out.push({ id: id(link), title, what: text(tag(b, ["description"]), 320), date: dayOf(new Date(when)), iso: new Date(when).toISOString(),
-      source, url: link, image, category: cat, store: name, ca: /\.ca$/.test(new URL(link).hostname), qc: false });
+      source, url: link, image, category: cat, store: name || undefined, ca: flag === "ca" || flag === "qc" || /\.ca$/.test(new URL(link).hostname), qc: flag === "qc" });
   }
   return out.filter((it) => Date.parse(it.iso) >= minTime && !MONEY_RE.test(it.title + " " + it.what) && !MONEY_MORE.test(it.title + " " + it.what) && !MONEY_HOSTS.test(new URL(it.url).hostname + new URL(it.url).pathname)).sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, 4);
 });
@@ -229,8 +240,8 @@ storeNews.forEach((r, k) => {
     seen.add(it.url); seen.add(key); categories[it.category].push(it); storeAdded++;
   }
 });
-for (const c of ["store", "food"]) categories[c].sort((a, b) => b.iso.localeCompare(a.iso));
-console.log(`big stores: ${storeAdded} stories from ${storeNews.filter((r) => Array.isArray(r) && r.length).length}/${BIG_STORES.length} stores`);
+for (const c of Object.keys(categories)) categories[c].sort((a, b) => b.iso.localeCompare(a.iso));
+console.log(`targeted searches: ${storeAdded} stories from ${storeNews.filter((r) => Array.isArray(r) && r.length).length}/${BIG_STORES.length} searches`);
 
 // ---------- 2. reader copies for the top stories (and a photo when the feed had none) ----------
 await fs.rm(OUT, { recursive: true, force: true });

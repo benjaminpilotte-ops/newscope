@@ -165,6 +165,7 @@
   .sortbar{display:flex;gap:8px;flex-wrap:wrap}
   .sortbar button{padding:8px 14px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
   .sortbar button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .refine{margin:12px 0 0;color:var(--soft);font-size:.92rem}
   .fixnote{margin:0 0 12px;color:var(--soft)} .fixnote b{color:var(--ink)}
   .item mark{background:rgba(255,179,92,.28);color:inherit;border-radius:3px;padding:0 .08em;box-shadow:0 1px 0 var(--accent)}
   .notice .sugg{font-weight:400;color:var(--soft);margin:14px 0 0}
@@ -390,6 +391,18 @@
     {k:"store",    for:"store",  label:"Store",    v:[["","Any store"],["amazon","Amazon"],["walmart","Walmart"],["costco","Costco"],["bestbuy","Best Buy"],["canadiantire","Canadian Tire"],["ikea","IKEA"],["homedepot","Home Depot"],["rona","RONA / Réno-Dépôt"],["loblaw","Loblaws / Provigo / Maxi / No Frills"],["metro","Metro / Super C"],["iga","IGA / Sobeys"],["shoppers","Shoppers Drug Mart / Pharmaprix"],["jeancoutu","Jean Coutu"],["dollarama","Dollarama"],["gianttiger","Giant Tiger"],["winners","Winners / HomeSense"],["simons","Simons"],["sportchek","Sport Chek / Sports Experts"],["staples","Staples / Bureau en Gros"],["apple","Apple Store"],["nike","Nike"],["lululemon","Lululemon"],["sephora","Sephora"],["lego","LEGO"],["target","Target"],["gamestop","GameStop / EB Games"],["shein","Shein"],["temu","Temu"],["furniture","Leon's / The Brick / Structube"],["toysrus","Toys R Us"]]},
     {k:"stype",    for:"store",  label:"What",     v:[["","Everything"],["deals","Sales & deals"],["drops","New products & drops"],["openings","Openings & closings"],["recalls","Recalls"],["prices","Price changes"]]},
     {k:"product",  for:"store",  label:"Products", v:[["","Any product"],["electronics","Electronics"],["clothing","Clothing & shoes"],["home","Home & furniture"],["beauty","Beauty"],["toys","Toys & games"],["grocery","Groceries"],["outdoor","Sports & outdoor"]]},
+    {k:"chain",    for:"food",   label:"Chain",    v:[["","Any chain"],["mcdonalds","McDonald's"],["timhortons","Tim Hortons"],["starbucks","Starbucks"],["aw","A&W"],["burgerking","Burger King"],["subway","Subway"],["tacobell","Taco Bell"],["popeyes","Popeyes"],["kfc","KFC"],["wendys","Wendy's"],["dominos","Domino's"],["sthubert","St-Hubert"],["chickfila","Chick-fil-A"],["fiveguys","Five Guys"],["pizzahut","Pizza Hut"],["chipotle","Chipotle"]]},
+    {k:"ftype",    for:"food",   label:"What",     v:[["","Everything"],["menu","New menu items"],["limited","Limited time"],["deals","Deals & promos"],["openings","Openings & closings"],["prices","Price changes"],["recalls","Recalls"]]},
+    {k:"tbrand",   for:"tech",   label:"Brand",    v:[["","Any brand"],["apple","Apple"],["samsung","Samsung"],["google","Google / Pixel"],["microsoft","Microsoft / Windows"],["meta","Meta"],["amazon","Amazon / Alexa"],["nvidia","Nvidia / AMD / Intel"],["sony","Sony"],["openai","OpenAI / ChatGPT"],["tesla","Tesla / SpaceX"]]},
+    {k:"ttype",    for:"tech",   label:"What",     v:[["","Everything"],["phones","Phones"],["computers","Laptops & PCs"],["ai","AI"],["apps","Apps & software"],["gadgets","Gadgets & wearables"],["tvaudio","TVs & audio"],["deals","Deals"],["security","Security & privacy"]]},
+    {k:"mtype",    for:"movies", label:"What",     v:[["","Everything"],["trailers","Trailers"],["releases","Release dates"],["boxoffice","Box office"],["reviews","Reviews"],["casting","Casting & sequels"],["awards","Awards"]]},
+    {k:"mplat",    for:"movies", label:"Where",    v:[["","Anywhere"],["theatres","In theatres"],["netflix","Netflix"],["disney","Disney+"],["prime","Prime Video"],["max","HBO / Max"],["apple","Apple TV+"],["crave","Crave"],["paramount","Paramount+"]]},
+    {k:"mutype",   for:"music",  label:"What",     v:[["","Everything"],["albums","New albums"],["singles","New songs"],["videos","Music videos"],["tours","Tours & concerts"],["awards","Awards"],["charts","Charts"]]},
+    {k:"mugenre",  for:"music",  label:"Style",    v:[["","Any style"],["hiphop","Hip-hop / Rap"],["pop","Pop"],["rock","Rock / Metal"],["country","Country"],["electronic","Electronic"],["rnb","R&B"],["kpop","K-pop"],["latin","Latin"],["quebec","Québec / French"]]},
+    {k:"league",   for:"sport",  label:"League",   v:[["","Any sport"],["nhl","NHL / Hockey"],["nba","NBA / Basketball"],["nfl","NFL"],["cfl","CFL"],["mlb","MLB / Baseball"],["soccer","Soccer"],["f1","F1 / Racing"],["ufc","UFC / Boxing"],["tennis","Tennis"],["golf","Golf"]]},
+    {k:"sptype",   for:"sport",  label:"What",     v:[["","Everything"],["scores","Scores & results"],["trades","Trades & signings"],["injuries","Injuries"],["playoffs","Standings & playoffs"],["highlights","Highlights"]]},
+    {k:"prov",     for:"canada", label:"Province", v:[["","All of Canada"],["qc","Québec"],["on","Ontario"],["bc","British Columbia"],["ab","Alberta"],["prairies","Manitoba / Saskatchewan"],["atlantic","Atlantic"],["north","The North"]]},
+    {k:"ctopic",   for:"canada", label:"Topic",    v:[["","Everything"],["politics","Politics"],["weather","Weather"],["crime","Crime & police"],["health","Health"],["housing","Housing"],["jobs","Jobs & economy"],["roads","Roads & transit"],["school","Schools"],["environment","Environment"]]},
     {k:"carbrand", for:"cars",   label:"Brand",    v:[["","Any brand"],["toyota","Toyota"],["honda","Honda"],["ford","Ford"],["chevrolet","Chevrolet / GM"],["tesla","Tesla"],["hyundai","Hyundai"],["kia","Kia"],["nissan","Nissan"],["infiniti","Infiniti"],["subaru","Subaru"],["mazda","Mazda"],["bmw","BMW"],["mercedes","Mercedes-Benz"],["audi","Audi"],["porsche","Porsche"],["ferrari","Ferrari"],["volkswagen","Volkswagen"]]},
     {k:"ctype",    for:"cars",   label:"What",     v:[["","Everything"],["models","New models"],["recalls","Recalls"],["ev","Electric & hybrid"],["deals","Prices & deals"],["racing","Motorsport"],["reviews","Reviews"],["mods","Mods & car culture"]]}
   ];
@@ -479,6 +492,18 @@
     store:{amazon:"amazon|prime day",walmart:"walmart",costco:"costco",bestbuy:"best buy|bestbuy",canadiantire:"canadian tire",ikea:"ikea",homedepot:"home depot",rona:"\\brona\\b|r[eé]no-d[eé]p[oô]t",loblaw:"loblaw|provigo|\\bmaxi\\b|no frills|superstore",metro:"metro inc|[eé]picerie|\\bmetro\\b.*(grocer|[eé]picerie|store|magasin)|super c|food basics",iga:"\\biga\\b|sobeys|safeway|freshco",shoppers:"shoppers drug mart|pharmaprix",jeancoutu:"jean coutu",dollarama:"dollarama",gianttiger:"giant tiger",winners:"winners|homesense|marshalls|tj maxx",simons:"\\bsimons\\b",sportchek:"sport chek|sports experts|atmosphere",staples:"staples|bureau en gros",apple:"apple",nike:"nike|jordan",lululemon:"lululemon",sephora:"sephora",lego:"lego",target:"target",gamestop:"gamestop|eb games",shein:"shein",temu:"temu",furniture:"leon's|leons|the brick|structube",toysrus:"toys.{0,3}r.{0,3}us"},
     stype:{deals:"deal|sale|% off|discount|clearance|black friday|cyber monday|boxing day",drops:"new|launch|drop|release|collab|collection",openings:"open|opening|closing|closes|locations",recalls:"recall",prices:"price|prices|cost|cheaper|increase"},
     product:{electronics:"tv|laptop|headphones|airpods|ipad|iphone|camera|monitor|tablet|console|speaker|electronics",clothing:"shoe|sneaker|jacket|hoodie|clothing|apparel|dress|jeans|boots",home:"home|furniture|kitchen|vacuum|bed|sofa|mattress|appliance",beauty:"beauty|makeup|skincare|fragrance|perfume",toys:"toy|toys|lego|kids",grocery:"grocery|food|snack|coffee",outdoor:"outdoor|camping|bike|ski|fitness"},
+    chain:{mcdonalds:"mcdonald|big mac|mcflurry",timhortons:"tim hortons|timbits|tims",starbucks:"starbucks",aw:"a&w|a & w",burgerking:"burger king|whopper",subway:"subway",tacobell:"taco bell",popeyes:"popeyes",kfc:"kfc|kentucky fried",wendys:"wendy",dominos:"domino",sthubert:"st-hubert|st hubert|saint-hubert",chickfila:"chick-fil-a",fiveguys:"five guys",pizzahut:"pizza hut",chipotle:"chipotle"},
+    ftype:{menu:"menu|new item|launch|debut|introduc|flavou?r|burger|sandwich|drink|dessert|returns|is back",limited:"limited|for a limited time|seasonal|holiday|returns|is back",deals:"deal|promo|coupon|free|discount|bogo|% off|offer",openings:"open|opening|closing|closes|locations|restaurant",prices:"price|prices|cost|cheaper|increase|value",recalls:"recall|rappel"},
+    tbrand:{apple:"apple|iphone|ipad|mac|airpods|vision pro|ios",samsung:"samsung|galaxy",google:"google|pixel|android|gemini",microsoft:"microsoft|windows|copilot|surface",meta:"meta|facebook|instagram|whatsapp|quest",amazon:"amazon|alexa|kindle|echo",nvidia:"nvidia|amd|intel|ryzen|geforce|radeon",sony:"sony",openai:"openai|chatgpt|gpt",tesla:"tesla|spacex|starlink|musk"},
+    ttype:{phones:"phone|iphone|galaxy|pixel|smartphone",computers:"laptop|pc\\b|macbook|computer|chromebook|desktop|cpu|gpu",ai:"\\bai\\b|artificial intelligence|chatgpt|gemini|copilot|openai|llm",apps:"app\\b|apps|update|software|ios|android|windows",gadgets:"watch|wearable|headphone|earbuds|airpods|ring|glasses|tablet|ipad|gadget",tvaudio:"\\btv\\b|television|oled|speaker|soundbar|audio|headphone",deals:"deal|sale|% off|discount|price drop|black friday|cyber monday",security:"security|hack|breach|privacy|scam|malware|vulnerab"},
+    mtype:{trailers:"trailer|teaser|first look",releases:"release date|coming|premiere|arrives|out now|in theaters|in theatres|streaming",boxoffice:"box office|opening weekend|grosses",reviews:"review|critics",casting:"cast|casting|sequel|joins|reboot|spinoff",awards:"award|oscar|golden globe|emmy|nominat"},
+    mplat:{theatres:"theater|theatre|cinema|box office|imax",netflix:"netflix",disney:"disney\\+|disney plus|marvel|star wars|pixar",prime:"prime video|amazon",max:"\\bhbo\\b|\\bmax\\b",apple:"apple tv",crave:"crave",paramount:"paramount"},
+    mutype:{albums:"album|\\blp\\b|\\bep\\b|record",singles:"single|new song|track|listen",videos:"video|visual",tours:"tour|concert|festival|live|show|dates",awards:"award|grammy|juno|nominat|amas|vmas",charts:"chart|billboard|hot 100|number one|no\\. 1|streams"},
+    mugenre:{hiphop:"hip-hop|hip hop|rap|rapper|drake|kendrick",pop:"\\bpop\\b|taylor swift|sabrina|olivia|ariana|billie",rock:"rock|metal|punk|band|guitar",country:"country|nashville",electronic:"electronic|edm|\\bdj\\b|house|techno",rnb:"r&b|rnb|soul",kpop:"k-pop|kpop|bts|blackpink",latin:"latin|reggaeton|bad bunny",quebec:"qu[eé]bec|chanson|francophone|adisq|montr[eé]al"},
+    league:{nhl:"nhl|lnh|hockey|canadiens|maple leafs|oilers|senators|jets|flames|canucks",nba:"nba|basketball|raptors",nfl:"nfl|super bowl|quarterback",cfl:"cfl|alouettes|grey cup",mlb:"mlb|baseball|blue jays|world series",soccer:"soccer|mls|premier league|fifa|world cup|champions league|cf montr[eé]al",f1:"f1|formula 1|formule 1|grand prix|nascar|indycar",ufc:"ufc|mma|boxing|boxe",tennis:"tennis|atp|wta",golf:"golf|pga"},
+    sptype:{scores:"beat|defeat|win|wins|loss|score|final|vs\\.?|victoire|d[eé]faite",trades:"trade|sign|signs|contract|free agent|acquire|deal",injuries:"injur|bless|out for|day-to-day|ir\\b",playoffs:"playoff|standings|series|clinch|seed|finals",highlights:"highlights|watch|video|goal|dunk|touchdown"},
+    prov:{qc:"qu[eé]bec|montr[eé]al|laval|gatineau|sherbrooke|trois-rivi[eè]res|saguenay|l[eé]vis|longueuil",on:"ontario|toronto|ottawa|hamilton|mississauga|london, ont|windsor|sudbury",bc:"british columbia|b\\.c\\.|vancouver|victoria|surrey|kelowna",ab:"alberta|calgary|edmonton",prairies:"manitoba|winnipeg|saskatchewan|regina|saskatoon",atlantic:"nova scotia|halifax|new brunswick|moncton|newfoundland|labrador|p\\.e\\.i\\.|prince edward island|sheshatshiu|n\\.l\\.",north:"yukon|nunavut|northwest territories|iqaluit|whitehorse|yellowknife"},
+    ctopic:{politics:"carney|poilievre|parliament|minister|election|government|gouvernement|premier|legault|mp\\b|ndp|liberal|conservative|bloc",weather:"weather|storm|snow|neige|temp[eê]te|rain|cold|heat|environment canada|m[eé]t[eé]o|freezing",crime:"police|rcmp|grc|spvm|arrest|charged|court|murder|shooting|crime|sq\\b",health:"health|hospital|h[oô]pital|doctor|nurse|vaccine|flu|virus|sant[eé]",housing:"housing|rent|logement|loyer|home prices|mortgage|homeless",jobs:"job|unemployment|ch[oô]mage|layoff|economy|[eé]conomie|wage|strike|gr[eè]ve|union|tariff",roads:"road|highway|transit|stm|bus|train|via rail|bridge|pont|traffic|airport",school:"school|[eé]cole|teacher|university|college|student",environment:"climate|environment|wildfire|flood|pollution|emissions"},
     carbrand:{toyota:"toyota|lexus",honda:"honda|acura",ford:"ford|mustang|f-150|bronco",chevrolet:"chevrolet|chevy|gmc|cadillac|corvette|general motors|\\bgm\\b",tesla:"tesla|cybertruck",hyundai:"hyundai|genesis|ioniq",kia:"kia",nissan:"nissan",infiniti:"infiniti",subaru:"subaru",mazda:"mazda|miata",bmw:"bmw|mini cooper",mercedes:"mercedes|amg|benz",audi:"audi",porsche:"porsche",ferrari:"ferrari",volkswagen:"volkswagen|\\bvw\\b|gti"},
     ctype:{models:"new|reveal|debut|unveil|first look|202[6-8]",recalls:"recall",ev:"\\bev\\b|evs|electric|hybrid|battery|charging|plug-in",deals:"price|deal|lease|msrp|cheaper|cost",racing:"f1|formula 1|nascar|indycar|le mans|rally|race|motorsport|grand prix",reviews:"review|tested|driven|first drive|test drive",mods:"mod|tuned|tuning|custom|build|drift|jdm|car culture|car show"},
     where:{canada:"canada|canadian|ontario|quebec|québec|toronto|montreal|montréal|vancouver|alberta|calgary|edmonton|ottawa|manitoba|saskatchewan|nova scotia|british columbia",quebec:"quebec|québec|montreal|montréal|laval|gatineau|sherbrooke|trois-rivières|saguenay",usa:"u\\.s\\.|united states|american|washington|california|new york|texas|florida|nfl|nba|mlb",europe:"europe|european|\\beu\\b|\\buk\\b|britain|british|london|france|paris|germany|berlin|italy|spain|premier league"}
@@ -500,7 +525,7 @@
    "food restaurant burger menu bouffe","store shop magasin retailer","phone smartphone iphone android cellulaire cell","ev electric electrique","sale deal solde rabais discount",
    "price prix cost","recall rappel","weather meteo storm snow neige tempete","election vote","christmas noel holiday","trailer bande-annonce teaser","playstation ps5","f1 formula",
    "montreal mtl","canada canadian canadienne","government gouvernement","police sq spvm rcmp grc","fire incendie feu","hospital hopital health sante","school ecole",
-   "job emploi layoff","basketball nba","baseball mlb","nfl superbowl","console xbox nintendo"].forEach(function(g){
+   "job emploi layoff","basketball nba","baseball mlb","nfl superbowl","console xbox nintendo playstation ps5 ps4 switch"].forEach(function(g){
     var w = g.split(" ").map(stem); w.forEach(function(a){ SYN[a] = (SYN[a] || []).concat(w.filter(function(b){ return b !== a; })); });
   });
   var STOP = /^(the|a|an|and|or|of|in|on|at|by|for|to|from|with|about|new|newest|latest|news|what|whats|is|are|was|be|this|that|these|those|it|its|my|me|i|you|show|find|get|give|any|all|some|more|most|big|biggest|top|right|now|thing|things|everything|stuff|item|items|story|stories|update|le|la|les|l|de|des|du|d|et|ou|un|une|en|au|aux|sur|pour|avec|dans|quoi|nouveau|nouveaux|nouvelle|nouvelles|dernier|derniere|derniers)$/;
@@ -522,13 +547,19 @@
     return p1[b.length];
   }
   // every story we have: the newest news plus the saved daily pages
-  var POOL = null, VOCAB = null;
+  var POOL = null, VOCAB = null, DF = {}, LOWER = {};
+  var TOPICS = "trailer review release launch leak update patch dlc remaster remake sequel season deal sale price recall menu tour album single concert trade injury playoff final record electric hybrid reveal preview beta demo console pc ps5 xbox switch".split(" ").map(stem);
+  var ROMAN = { 2:"ii", 3:"iii", 4:"iv", 5:"v", 6:"vi", 7:"vii", 8:"viii", 9:"ix", 10:"x" };
+  // "gta 6", "switch 2", "iphone 18": the name and its number must appear together (also "gta6", "gta vi")
+  var PHRASES = ["best buy","canadian tire","home depot","tim hortons","burger king","taco bell","giant tiger","jean coutu","no frills","super c","eb games","five guys","pizza hut","sport chek","sports experts","bureau en gros","shoppers drug mart","dollar tree","toys r us","the brick","apple tv","prime video","game pass","call of duty","red dead","elder scrolls","final fantasy","mario kart","maple leafs","blue jays","golden knights","grey cup","super bowl","world cup","formula 1","grand prix","black friday","cyber monday","boxing day","box office","taylor swift","bad bunny","new york","los angeles","quebec city","st-hubert"];
+  function compoundAt(x, p){ if (x.phrase) return p.txt.indexOf(" " + x.raw + " ") >= 0 ? 2 : 0; if (!x.num) return 0; var re = new RegExp(" " + x.raw + " ?(" + x.num + (ROMAN[x.num] ? "|" + ROMAN[x.num] : "") + ") "); return re.test(p.txt) ? 2 : 0; }
   function storyText(it){ var r = window.__NS && window.__NS.read && window.__NS.read[it.id]; return r ? r.blocks.filter(function(b){ return b.t === "p"; }).slice(0, 8).map(function(b){ return b.text; }).join(" ") : ""; }
   function indexItem(it){
     if (it._ix) return it._ix;
     var t = toks(it.title), w = toks(it.what), b = toks(it.source + " " + (it.store || "") + " " + storyText(it));
     function pack(list){ var s = {}; list.forEach(function(x){ s[stem(x)] = 1; }); return { set:s, raw:list }; }
-    return (it._ix = { t:pack(t), w:pack(w), b:pack(b) });
+    var o = { t:pack(t), w:pack(w), b:pack(b) }; o.t.txt = " " + t.join(" ") + " "; o.w.txt = " " + w.join(" ") + " "; o.b.txt = " " + b.join(" ") + " ";
+    return (it._ix = o);
   }
   function buildPool(){
     if (POOL) return POOL;
@@ -536,7 +567,9 @@
     function add(it){ if (!it || !it.url || seen[it.url]) return; seen[it.url] = 1; all.push(it); }
     var cats = (NEWS && NEWS.categories) || {}; Object.keys(cats).forEach(function(k){ cats[k].forEach(add); });
     var days = window.__NS && window.__NS.days; if (days) Object.keys(days).forEach(function(d){ (days[d].items || []).forEach(add); });
-    all.forEach(function(it){ var ix = indexItem(it); [ix.t, ix.w, ix.b].forEach(function(p){ p.raw.forEach(function(x){ var s = stem(x); if (s.length < 3 || /^\d+$/.test(s)) return; var v = VOCAB[s] || (VOCAB[s] = { n:0, form:x }); v.n++; }); }); });
+    DF = {}; LOWER = {};
+    all.forEach(function(it){ (it.title + " " + it.what).replace(/(^|[^\p{L}])(\p{Ll}[\p{L}'’-]*)/gu, function(m, a, w){ LOWER[stem(norm(w))] = 1; return m; }); });
+    all.forEach(function(it){ var ix = indexItem(it), once = {}; [ix.t, ix.w, ix.b].forEach(function(p){ p.raw.forEach(function(x){ var s = stem(x); if (!once[s]) { once[s] = 1; DF[s] = (DF[s] || 0) + 1; } if (s.length < 3 || /^\d+$/.test(s)) return; var v = VOCAB[s] || (VOCAB[s] = { n:0, form:x }); v.n++; }); }); });
     return (POOL = all);
   }
   function known(w){ if (VOCAB[w] || SYN[w] || NAMES.indexOf(w) >= 0) return true; if (w.length < 4) return false; for (var k in VOCAB) if (k.indexOf(w) === 0) return true; return false; }
@@ -575,17 +608,29 @@
     var since = "", until = "";
     if (when === "yesterday") { since = until = localDay(Date.now() - 864e5); }
     else if (when) since = localDay(Date.now() - ({ today:0, week:6, month:30 }[when] || 0) * 864e5);
-    var tests = Object.keys(opts).filter(function(k){ return k !== "when" && KW[k] && KW[k][opts[k]]; }).map(function(k){ return { k:k, v:opts[k], re:new RegExp(KW[k][opts[k]], "i") }; });
+    var tests = Object.keys(opts).filter(function(k){ return k !== "when" && KW[k] && KW[k][opts[k]]; }).map(function(k){ return { k:k, v:opts[k], re:new RegExp("(?:^|[^\\p{L}\\p{N}])(?:" + KW[k][opts[k]] + ")", "iu") }; });
     var fixed = [], words = [];
     q = q.split(/\s+/).map(function(w){ return JOINED[w] || w; }).join(" ").replace(/\bcanadien(ne)? tire\b/g, "canadian tire").replace(/\bmac ?donald/g, "mcdonald").replace(/\bmc donald/g, "mcdonald");
+    q = q.replace(/\b([a-z]{3,})(\d{1,2})\b/g, function(m, a, d){ return VOCAB[m] ? m : a + " " + d; });
+    // known multi-word names ("best buy", "tim hortons") are searched as one name
+    PHRASES.forEach(function(ph){ var n = toks(ph).join(" "), re = new RegExp("(^| )" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "( |$)"); if (re.test(" " + toks(q).join(" ") + " ")) { words.push({ s:n, raw:n, phrase:true, rare:true }); q = toks(q).join(" ").replace(re, " "); } });
+    var ROMAN_N = { ii:2, iii:3, iv:4, v:5, vi:6, vii:7, viii:8, ix:9, x:10 };
     toks(q).filter(function(w){ return !STOP.test(w); }).forEach(function(w){
+      var prev = words[words.length - 1];
+      if (ROMAN_N[w] && prev && !prev.num && !prev.phrase && /^[a-z]{2,}$/.test(prev.raw)) w = String(ROMAN_N[w]);
+      if (/^\d{1,2}$/.test(w) && prev && !prev.num && !prev.phrase && /^[a-z]/.test(prev.raw)) { prev.num = w; prev.rare = true; return; }
       var s = stem(w);
-      if (!known(s)) { var f = fixWord(s); if (f) { fixed.push([w, VOCAB[f] ? VOCAB[f].form : f]); s = f; } }
+      if (!/^\d/.test(s) && !known(s)) { var f = fixWord(s); if (f) { fixed.push([w, VOCAB[f] ? VOCAB[f].form : f]); s = f; w = VOCAB[f] ? VOCAB[f].form : f; } }
       if (!words.some(function(x){ return x.s === s; })) words.push({ s:s, raw:w });
     });
+    // what the search is about: rare words (names, titles) must all be in a story; common words
+    // (console, price, new...) only help the ranking
+    var N = Math.max(1, POOL.length);
+    words.forEach(function(x){ if (x.phrase) return; var alts = [x.s].concat(SYN[x.s] || []), df = 0; alts.forEach(function(a){ df += DF[a] || 0; }); x.df = df; if (df / N < .05) x.rare = true; });
+    var rare = words.filter(function(x){ return x.rare; });
     var CATW = { gaming:"game gaming jeu videogame", food:"food restaurant menu burger", store:"store shop sale deal magasin", tech:"tech phone iphone android ai", movies:"movie film tv show series", music:"music song album concert", sport:"sport hockey nhl nba nfl soccer mlb", cars:"car auto voiture vehicle ev", canada:"canada quebec ottawa montreal toronto" }, catWords = {};
     Object.keys(CATW).forEach(function(c){ var l = CATW[c].split(" ").map(stem); if (words.some(function(x){ return l.indexOf(x.s) >= 0; })) catWords[c] = 1; });
-    var phrase = words.map(function(x){ return x.raw; }).join(" "), n = words.length, need = n <= 2 ? n : Math.ceil(n * .67);
+    var phrase = words.map(function(x){ return x.raw + (x.num ? " " + x.num : ""); }).join(" "), n = words.length, need = n <= 2 ? n : Math.ceil(n * .67);
     var out = [], close = [], now = Date.now();
     pool.forEach(function(it){
       if (since && it.date < since) return;
@@ -596,22 +641,38 @@
         if (t.k === "where" && ((t.v === "canada" && it.ca) || (t.v === "quebec" && it.qc))) continue;
         if (!t.re.test(hay)) return;
       }
-      var ix = indexItem(it), score = 0, got = 0, hits = {};
+      var ix = indexItem(it), score = 0, got = 0, gotRare = 0, hits = {};
       words.forEach(function(x){
-        var alts = [x.s].concat(SYN[x.s] || []);
-        var a = wordScore(alts, x.raw, ix.t) * 4, b = wordScore(alts, x.raw, ix.w) * 2, c = wordScore(alts, x.raw, ix.b);
-        var s = Math.max(a, b, c); if (s) { got++; score += s; alts.forEach(function(k){ hits[k] = 1; }); hits["^" + x.raw] = 1; }
+        var alts = [x.s].concat(SYN[x.s] || []), a, b, c;
+        if (x.num || x.phrase) { a = compoundAt(x, ix.t) * 4; b = compoundAt(x, ix.w) * 2; c = compoundAt(x, ix.b); }
+        else { a = wordScore(alts, x.raw, ix.t) * 4; b = wordScore(alts, x.raw, ix.w) * 2; c = wordScore(alts, x.raw, ix.b); }
+        var s = Math.max(a, b, c);
+        if (s) { got++; if (x.rare) gotRare++; score += s * (x.rare ? 2 : 1); alts.forEach(function(k){ hits[k] = 1; }); hits["^" + x.raw] = 1; if (x.num) { hits[x.num] = 1; if (ROMAN[x.num]) hits[ROMAN[x.num]] = 1; } if (x.phrase) toks(x.raw).forEach(function(k){ hits[stem(k)] = 1; }); }
       });
       if (n > 1 && norm(it.title).indexOf(phrase) >= 0) score += 8;
       if (catWords[it.category]) score += 5;
       var age = (now - new Date(it.iso || it.date)) / 864e5;
       score += age < 1 ? 3 : age < 2 ? 2 : age < 4 ? 1 : 0;
       var row = { it:it, score:score + got * 10, hits:hits, iso:it.iso || it.date };
-      if (got >= need) out.push(row); else if (n > 1 && got >= 1) close.push(row);
+      var ok = rare.length ? gotRare === rare.length : got >= need;
+      if (ok) out.push(row); else if (n > 1 && (rare.length ? gotRare >= 1 : got >= 1)) close.push(row);
     });
     var byScore = function(a, b){ return b.score - a.score || (b.iso > a.iso ? 1 : -1); };
     out.sort(n ? byScore : function(a, b){ return b.iso > a.iso ? 1 : -1; }); close.sort(byScore);
-    return { items:out, close:close.slice(0, 6), fixed:fixed, words:words, when:when };
+    return { items:out, close:close.slice(0, 6), fixed:fixed, words:words, when:when, refine: refineWords(out, words) };
+  }
+  // "narrow it down": words that come up in several of the results (and aren't already searched)
+  function refineWords(rows, words){
+    if (rows.length < 5) return [];
+    var N = Math.max(1, POOL.length), have = {}, count = {}, form = {};
+    words.forEach(function(x){ have[x.s] = 1; (SYN[x.s] || []).forEach(function(a){ have[a] = 1; }); });
+    rows.slice(0, 40).forEach(function(r){
+      var seen = {};
+      toks(r.it.title).forEach(function(t){ var k = stem(t); if (seen[k] || have[k] || STOP.test(t) || t.length < 3 || /^\d+$/.test(t) || MONEY_RE.test(t)) return; seen[k] = 1; count[k] = (count[k] || 0) + 1; form[k] = form[k] || t; });
+    });
+    var lim = Math.min(rows.length, 40);
+    return Object.keys(count).filter(function(k){ return count[k] >= 2 && count[k] < lim * .8 && (DF[k] || 0) / N < .12 && (!LOWER[k] || TOPICS.indexOf(k) >= 0) && !/^(cyber|monday|black|friday|december|november|canada|best)$/.test(k) && !/^(says|said|will|could|would|after|year|first|more|best|look|just|here|what|your|with|from|about|into|over|than|that|this|they|their|have|has|been|just|when|where|which|while|week|today|how|why|who|get|gets|got|can|now|out|off|its)$/.test(k); })
+      .sort(function(a, b){ return count[b] - count[a]; }).slice(0, 6).map(function(k){ return form[k]; });
   }
   // what people are talking about: names that show up in many of the last two days' titles
   function trending(cat, max){
@@ -689,7 +750,8 @@
     manifesto(text && r.words.length ? total + (total === 1 ? " story" : " stories") + " about “" + text + "”" : "The newest in " + (cat === "all" ? "everything" : LABEL[cat].toLowerCase()) + (r.when ? " " + WHEN_LABEL[r.when] : " right now"));
     var bar = '<li class="rbar">' + head + '<div class="sortbar mono" role="group" aria-label="Order">' +
       (r.words.length ? '<button type="button" data-sort="best" aria-pressed="' + (RES.sort === "best") + '">Best match</button>' : '') +
-      '<button type="button" data-sort="new" aria-pressed="' + (RES.sort === "new") + '">Newest first</button></div></li>';
+      '<button type="button" data-sort="new" aria-pressed="' + (RES.sort === "new") + '">Newest first</button></div>' +
+      (r.refine && r.refine.length && !RES.closeOnly ? '<p class="refine">Narrow it down: ' + r.refine.map(function(w){ return '<button type="button" class="qchip" data-add="' + esc(w) + '">+ ' + esc(w) + '</button>'; }).join("") + '</p>' : '') + '</li>';
     HITS = {}; list.forEach(function(x){ HITS[x.it.url] = x.hits; });
     var items = list.slice(0, RES.shown).map(function(x){ return x.it; });
     grid.innerHTML = bar + cardsHTML(items) + (total > RES.shown ? '<li class="more"><button type="button" class="retry mono" data-more>Show ' + Math.min(12, total - RES.shown) + ' more (' + (total - RES.shown) + ' left)</button></li>' : "");
@@ -702,6 +764,7 @@
   });
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest(".qchip"); if (!b) return;
+    if (b.hasAttribute("data-add")) { q.value = (RES && RES.text ? RES.text + " " : q.value + " ") + b.getAttribute("data-add"); form.requestSubmit(); return; }
     if (b.hasAttribute("data-all")) { var all = document.querySelector('input[name=cat][value=all]'); if (all) { all.checked = true; useCategory("all"); } }
     else q.value = b.getAttribute("data-q");
     form.requestSubmit();
@@ -1480,18 +1543,19 @@ function simonCarInit(){
   // tyre smoke: billows from behind the rear tyre, trails back and rises
   var smokeTex = (function(){ var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d");
     for (var i = 0; i < 9; i++){ var px = 64 + (Math.random() - .5) * 46, py = 64 + (Math.random() - .5) * 46, r = 22 + Math.random() * 20;
-      var g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, "rgba(236,232,226,.6)"); g.addColorStop(1, "rgba(236,232,226,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+      var g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, "rgba(128,120,112,.62)"); g.addColorStop(1, "rgba(128,120,112,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
     var m = x.createRadialGradient(64, 64, 30, 64, 64, 64); x.globalCompositeOperation = "destination-in"; m.addColorStop(0, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = m; x.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c); })();
   var puffs = [], tmp = new THREE.Vector3(), REAR_L = local(REAR[0], REAR[1]);
-  for (var i = 0; i < 160; i++){ var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:smokeTex, transparent:true, opacity:0, depthWrite:false, depthTest:false }));
+  for (var i = 0; i < 300; i++){ var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:smokeTex, transparent:true, opacity:0, depthWrite:false, depthTest:false }));
     sp.visible = false; sp.renderOrder = 4; scene.add(sp); puffs.push({ s:sp, life:0 }); }
-  function puff(power){
+  function puff(power, from){
+    from = from || REAR_L;
     for (var i = 0; i < puffs.length; i++){ var p = puffs[i]; if (p.life > 0) continue;
-      tmp.set(REAR_L.x - (.05 + Math.random() * .45), REAR_L.y + .02 + Math.random() * .1, .05 + Math.random() * .25); car.localToWorld(tmp);
+      tmp.set(from.x - (.05 + Math.random() * .45), from.y + .02 + Math.random() * .1, .05 + Math.random() * .25); car.localToWorld(tmp);
       p.s.position.copy(tmp); p.max = p.life = 1.4 + Math.random() * 1.4;
       p.vx = -(.05 + Math.random() * .45) * power; p.vy = .06 + Math.random() * .2; p.vz = (Math.random() - .3) * .3;
-      p.size = .34 + Math.random() * .4; p.peak = (.14 + Math.random() * .12) * Math.min(1, power + .3); p.rot = (Math.random() - .5) * 1.2;
+      p.size = .4 + Math.random() * .5; p.peak = (.22 + Math.random() * .16) * Math.min(1, power + .3); p.rot = (Math.random() - .5) * 1.2;
       p.s.material.rotation = Math.random() * 6.28; p.s.visible = true; return; } }
   function smoke(dt){ var any = false;
     for (var i = 0; i < puffs.length; i++){ var p = puffs[i]; if (p.life <= 0) continue; any = true;
@@ -1500,9 +1564,27 @@ function simonCarInit(){
       p.s.material.rotation += p.rot * dt; p.s.scale.setScalar(p.size * (1 + a * 4.2)); p.s.material.opacity = p.peak * Math.min(1, a * 7) * Math.pow(1 - a, 1.4); }
     return any; }
 
+  // skid marks: dark rubber the tyres leave on the bar while the car slides; they fade away
+  var FRONT_L = local(FRONT[0], FRONT[1]);
+  var skidTex = (function(){ var c = document.createElement("canvas"); c.width = 64; c.height = 16; var x = c.getContext("2d");
+    var g = x.createRadialGradient(32, 8, 0, 32, 8, 30); g.addColorStop(0, "rgba(22,18,16,.95)"); g.addColorStop(1, "rgba(22,18,16,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 16); return new THREE.CanvasTexture(c); })();
+  var skids = [], skidI = 0;
+  for (var j = 0; j < 260; j++){ var ks = new THREE.Sprite(new THREE.SpriteMaterial({ map:skidTex, transparent:true, opacity:0, depthWrite:false, depthTest:false }));
+    ks.visible = false; ks.renderOrder = 1; scene.add(ks); skids.push({ s:ks, life:0 }); }
+  function skid(lp, power){ var k = skids[skidI++ % skids.length]; tmp.copy(lp); car.localToWorld(tmp);
+    k.s.position.copy(tmp); k.s.scale.set(.34, .05, 1); k.max = k.life = 5.5; k.peak = .5 * power; k.s.visible = true; }
+  function skidsFade(dt){ var any = false;
+    for (var i = 0; i < skids.length; i++){ var k = skids[i]; if (k.life <= 0) continue; any = true; k.life -= dt;
+      if (k.life <= 0){ k.s.visible = false; continue; } k.s.material.opacity = k.peak * Math.min(1, k.life / 2.5); }
+    return any; }
+  // motion blur: faint copies of the car trailing behind it while it's fast
+  var ghostMats = [];
+  [1, 2, 3, 4].forEach(function(i){ var m = new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false });
+    var g = new THREE.Mesh(paint.geometry, m); g.position.copy(paint.position); g.renderOrder = -2; body.add(g); ghostMats.push({ m:m, g:g, i:i }); });
+
   new THREE.TextureLoader().load("simon/car34.webp", function(t){
     t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
-    uni.uMap.value = t; start(); });
+    uni.uMap.value = t; ghostMats.forEach(function(o){ o.m.map = t; o.m.needsUpdate = true; }); start(); });
 
   // Camera: level, like the photo. The ground line (front tyre) is locked to the top edge of the search bar,
   // measured in pixels whenever the layout changes, so the car always stands exactly on it.
@@ -1514,7 +1596,8 @@ function simonCarInit(){
     var D = CW / (.88 * 2 * TAN * cam.aspect) * (W / b.width);  // the parked car is 88% as wide as the bar
     var ndc = 1 - 2 * g / H;
     var cx = ((b.left + b.width / 2) - (r.left + W / 2)) / W * 2 * D * TAN * cam.aspect;
-    cam.position.set(-cx, -ndc * D * TAN, D); cam.lookAt(-cx, cam.position.y, 0); cam.updateProjectionMatrix(); }
+    cam.position.set(-cx, -ndc * D * TAN, D); cam.lookAt(-cx, cam.position.y, 0); cam.updateProjectionMatrix(); camBase.copy(cam.position); START_X = Math.max(4, D * TAN * cam.aspect * 2 + .2); }
+  var camBase = new THREE.Vector3(), START_X = 10;
   // copy what lies over the bar onto the bar's own layer (under the text): the reflection on the glossy bar
   function mirrorOnBar(){
     if (!rx) return; var r = cv.getBoundingClientRect(), b = bar.getBoundingClientRect(), dpr = cv.width / r.width;
@@ -1536,40 +1619,69 @@ function simonCarInit(){
   };
   function head(t){ var a = searching ? .85 : 0;
     for (var i = 0; i < flashes.length; i++){ var d = t - flashes[i]; if (d >= 0 && d < .3) a = Math.max(a, Math.sin(d / .3 * Math.PI)); } return a; }
-  function start(){ last = performance.now(); flash(2.9); flash(3.35); running = true; requestAnimationFrame(frame); }
+  function start(){ last = performance.now(); if (calm()) { flash(.6); flash(1.05); } running = true; requestAnimationFrame(frame); }
   function wake(){ if (!running && uni.uMap.value){ running = true; last = performance.now(); requestAnimationFrame(frame); } }
 
-  // THE DRIFT (seconds): 0-2.2 slides in sideways from the left, rear swung out around the front wheels,
-  // rear tyre spinning in smoke; the counter-steer catches it with one small overshoot; then it settles
-  // on its springs. Calm mode: simply parked.
-  var DRIFT = 2.2;
+  // THE DRIFT (seconds), driven by springs so it moves like a real car:
+  // 0-1.5  it comes in from the left, from a little further back, sideways at about 20 degrees,
+  //        rear tyre spinning, smoke pouring off both tyres, rubber marks left on the bar;
+  // 1.5    Simon catches it: the counter-steer snaps the car straight, it overshoots once,
+  //        rocks on its springs, the screen gives a small thump and the lights flash;
+  // after  it idles: slight engine shake, follows the pointer, a light sweep now and then.
+  // Calm mode (reduced motion): simply parked.
+  var DRIFT = 2.5, SLIDE = 1.6;
+  var yaw = -.5, yawV = 0, roll = .035, rollV = 0, prevX = null, shake = 0, landed = false;
+  function spring(x, v, target, k, zeta, dt){ var n = Math.max(1, Math.ceil(dt / .004)), h = dt / n, c = 2 * zeta * Math.sqrt(k);
+    for (var i = 0; i < n; i++){ v += (k * (target - x) - c * v) * h; x += v * h; } return [x, v]; }
   function frame(now){
     size();
     var dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; var t = clock, quiet = calm();
-    var k = quiet ? 1 : Math.min(1, t / DRIFT), ease = 1 - Math.pow(1 - k, 3.2);
-    car.position.x = CENTER_X - (1 - ease) * 8.6;
-    var yaw = quiet ? 0 : -.26 * Math.pow(1 - k, 1.1) * Math.cos(k * 2.1);
-    car.rotation.y = yaw + (quiet ? 0 : (px * .05 + Math.sin(t * .33) * .02) * Math.min(1, Math.max(0, t - 3.2) / 1.5));
+    var k = quiet ? 1 : Math.min(1, t / DRIFT), ease = 1 - Math.pow(1 - k, 2.3);
+    // path: sweeps in on a gentle arc (further back at first, then right up to the bar)
+    car.position.x = CENTER_X - (1 - ease) * START_X;
+    car.position.z = quiet ? 0 : -2.6 * Math.pow(1 - ease, 1.6);
+    var vx = prevX === null || dt <= 0 ? 0 : (car.position.x - prevX) / dt; prevX = car.position.x;
+    var sliding = !quiet && t < SLIDE, slip = sliding ? 1 : 0;
+    // drift angle and body roll on springs: held sideways while sliding, then the snap and the overshoot
+    if (quiet){ yaw = yawV = roll = rollV = 0; }
+    else {
+      var r1 = spring(yaw, yawV, sliding ? -.5 : 0, 30, .3, dt); yaw = r1[0]; yawV = r1[1];
+      var r2 = spring(roll, rollV, sliding ? .035 : 0, 70, .28, dt); roll = r2[0]; rollV = r2[1];
+      if (!landed && t >= SLIDE){ landed = true; rollV -= .55; shake = 1; flash(t + .05); flash(t + .4); for (var b2 = 0; b2 < 26; b2++){ puff(1.4); if (b2 % 2) puff(.9, FRONT_L); } }
+    }
+    var idle = Math.min(1, Math.max(0, t - DRIFT - .6) / 1.5);
+    car.rotation.y = yaw + (quiet ? 0 : (px * .05 + Math.sin(t * .33) * .02) * idle);
     // wheels: rolling + wheelspin during the drift, always coming to rest on whole turns,
     // so the parked wheels are exactly the ones in his photo
-    var drifting = quiet ? 0 : Math.max(0, 1 - t / (DRIFT + .3));
-    var base = quiet ? 0 : TURNS * 2 * Math.PI * (1 - Math.pow(1 - Math.min(1, t / (DRIFT + .4)), 2.4));
+    var base = quiet ? 0 : TURNS * 2 * Math.PI * (1 - Math.pow(1 - Math.min(1, t / (DRIFT + .2)), 2.4));
     if (searching) spin += dt * 9; else if (spin > 0){ var goal = Math.ceil(spin / (2 * Math.PI) - 1e-6) * 2 * Math.PI; spin = Math.min(goal, spin + Math.max(.4, (goal - spin) * 2.5) * dt); if (goal - spin < 1e-3) spin = 0; }
     uni.uSpin.value = base + spin;
-    if (!quiet){ puffAcc += dt * (drifting > .15 ? 4 + 60 * drifting : searching ? 3.5 : 0); while (puffAcc >= 1){ puffAcc -= 1; puff(drifting > 0 ? .4 + drifting : .12); } }
-    var smoking = smoke(dt);
-    // weight transfer: a little lean while sliding, then it dips and bobs as it stops
-    var s = quiet ? 9 : t - DRIFT + .35, bob = s > 0 && s < 2 ? Math.sin(s * 8.5) * Math.exp(-s * 3) : 0;
-    body.rotation.z = quiet ? 0 : .01 * drifting - bob * .01;
+    // smoke from both tyres while sliding (most from the spinning rear one), a little while searching
+    if (!quiet){
+      var drift = Math.min(1, Math.abs(yaw) / .5);
+      puffAcc += dt * (sliding ? 70 + 40 * drift : (Math.abs(yaw) > .05 ? 40 * drift : searching ? 3.5 : 0));
+      while (puffAcc >= 1){ puffAcc -= 1; puff(sliding ? .7 + drift * .6 : .15); if (sliding && Math.random() < .35) puff(.5, FRONT_L); }
+      if (Math.abs(vx) > .4 && (sliding || Math.abs(yaw) > .06)){ skid(REAR_L, .5 + .5 * drift); skid(FRONT_L, .35 + .3 * drift); }
+    }
+    var smoking = smoke(dt), marks = skidsFade(dt);
+    // motion blur trail
+    var blur = quiet ? 0 : Math.min(1, Math.abs(vx) / 9);
+    ghostMats.forEach(function(o){ o.g.position.x = paint.position.x - vx * .012 * o.i; o.m.opacity = blur * .34 / o.i; o.g.visible = blur > .01; });
+    // the body: lean while sliding, the dip when it stops, a light engine shake at idle
+    body.rotation.z = roll;
     rev = Math.max(searching ? .35 : 0, rev - dt * .8);
-    body.position.y = quiet ? 0 : (.0015 + rev * .008) * Math.sin(t * (60 + rev * 40)) + bob * .01;
-    uni.uFade.value = Math.min(1, t / .25);
+    body.position.y = quiet ? 0 : (.0015 + rev * .008) * Math.sin(t * (60 + rev * 40));
+    uni.uFade.value = Math.min(1, t / .2);
     px += (tx - px) * .05;
+    // the thump: a short, damped camera shake when the car catches
+    shake = Math.max(0, shake - dt * 3.2);
+    cam.position.copy(camBase);
+    if (shake > 0){ cam.position.y += Math.sin(t * 62) * .028 * shake * shake; cam.position.x += Math.sin(t * 47) * .014 * shake * shake; }
     if (!quiet && t > nextSweep){ sweepT = t; nextSweep = t + (searching ? 1.4 : 7 + Math.random() * 5); }
     uni.uSweep.value = -.3 + (t - sweepT) / (searching ? 1.1 : 2.4) * 1.7;
     var h = head(t); uni.uHead.value = h; flares.forEach(function(f){ f.material.opacity = h; });
     R.render(scene, cam); mirrorOnBar();
-    var busy = !quiet || searching || h > 0 || t - sweepT < 3 || k < 1 || smoking;
+    var busy = !quiet || searching || h > 0 || t - sweepT < 3 || k < 1 || smoking || marks;
     if (busy) requestAnimationFrame(frame); else running = false;
   }
   new MutationObserver(wake).observe(root, { attributes:true, attributeFilter:["class"] });
