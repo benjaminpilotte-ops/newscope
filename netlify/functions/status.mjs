@@ -7,7 +7,7 @@ export default async () => {
   const out = {
     apiKey: !key ? "MISSING: add ANTHROPIC_API_KEY in Netlify, then redeploy"
       : key.startsWith("sk-ant-") ? "set (your own Anthropic key)" : "set (not an sk-ant- key: Netlify AI Gateway or a wrong value)",
-    model: env("CLAUDE_MODEL") || "claude-opus-5-5",
+    model: env("CLAUDE_MODEL") || "claude-sonnet-5-5",
   };
   try {
     const s = db();

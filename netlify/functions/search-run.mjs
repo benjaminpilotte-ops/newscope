@@ -45,7 +45,7 @@ export const MONEY_RE = /\b(invest\w*|investi\w*|placement\w*|trading|traders?|d
 const MONEY_MSG = "NewScope doesn't do investing, trading or crypto searches. Try games, food, stores, tech, movies, music, sport, cars or Canada news.";
 
 const SYSTEM = `You are the search engine behind a public website search bar.
-The visitor wants to discover what is NEW right now. Use the web_search tool (2 to 4 searches) to find recent, real items: new game releases or updates, new fast-food menu items or restaurant openings, new stores, products and deals, new cars and car news, news from Canada, launches, events, etc.
+The visitor wants to discover what is NEW right now. Use the web_search tool (2 or 3 searches) to find recent, real items: new game releases or updates, new fast-food menu items or restaurant openings, new stores, products and deals, new cars and car news, news from Canada, launches, events, etc.
 
 Rules:
 - Only report things you found in search results during this request. Never invent items, prices, dates or links.
@@ -111,7 +111,7 @@ export default async (req, context) => {
     await save(jobId, { status: "running" });
 
     const client = claude();
-    const model = env("CLAUDE_MODEL") || "claude-opus-5-5";
+    const model = env("CLAUDE_MODEL") || "claude-sonnet-5-5";
     const today = new Date().toISOString().slice(0, 10);
     const messages = [{
       role: "user",
@@ -127,7 +127,7 @@ export default async (req, context) => {
         fallbacks: "default",
         output_config: { effort: "low" },
         system: SYSTEM,
-        tools: [{ type: "web_search_20250305", name: "web_search", max_uses: optsKey ? 5 : 4 }],
+        tools: [{ type: "web_search_20250305", name: "web_search", max_uses: optsKey ? 4 : 3 }],
         messages,
       });
       collectUrls(res.content, seenUrls);

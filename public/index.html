@@ -525,8 +525,8 @@
   try { lastSeen = localStorage.getItem("ns-last-day") || ""; } catch (e) {}
   function isoToday(){ return new Date().toISOString().slice(0, 10); }
   function longDate(d){ return new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" }); }
-  function updateTimes(){ // the feed refreshes at 05:00 and 17:00 UTC: show them in the visitor's time
-    return [5, 17].map(function(h){ var d = new Date(); d.setUTCHours(h, 0, 0, 0); return d.toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" }); }).join(" and ");
+  function updateTimes(){ // the feed refreshes once a day at 10:00 UTC: show it in the visitor's time
+    return [10].map(function(h){ var d = new Date(); d.setUTCHours(h, 0, 0, 0); return d.toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" }); }).join(" and ");
   }
   function renderDay(){
     var list = $("todayList"), d = day;
