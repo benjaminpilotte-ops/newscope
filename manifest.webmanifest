@@ -1,0 +1,29 @@
+{
+  "name": "Simon Site Searcher",
+  "short_name": "Simon Site Searcher",
+  "description": "What's new right now in games, food, stores, tech, movies, music, sport, cars and Canada.",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1916",
+  "theme_color": "#1c1916",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

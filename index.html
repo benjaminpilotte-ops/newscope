@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simon Site Searcher : quoi de neuf, en 3D</title>
+<meta name="description" content="Simon Site Searcher : les nouveautés en jeux vidéo, restauration rapide, magasins, techno, films, musique, sport, autos et Canada, avec un résumé chaque jour. Des plus grands sites de nouvelles, en 3D.">
+<meta name="theme-color" content="#1c1916">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simon Site Searcher">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Simon Site Searcher">
+<meta property="og:title" content="Simon Site Searcher · fait pour Simon">
+<meta property="og:description" content="Quoi de neuf en jeux vidéo, bouffe, magasins, techno, films, musique, sport, autos et Canada. En 3D, avec la G35 de Simon.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%229%22 fill=%22none%22 stroke=%22%23ffb35c%22 stroke-width=%224%22/%3E%3Cpath d=%22M21 21l7 7%22 stroke=%22%23ffb35c%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1c1916; --frost:#1c1916; --ink:#f2e9dd; --soft:rgba(242,233,221,.66); --accent:#ffb35c;
+    --panel:rgba(40,34,29,.66); --edge:rgba(255,228,196,.13);
+    --display:"Unbounded", "Arial Black", system-ui, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:hidden}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:8px;z-index:100}
+  .skip:focus{left:8px}
+
+  /* the 3D world sits behind the whole page */
+  #world{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+  .layer{position:relative;z-index:1}
+  .mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+
+  /* page content appears after the 3D intro */
+  .fade{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1)}
+  .ready .fade{opacity:1;transform:none}
+  .ready .fade.d2{transition-delay:.12s} .ready .fade.d3{transition-delay:.24s} .ready .fade.d4{transition-delay:.36s}
+
+  /* ---------- top bar ---------- */
+  .top{position:fixed;inset:16px 20px auto;display:flex;justify-content:space-between;align-items:flex-start;z-index:20}
+  .logo{display:block;text-decoration:none}
+  .logo b{display:block;font:800 1.15rem/1 var(--display);letter-spacing:.02em}
+  .logo span{display:block;margin-top:6px;color:var(--soft)}
+  .pill{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--ink);border-radius:999px;padding:8px 14px;background:var(--panel);color:var(--ink);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .pill:hover{background:var(--ink);color:var(--bg)}
+
+  /* ---------- HUD label that follows the 3D object ---------- */
+  #hud{position:fixed;left:0;top:0;z-index:2;pointer-events:none;padding:8px 10px 8px 14px;border-left:1px solid var(--ink);line-height:1.7;
+       color:var(--ink);white-space:pre;opacity:0;transition:opacity .4s}
+  #hud::before{content:"";position:absolute;left:-1px;top:0;width:28px;border-top:1px solid var(--ink)}
+  .ready #hud{opacity:.85}
+  #hud.off{opacity:0!important}
+
+  /* ---------- hero ---------- */
+  .hero{min-height:100vh;display:flex;align-items:center;padding:110px 6vw 60px}
+  .hero-in{max-width:560px;width:100%;min-width:0}
+  .kicker{color:var(--soft);margin:0 0 18px}
+  h1{font:800 clamp(2.8rem,7vw,6.2rem)/.92 var(--display);margin:0 0 18px;letter-spacing:-.02em;text-transform:uppercase}
+  h1 em{font-style:normal;display:block;-webkit-text-stroke:2px var(--ink);color:transparent}
+  .tagline{margin:0 0 26px;color:var(--soft);font-weight:600;max-width:470px}
+  form{max-width:560px}
+  /* Simon's car, parked on the search bar */
+  /* the canvas sits just behind the frosted bar: the car stands on its top edge, its reflection shows through the glass */
+  .carstage{position:relative;width:100%;aspect-ratio:1.85/1;margin:0 0 -10%;pointer-events:none;z-index:0}
+  /* the canvas reaches past the form to the screen edges, so the car drives in from off-screen */
+  .carstage canvas{position:absolute;top:0;left:-6vw;width:calc(100% + 12vw);height:100%;display:block;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .hero{overflow-x:clip}
+  /* the car's reflection, copied onto the glossy bar under the text */
+  .bar .barrefl{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .bar input,.bar .go{position:relative}
+  .bar{position:relative;z-index:1}
+  .bar{display:flex;gap:6px;align-items:center;padding:6px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);
+       backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(0,0,0,.35);transition:box-shadow .3s}
+  .bar:focus-within{box-shadow:0 0 0 2px var(--ink),0 14px 50px rgba(0,0,0,.45)}
+  .bar input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:600 1.05rem var(--body);padding:12px 16px;outline:none}
+  .bar input::placeholder{color:rgba(242,233,221,.5)}
+  .go{border:0;border-radius:999px;padding:13px 22px;font:600 .8rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bg);background:var(--ink);cursor:pointer}
+  .go:hover{background:#fff6ea}
+  .go:disabled{opacity:.6;cursor:wait}
+  fieldset{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+  legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip > span{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:var(--panel);cursor:pointer;
+               font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .chip > span:hover{border-color:var(--ink)}
+  .chip input:checked + span{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .chip input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
+  .ideas{margin:14px 0 0;color:var(--soft);font-size:.88rem}
+  /* more search options */
+  .opts{margin:12px 0 0}
+  .opts summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:.72rem;padding:7px 14px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .opts summary::-webkit-details-marker{display:none}
+  .opts summary::before{content:"+";font-weight:700}
+  .opts[open] summary::before{content:"–"}
+  .opts summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  #optsCount:not(:empty){background:var(--accent);color:var(--bg);border-radius:999px;padding:1px 7px}
+  .optgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 8px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .optgrid label{display:flex;flex-direction:column;gap:5px;font:600 .66rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+  .optgrid select{appearance:none;-webkit-appearance:none;font:600 .9rem var(--body);color:var(--ink);background:rgba(0,0,0,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23f2e9dd'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid rgba(242,233,221,.3);border-radius:10px;padding:8px 26px 8px 10px;cursor:pointer}
+  .optgrid select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .optgrid select.set{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .optgrid select option{background:#1c1916;color:#f2e9dd}
+  .optreset{background:none;border:0;color:var(--soft);cursor:pointer;font-size:.68rem;text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
+  /* what's new today */
+  .daynav{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+  .daynav button:disabled{opacity:.35;cursor:default}
+  .brief{font:600 clamp(1.1rem,2.1vw,1.5rem)/1.45 var(--body);max-width:900px;margin:0 0 12px}
+  /* the day's highlights: a sideways carousel (swipe, or the arrow buttons / keys) */
+  .dayrail{position:relative}
+  .daylist{list-style:none;margin:0 -4vw;padding:6px 4vw 18px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 4vw;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none}
+  .daylist::-webkit-scrollbar{display:none}
+  .daylist li{flex:0 0 min(82vw,340px);min-width:0;scroll-snap-align:start;transition:transform .5s cubic-bezier(.2,.9,.2,1),opacity .5s}
+  .railbtn{position:absolute;top:70px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:rgba(28,25,22,.82);color:var(--ink);font-size:1.1rem;cursor:pointer;backdrop-filter:blur(8px);transition:opacity .3s,transform .2s}
+  .railbtn:hover{transform:scale(1.08)} .railbtn:disabled{opacity:0;pointer-events:none}
+  .railbtn.prev{left:-6px} .railbtn.next{right:-6px}
+  @media (hover:none){.railbtn{display:none}}
+  .feedmore{text-align:center;margin:26px 0 0}
+  .daylist li{position:relative;padding:16px 18px 16px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-left:4px solid var(--c,var(--accent))}
+  .daylist .tagrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 .64rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 6px}
+  .daylist .tag{color:var(--c,var(--accent))}
+  .daylist .new{background:var(--accent);color:var(--bg);border-radius:999px;padding:1px 7px}
+  .daylist h3{font:700 1.02rem/1.3 var(--body);margin:0 0 6px}
+  .daylist h3 a{color:var(--ink);text-decoration:none}
+  .daylist h3 a:hover,.daylist h3 a:focus-visible{text-decoration:underline}
+  .daylist p{margin:0;color:var(--soft);font-size:.9rem}
+  .ideas button{background:none;border:0;color:var(--ink);cursor:pointer;font:600 .88rem var(--body);text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
+  .scroll{margin-top:34px;color:var(--soft)}
+  .simon{display:inline-block;margin-top:14px;text-decoration:none;background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .simon[hidden]{display:none}
+  .kicker a{color:var(--accent);text-underline-offset:3px}
+
+  /* ---------- sections over the landscape ---------- */
+  section.panelwrap{max-width:1240px;margin:0 auto;padding:40px 4vw 60px;scroll-margin-top:70px;outline:none}
+  .sect{font:800 clamp(2rem,5.4vw,4.4rem)/.95 var(--display);text-transform:uppercase;margin:6px 0 12px;letter-spacing:-.02em}
+  .sect span{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+  .meta{color:var(--soft);margin:0 0 30px;max-width:780px}
+  #status{min-height:1.4em;margin:0 0 8px}
+  .manifesto{font:500 clamp(1.4rem,3.2vw,2.6rem)/1.15 var(--display);text-transform:uppercase;margin:6px 0 34px;max-width:1050px}
+  .manifesto .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .02em .1em;margin:-.08em 0 -.1em}
+  .manifesto .w > span{display:inline-block;transform:translateY(110%);animation:rise .8s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*30ms)}
+  @keyframes rise{to{transform:none}}
+
+  .welcome{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:radial-gradient(800px 500px at 50% 40%,rgba(255,179,92,.18),rgba(20,17,14,.82) 70%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .6s ease}
+  .welcome.out{opacity:0;pointer-events:none}
+  .welcome-in{text-align:center;max-width:620px;animation:wIn .9s cubic-bezier(.2,.9,.2,1) both}
+  .welcome-k{color:var(--accent);margin:0 0 10px}
+  .welcome-t{font:800 clamp(2.2rem,9vw,4.6rem)/1 var(--display);text-transform:uppercase;margin:0 0 14px;letter-spacing:-.02em}
+  .welcome-t b{color:var(--accent)}
+  .welcome-s{color:var(--soft);font-size:1.1rem;margin:0 0 24px}
+  .welcome-x{padding:12px 22px;border-radius:999px;border:0;background:var(--accent);color:#14110e;cursor:pointer;font-weight:600}
+  @keyframes wIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.welcome-in{animation:none}.welcome{transition:none}}
+  .rbar,.more{grid-column:1/-1;list-style:none}
+  .more{text-align:center;padding:6px 0 0}
+  .sortbar{display:flex;gap:8px;flex-wrap:wrap}
+  .sortbar button{padding:8px 14px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+  .sortbar button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .refine{margin:12px 0 0;color:var(--soft);font-size:.92rem}
+  .fixnote{margin:0 0 12px;color:var(--soft)} .fixnote b{color:var(--ink)}
+  .item mark{background:rgba(255,179,92,.28);color:inherit;border-radius:3px;padding:0 .08em;box-shadow:0 1px 0 var(--accent)}
+  .notice .sugg{font-weight:400;color:var(--soft);margin:14px 0 0}
+  .notice .acts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .qchip{display:inline-block;margin:4px 6px 0 0;padding:6px 12px;border-radius:999px;border:1px solid rgba(242,233,221,.35);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;font:600 .85rem var(--body)}
+  .qchip:hover{border-color:var(--accent)}
+  .qchip.link{margin:0;padding:2px 4px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:.88rem}
+  .gallery{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+  .item{position:relative;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--edge);
+        backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.35);
+        opacity:0;transform:translateY(50px) scale(.97);filter:blur(6px);
+        transition:opacity .8s,transform .9s cubic-bezier(.2,.9,.2,1),filter .8s,box-shadow .3s;transition-delay:calc(var(--k,0)*70ms)}
+  .item.in{opacity:1;transform:none;filter:none}
+  /* picture reveal: the photo wipes open and settles from a slight zoom as the card arrives */
+  .item .obj{clip-path:inset(0 0 100% 0 round 0);transition:clip-path 1s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--k,0)*70ms + 120ms)}
+  .item.in .obj{clip-path:inset(0 0 0 0 round 0)}
+  .item .tile{transform:scale(1.18)}
+  .item.in .tile{transform:scale(1);transition:transform 1.6s cubic-bezier(.2,.9,.2,1) calc(var(--k,0)*70ms + 120ms)}
+  .item .body > *{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .7s cubic-bezier(.2,.9,.2,1)}
+  .item.in .body > *{opacity:1;transform:none}
+  .item.in .body > :nth-child(1){transition-delay:calc(var(--k,0)*70ms + 250ms)} .item.in .body > :nth-child(2){transition-delay:calc(var(--k,0)*70ms + 320ms)}
+  .item.in .body > :nth-child(3){transition-delay:calc(var(--k,0)*70ms + 390ms)} .item.in .body > :nth-child(n+4){transition-delay:calc(var(--k,0)*70ms + 460ms)}
+  /* 3D tilt and a light glare that follow the mouse (computers only) */
+  .item{--rx:0deg;--ry:0deg;--mx:50%;--my:50%}
+  .item.tilt{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);transition:transform .12s linear,box-shadow .3s}
+  .item::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.13),transparent 45%)}
+  .item.tilt::before{opacity:1}
+  .item.tilt .tile{transform:scale(1.07);transition:transform 6s cubic-bezier(.2,.9,.2,1)}
+  @media (hover:none){.item:active{transform:scale(.98);transition:transform .15s}}
+  /* searching: shimmering placeholder cards */
+  .skel{list-style:none;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--edge);min-height:360px;position:relative}
+  .skel::before{content:"";position:absolute;left:0;right:0;top:0;height:210px;background:rgba(255,255,255,.05)}
+  .skel i{position:absolute;left:18px;height:12px;border-radius:6px;background:rgba(255,255,255,.07)}
+  .skel i:nth-child(1){top:236px;width:40%} .skel i:nth-child(2){top:262px;width:85%;height:18px} .skel i:nth-child(3){top:290px;width:70%;height:18px} .skel i:nth-child(4){top:326px;width:55%}
+  .skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.09) 50%,transparent 80%);animation:shim 1.15s ease-in-out infinite}
+  @keyframes shim{to{transform:translateX(100%)}}
+  /* section titles rise into view */
+  .sect,.panelwrap > .kicker{clip-path:inset(0 0 0 0);transition:transform 1s cubic-bezier(.2,.9,.2,1),opacity .8s}
+  .sect.pre,.panelwrap > .kicker.pre{transform:translateY(40px);opacity:0}
+  /* the feed changes section with a short cross-fade */
+  .gallery.swap{opacity:0;transform:translateY(10px);transition:opacity .22s,transform .22s}
+  .gallery{transition:opacity .35s,transform .35s}
+  /* chips pop in */
+  .qchip{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--n,0)*45ms)}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}}
+  .item:hover,.item:focus-within{box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--accent)}
+  .obj{position:relative;height:210px;display:grid;place-items:center;
+       overflow:hidden;background:radial-gradient(closest-side,rgba(255,179,92,.20),rgba(255,179,92,0)),
+                  linear-gradient(rgba(242,233,221,.05) 1px,transparent 1px) 0 0/22px 22px,
+                  linear-gradient(90deg,rgba(242,233,221,.05) 1px,transparent 1px) 0 0/22px 22px}
+  .obj img{width:78%;max-width:230px;transition:transform .5s cubic-bezier(.2,.9,.2,1),filter .3s;animation:float 5s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}
+  @keyframes float{50%{translate:0 -8px}}
+  .item:hover .obj img,.item:focus-within .obj img{transform:scale(1.07);
+       filter:drop-shadow(4px 0 0 rgba(255,40,90,.55)) drop-shadow(-4px 0 0 rgba(0,210,255,.55));animation:float 5s ease-in-out infinite,glitch .35s steps(2) 2}
+  @keyframes glitch{50%{translate:3px -2px}}
+  .idx{position:absolute;left:12px;top:10px;z-index:2;color:var(--ink);background:rgba(28,25,22,.6);padding:2px 7px;border-radius:6px}
+  /* real photo of the news (the source page's own preview image) */
+  .obj img.photo{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;animation:none;filter:saturate(.92) brightness(.88)}
+  .tile{position:absolute;inset:0;display:block;background-repeat:no-repeat;transition:transform .5s cubic-bezier(.2,.9,.2,1)}
+  .item:hover .tile,.item:focus-within .tile{transform:scale(1.05)}
+  .dthumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin:0 0 12px;border:1px solid var(--edge)}
+  .obj.has-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,25,22,0) 55%,rgba(28,25,22,.55));pointer-events:none}
+  .item:hover .obj img.photo,.item:focus-within .obj img.photo{animation:glitch .35s steps(2) 2;transform:scale(1.05)}
+  .body{padding:16px 18px 20px}
+  .label{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;color:var(--soft);white-space:nowrap}
+  .label b{color:var(--ink);border:1px solid rgba(242,233,221,.4);border-radius:999px;padding:2px 8px;font-weight:600}
+  .label .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .pop{display:inline-block;margin:12px 0 0;padding:4px 9px;border-radius:6px;background:var(--ink);color:var(--bg)}
+  .brand{margin:10px 0 0;color:var(--soft)}
+  .item h3{font:600 1.05rem/1.25 var(--display);margin:8px 0 8px;text-transform:uppercase}
+  .item p.what{margin:0 0 14px;color:var(--soft);font-size:.95rem}
+  .item a.open{text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
+  .item a.open::after{content:"";position:absolute;inset:0}
+  .retry{margin:10px 8px 0 0;padding:9px 16px;border-radius:999px;border:1px solid var(--edge);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+  .retry[data-clear]{background:transparent;color:var(--ink)}
+  .notice{grid-column:1/-1;padding:22px;border-radius:20px;background:var(--panel);border:1px solid var(--edge);backdrop-filter:blur(14px);font-weight:600}
+
+  /* ---------- particle footer ---------- */
+  footer{padding:40px 4vw 50px;text-align:center}
+  #pfx{width:100%;height:240px;display:block}
+  .morphs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0 18px}
+  .morphs button{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid rgba(242,233,221,.35);background:var(--panel);border-radius:999px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+  .morphs button:hover,.morphs button:focus-visible{background:var(--ink);color:var(--bg)}
+  footer p{color:var(--soft);font-size:.8rem;margin:0}
+
+  /* ---------- calm mode: OS "reduce motion" or the Pause button ---------- */
+  .calm *{animation:none!important;transition:none!important}
+  .calm .fade,.calm .item{opacity:1;transform:none;filter:none}
+  .calm .item .obj{clip-path:none} .calm .item .tile{transform:none} .calm .item .body > *{opacity:1;transform:none} .calm .sect,.calm .kicker{transform:none!important;opacity:1!important}
+  .calm .manifesto .w > span{transform:none}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+    .fade,.item{opacity:1!important;transform:none!important;filter:none!important}
+    .item .obj{clip-path:none!important} .item .tile,.item .body > *{opacity:1!important;transform:none!important} .sect,.kicker{transform:none!important;opacity:1!important}
+    .manifesto .w > span{transform:none}
+  }
+  @media (max-width:760px){
+    .hero{align-items:flex-end;padding:34vh 20px 40px;min-height:100vh}
+    .top{inset:12px 14px auto}
+    .logo span{display:none}
+    #hud{display:none}
+    .go{padding:12px 16px}
+    /* phones: once you scroll past the top, the 3D world steps back so text is easy to read */
+    #world{transition:opacity .5s ease}
+    .scrolled #world{opacity:.32}
+    .top{transition:background .3s ease;border-radius:999px}
+    .top{top:calc(12px + env(safe-area-inset-top))}
+    .scrolled .top{inset:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-radius:0;background:rgba(28,25,22,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--edge)}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#q">Aller à la recherche</a>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="hud" class="mono" aria-hidden="true"></div>
+
+<header class="top layer">
+  <a class="logo" href="#" aria-label="Accueil Simon Site Searcher"><b>SIMON SITE SEARCHER</b><span class="mono">// nouvelles fraîches · aux 15 minutes</span></a>
+  <button class="pill" id="motion" type="button" aria-pressed="false">Pause animation</button>
+</header>
+
+<main class="layer">
+  <section class="hero">
+    <div class="hero-in">
+      <p class="kicker mono fade">// 01 — quoi de neuf, en ce moment · <a href="simon/">fait pour Simon</a></p>
+      <h1 class="fade d2">Simon Site<em>Searcher</em></h1>
+      <p class="tagline fade d3">Les jeux vidéo d'abord : les dernières sorties, bandes-annonces, mises à jour, aubaines et fuites. Et aussi la restauration rapide, les magasins, la techno, les films, la musique, le sport, les autos et les nouvelles du Canada. Des plus grands sites de nouvelles, mis à jour toute la journée.</p>
+      <form id="f" role="search" autocomplete="off" class="fade d4">
+        <label for="q" class="sr-only">Chercher les nouveautés</label>
+        <div class="carstage" aria-hidden="true"><canvas id="carcv"></canvas></div>
+        <div class="bar">
+          <canvas class="barrefl" aria-hidden="true"></canvas>
+          <input id="q" name="q" type="search" maxlength="200" placeholder="Ex. : GTA 6, Switch 2…" aria-describedby="qhint">
+          <button class="go" id="go" type="submit">Chercher</button>
+        </div>
+        <fieldset id="cats"><legend>Catégorie</legend></fieldset>
+        <details class="opts" id="opts">
+          <summary class="mono">Plus d’options <span id="optsCount"></span></summary>
+          <div class="optgrid" id="optsBody"></div>
+          <button type="button" class="optreset mono" id="optsReset">Effacer les options</button>
+        </details>
+        <a class="simon pill" id="simonLink" href="simon/" hidden>▶ Voir la G35 de Simon en direct</a>
+        <p class="ideas" id="qhint">Laisse vide et appuie sur Chercher : tu obtiens les dernières nouvelles de la section choisie.</p>
+        <p class="ideas">Essaie :
+          <button type="button" data-q="nouveaux jeux" data-c="gaming">nouveaux jeux</button>
+          <button type="button" data-q="nouveau menu" data-c="food">nouveautés resto rapide</button>
+          <button type="button" data-q="rabais" data-c="store">rabais en magasin</button>
+          <button type="button" data-q="nouvelle voiture" data-c="cars">nouvelles autos</button>
+          <button type="button" data-q="aujourd'hui" data-c="canada">Canada aujourd’hui</button>
+        </p>
+        <p class="ideas" id="hot" hidden></p>
+      </form>
+      <p class="scroll mono fade d4">↓ fais défiler pour voir ce qui est gros en ce moment</p>
+    </div>
+  </section>
+
+  <div id="welcome" class="welcome" role="status" aria-live="polite" hidden>
+    <div class="welcome-in">
+      <p class="welcome-k mono" id="welcomeWhen"></p>
+      <p class="welcome-t">Bon retour, <b>Simon</b></p>
+      <p class="welcome-s" id="welcomeSub">Voici les nouveautés.</p>
+      <button type="button" class="welcome-x mono" id="welcomeGo">C’est parti →</button>
+    </div>
+  </div>
+
+  <section id="results" class="panelwrap" tabindex="-1" aria-label="Résultats de recherche" hidden>
+    <p class="mono" id="status" role="status" aria-live="polite"></p>
+    <p class="manifesto" id="summary"></p>
+    <ul class="gallery" id="grid"></ul>
+  </section>
+
+  <section id="now" class="panelwrap" aria-labelledby="nowTitle">
+    <p class="mono kicker">// 02 — gros en ce moment</p>
+    <h2 class="sect" id="nowTitle">Gros en ce moment <span id="nowCat">partout</span></h2>
+    <p class="meta" id="nowMeta">Chargement des nouveautés…</p>
+    <ul class="gallery" id="feedGrid"></ul>
+    <p class="feedmore"><button type="button" class="retry mono" id="feedMore" hidden>Tout voir dans cette section →</button></p>
+  </section>
+  <section id="today" class="panelwrap" aria-labelledby="todayTitle">
+    <p class="mono kicker">// 03 — chaque jour</p>
+    <h2 class="sect" id="todayTitle">Quoi de neuf <span id="todayWhen">aujourd’hui</span></h2>
+    <div class="daynav">
+      <button type="button" class="pill" id="dayPrev">← Jour d’avant</button>
+      <button type="button" class="pill" id="dayNext" disabled>Jour d’après →</button>
+    </div>
+    <p class="brief" id="todayBrief">Chargement des nouvelles du jour…</p>
+    <p class="meta mono" id="todayMeta"></p>
+    <div class="dayrail">
+      <ul class="daylist" id="todayList" tabindex="0" aria-label="Les faits saillants du jour (défiler de côté)"></ul>
+      <button type="button" class="railbtn prev" id="railPrev" aria-label="Faits saillants précédents">←</button>
+      <button type="button" class="railbtn next" id="railNext" aria-label="Faits saillants suivants">→</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="layer">
+  <canvas id="pfx" aria-hidden="true"></canvas>
+  <div class="morphs" id="morphs" role="group" aria-label="Aller à une catégorie"></div>
+  <p>Simon Site Searcher · Chaque nouvelle vient des fils publics de sites connus et mène à sa source. Nouvelles aux 15 minutes.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script defer>
+(function(){
+  "use strict";
+  var CATS = [
+    {id:"gaming",label:"Jeux vidéo", accent:"#8b6bff"},
+    {id:"all",   label:"Tout",       accent:"#ffb35c"},
+    {id:"food",  label:"Resto rapide",accent:"#ff8a3d"},
+    {id:"store", label:"Magasins",   accent:"#21d39a"},
+    {id:"tech",  label:"Techno",     accent:"#3d7bff"},
+    {id:"movies",label:"Films",      accent:"#ff4d6d"},
+    {id:"music", label:"Musique",    accent:"#ff5fd2"},
+    {id:"sport", label:"Sport",      accent:"#f5b800"},
+    {id:"cars",  label:"Autos",      accent:"#5fd0ff"},
+    {id:"canada",label:"Canada",     accent:"#ff4f4f"}
+  ];
+  var ACC = {}, LABEL = {}; CATS.forEach(function(c){ ACC[c.id] = c.accent; LABEL[c.id] = c.label; });
+  var $ = function(id){ return document.getElementById(id); };
+  var form=$("f"), q=$("q"), go=$("go"), statusEl=$("status"), summary=$("summary"), grid=$("grid"), feedGrid=$("feedGrid");
+  var root = document.documentElement;
+
+  /* ---------- motion preference ---------- */
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var world = { setShape:function(){}, setSearching:function(){}, redraw:function(){}, burst:function(){}, thumb:function(){ return ""; } };
+  var pfx = { calmChanged:function(){} };
+  function setCalm(v){
+    calm = v; root.classList.toggle("calm", v);
+    $("motion").textContent = v ? "Lancer l’animation" : "Pause animation";
+    $("motion").setAttribute("aria-pressed", String(v));
+    world.redraw(); pfx.calmChanged();
+  }
+  $("motion").addEventListener("click", function(){ setCalm(!calm); });
+  setCalm(calm);
+
+  /* ---------- categories ---------- */
+  var cats = $("cats");
+  CATS.forEach(function(c, i){
+    var l = document.createElement("label"); l.className = "chip";
+    l.innerHTML = '<input type="radio" name="cat" value="' + c.id + '"' + (i===0?" checked":"") + '><span>' + c.label + '</span>';
+    cats.appendChild(l);
+  });
+  function category(){ var r = form.querySelector('input[name=cat]:checked'); return r ? r.value : "all"; }
+  var currentCat = "gaming";   // Simon is here for games first
+  root.style.setProperty("--accent", ACC.gaming);
+  function useCategory(id){
+    if (id === currentCat) return; currentCat = id;
+    form.querySelector('input[value="' + id + '"]').checked = true;
+    root.style.setProperty("--accent", ACC[id] || ACC.all);
+    $("simonLink").hidden = id !== "cars";
+    renderOptions(id);
+    world.burst(); world.setShape(id); renderFeed(); updateHud();
+  }
+
+  /* ---------- more search options (the server accepts only these values) ---------- */
+  var OPTS = [
+    {k:"when",     for:"*",      label:"Quand",    v:[["","N’importe quand"],["today","Aujourd’hui"],["week","Cette semaine"],["month","Ce mois-ci"]]},
+    {k:"where",    for:"*",      label:"Où",       v:[["","Partout"],["canada","Canada"],["quebec","Québec"],["usa","États-Unis"],["europe","Europe"]]},
+    {k:"platform", for:"gaming", label:"Plateforme", v:[["","Toutes"],["pc","PC"],["ps5","PlayStation 5"],["xbox","Xbox / Game Pass"],["switch","Nintendo Switch / 2"],["mobile","Mobile"],["vr","Réalité virtuelle"]]},
+    {k:"gtype",    for:"gaming", label:"Quoi",     v:[["","Tout"],["releases","Nouvelles sorties"],["updates","Mises à jour et saisons"],["deals","Aubaines et jeux gratuits"],["upcoming","À venir et bandes-annonces"],["esports","Esports et événements"],["hardware","Consoles et matériel"]]},
+    {k:"genre",    for:"gaming", label:"Genre",    v:[["","Tous"],["shooter","Tir"],["rpg","RPG"],["sports","Sports"],["racing","Course"],["battleroyale","Battle royale"],["horror","Horreur"],["adventure","Action-aventure"],["strategy","Stratégie"],["indie","Indépendant"],["family","Famille et enfants"]]},
+    {k:"store",    for:"store",  label:"Magasin",  v:[["","Tous"],["amazon","Amazon"],["walmart","Walmart"],["costco","Costco"],["bestbuy","Best Buy"],["canadiantire","Canadian Tire"],["ikea","IKEA"],["homedepot","Home Depot"],["rona","RONA / Réno-Dépôt"],["loblaw","Loblaws / Provigo / Maxi / No Frills"],["metro","Metro / Super C"],["iga","IGA / Sobeys"],["shoppers","Shoppers Drug Mart / Pharmaprix"],["jeancoutu","Jean Coutu"],["dollarama","Dollarama"],["gianttiger","Giant Tiger"],["winners","Winners / HomeSense"],["simons","Simons"],["sportchek","Sport Chek / Sports Experts"],["staples","Staples / Bureau en Gros"],["apple","Apple Store"],["nike","Nike"],["lululemon","Lululemon"],["sephora","Sephora"],["lego","LEGO"],["target","Target"],["gamestop","GameStop / EB Games"],["shein","Shein"],["temu","Temu"],["furniture","Leon's / The Brick / Structube"],["toysrus","Toys R Us"]]},
+    {k:"stype",    for:"store",  label:"Quoi",     v:[["","Tout"],["deals","Soldes et rabais"],["drops","Nouveaux produits"],["openings","Ouvertures et fermetures"],["recalls","Rappels"],["prices","Changements de prix"]]},
+    {k:"product",  for:"store",  label:"Produits", v:[["","Tous"],["electronics","Électronique"],["clothing","Vêtements et chaussures"],["home","Maison et meubles"],["beauty","Beauté"],["toys","Jouets et jeux"],["grocery","Épicerie"],["outdoor","Sports et plein air"]]},
+    {k:"chain",    for:"food",   label:"Chaîne",   v:[["","Toutes"],["mcdonalds","McDonald's"],["timhortons","Tim Hortons"],["starbucks","Starbucks"],["aw","A&W"],["burgerking","Burger King"],["subway","Subway"],["tacobell","Taco Bell"],["popeyes","Popeyes"],["kfc","KFC"],["wendys","Wendy's"],["dominos","Domino's"],["sthubert","St-Hubert"],["chickfila","Chick-fil-A"],["fiveguys","Five Guys"],["pizzahut","Pizza Hut"],["chipotle","Chipotle"]]},
+    {k:"ftype",    for:"food",   label:"Quoi",     v:[["","Tout"],["menu","Nouveautés au menu"],["limited","Durée limitée"],["deals","Aubaines et promos"],["openings","Ouvertures et fermetures"],["prices","Changements de prix"],["recalls","Rappels"]]},
+    {k:"tbrand",   for:"tech",   label:"Marque",   v:[["","Toutes"],["apple","Apple"],["samsung","Samsung"],["google","Google / Pixel"],["microsoft","Microsoft / Windows"],["meta","Meta"],["amazon","Amazon / Alexa"],["nvidia","Nvidia / AMD / Intel"],["sony","Sony"],["openai","OpenAI / ChatGPT"],["tesla","Tesla / SpaceX"]]},
+    {k:"ttype",    for:"tech",   label:"Quoi",     v:[["","Tout"],["phones","Cellulaires"],["computers","Portables et PC"],["ai","IA"],["apps","Applis et logiciels"],["gadgets","Gadgets et montres"],["tvaudio","Télés et audio"],["deals","Aubaines"],["security","Sécurité et vie privée"]]},
+    {k:"mtype",    for:"movies", label:"Quoi",     v:[["","Tout"],["trailers","Bandes-annonces"],["releases","Dates de sortie"],["boxoffice","Box-office"],["reviews","Critiques"],["casting","Distribution et suites"],["awards","Prix"]]},
+    {k:"mplat",    for:"movies", label:"Où",       v:[["","Partout"],["theatres","Au cinéma"],["netflix","Netflix"],["disney","Disney+"],["prime","Prime Video"],["max","HBO / Max"],["apple","Apple TV+"],["crave","Crave"],["paramount","Paramount+"]]},
+    {k:"mutype",   for:"music",  label:"Quoi",     v:[["","Tout"],["albums","Nouveaux albums"],["singles","Nouvelles chansons"],["videos","Vidéoclips"],["tours","Tournées et spectacles"],["awards","Prix"],["charts","Palmarès"]]},
+    {k:"mugenre",  for:"music",  label:"Style",    v:[["","Tous"],["hiphop","Hip-hop / Rap"],["pop","Pop"],["rock","Rock / Metal"],["country","Country"],["electronic","Électro"],["rnb","R&B"],["kpop","K-pop"],["latin","Latino"],["quebec","Québec / francophone"]]},
+    {k:"league",   for:"sport",  label:"Ligue",    v:[["","Tous"],["nhl","NHL / Hockey"],["nba","NBA / Basketball"],["nfl","NFL"],["cfl","CFL"],["mlb","MLB / Baseball"],["soccer","Soccer"],["f1","F1 / Course"],["ufc","UFC / Boxe"],["tennis","Tennis"],["golf","Golf"]]},
+    {k:"sptype",   for:"sport",  label:"Quoi",     v:[["","Tout"],["scores","Pointages et résultats"],["trades","Échanges et signatures"],["injuries","Blessures"],["playoffs","Classements et séries"],["highlights","Faits saillants"]]},
+    {k:"prov",     for:"canada", label:"Province", v:[["","Tout le Canada"],["qc","Québec"],["on","Ontario"],["bc","Colombie-Britannique"],["ab","Alberta"],["prairies","Manitoba / Saskatchewan"],["atlantic","Atlantique"],["north","Le Nord"]]},
+    {k:"ctopic",   for:"canada", label:"Sujet",    v:[["","Tout"],["politics","Politique"],["weather","Météo"],["crime","Crime et police"],["health","Santé"],["housing","Logement"],["jobs","Emploi et économie"],["roads","Routes et transport"],["school","Écoles"],["environment","Environnement"]]},
+    {k:"carbrand", for:"cars",   label:"Marque",   v:[["","Toutes"],["toyota","Toyota"],["honda","Honda"],["ford","Ford"],["chevrolet","Chevrolet / GM"],["tesla","Tesla"],["hyundai","Hyundai"],["kia","Kia"],["nissan","Nissan"],["infiniti","Infiniti"],["subaru","Subaru"],["mazda","Mazda"],["bmw","BMW"],["mercedes","Mercedes-Benz"],["audi","Audi"],["porsche","Porsche"],["ferrari","Ferrari"],["volkswagen","Volkswagen"]]},
+    {k:"ctype",    for:"cars",   label:"Quoi",     v:[["","Tout"],["models","Nouveaux modèles"],["recalls","Rappels"],["ev","Électrique et hybride"],["deals","Prix et aubaines"],["racing","Sport automobile"],["reviews","Essais"],["mods","Modifs et culture auto"]]}
+  ];
+  var optState = {}, optsBody = $("optsBody");
+  function shownOpts(cat){ return OPTS.filter(function(o){ return o.for === "*" || o.for === cat; }); }
+  function renderOptions(cat){
+    optsBody.innerHTML = shownOpts(cat).map(function(o){
+      return '<label>' + o.label + '<select data-k="' + o.k + '"' + (optState[o.k] ? ' class="set"' : '') + '>' + o.v.map(function(v){
+        return '<option value="' + v[0] + '"' + (optState[o.k] === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join("") + '</select></label>';
+    }).join("");
+    countOptions();
+  }
+  function chosenOpts(){ var o = {}; shownOpts(currentCat).forEach(function(d){ if (optState[d.k]) o[d.k] = optState[d.k]; }); return o; }
+  function optsText(){ return shownOpts(currentCat).filter(function(d){ return optState[d.k]; }).map(function(d){
+    return d.v.filter(function(v){ return v[0] === optState[d.k]; })[0][1]; }).join(" · "); }
+  function countOptions(){ var n = Object.keys(chosenOpts()).length; $("optsCount").textContent = n ? String(n) : ""; }
+  optsBody.addEventListener("change", function(e){
+    var sel = e.target.closest("select"); if (!sel) return;
+    optState[sel.dataset.k] = sel.value; sel.classList.toggle("set", !!sel.value); countOptions();
+  });
+  $("optsReset").addEventListener("click", function(){ optState = {}; renderOptions(currentCat); });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-retry],[data-clear]"); if (!b) return;
+    if (b.hasAttribute("data-clear")) { optState = {}; renderOptions(currentCat); }
+    if (b.hasAttribute("data-clearq")) q.value = "";
+    form.requestSubmit();
+  });
+  renderOptions(currentCat);
+  cats.addEventListener("change", function(){ useCategory(category()); });
+  document.querySelectorAll(".ideas button").forEach(function(b){
+    b.addEventListener("click", function(){ q.value = b.dataset.q; useCategory(b.dataset.c); form.requestSubmit(); });
+  });
+
+  /* ---------- HUD text ---------- */
+  var hud = $("hud"), searching = false;
+  function updateHud(){
+    var n = feed && feed.categories ? (currentCat === "all" ? feed.published : ((feed.categories[currentCat] || []).length)) : 0;
+    hud.textContent = "OBJ // " + LABEL[currentCat].toUpperCase().replace(/ /g, "_") + "_01\n" +
+      (searching ? "RECHERCHE ▮▮▮▯▯" : "ÉTAT : " + (n ? n + " NOUVELLES FRAÎCHES" : "PRÊT")) + "\nSRC : FILS DE NOUVELLES";
+  }
+
+  /* ---------- search ---------- */
+  function uuid(){ return crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g,function(){return (Math.random()*16|0).toString(16);}); }
+  function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  // every story opens on Simon Site Searcher's own reader page (/read)
+  function readHref(it){ return "read.html?id=" + encodeURIComponent(it.id || "") + "&u=" + encodeURIComponent(it.url); }
+  var readItems = {};
+  function rememberItems(list){ (list || []).forEach(function(it){ if (it && it.url) readItems[it.url] = it; }); }
+  document.addEventListener("click", function(e){
+    var a = e.target.closest && e.target.closest("a[data-read]"); if (!a) return;
+    var it = readItems[a.getAttribute("data-read")]; if (!it) return;
+    try { sessionStorage.setItem("ns-read:" + it.url, JSON.stringify({ title: it.title, what: it.what, date: it.date, source: it.source, image: it.image, label: LABEL[it.category] || "" })); } catch (err) {}
+  });
+
+  var busy = false;
+  function setSearching(v){ searching = v; world.setSearching(v); updateHud(); if (window.simonCar) simonCar.searching(v); }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (busy) return;
+    var cat = category(), text = q.value.trim(), auto = text.length < 2;
+    // nothing typed: search the newest news of the chosen section
+    if (auto) text = cat === "all" ? "les plus grosses nouveautés partout" : cat === "canada" ? "les plus grosses nouvelles au Canada" : "les dernières nouvelles " + LABEL[cat].toLowerCase();
+    var opts = chosenOpts(), filt = optsText();
+    busy = true; go.disabled = true;
+    $("results").hidden = false; grid.innerHTML = new Array(7).join('<li class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></li>'); summary.innerHTML = "";
+    statusEl.textContent = (auto ? "// on va chercher le plus récent en " + (cat === "all" ? "tout" : LABEL[cat].toLowerCase()) : "// recherche des dernières nouvelles pour « " + text + " »") +
+                           (filt ? " · " + filt : "") + "…";
+    useCategory(cat); setSearching(true);
+
+    newsReady.then(function(){
+      if (!NEWS) return fail("Les nouvelles ne sont pas disponibles en ce moment.", text);
+      if (MONEY_RE.test(text)) return fail("Simon Site Searcher ne fait pas de recherches sur les placements, la bourse ou la crypto. Essaie les jeux, la bouffe, les magasins, la techno, les films, la musique, le sport, les autos ou le Canada.", text);
+      var r = localSearch(auto ? "" : text, cat, opts);
+      // Gaming is the default section: when it has little on a topic, show the rest of the news too
+      if (!auto && cat === "gaming" && r.items.length < 3) {
+        var wide = localSearch(text, "all", opts);
+        if (wide.items.length > r.items.length || (!r.items.length && wide.close.length > r.close.length)) { wide.widened = true; r = wide; cat = "all"; }
+      }
+      setTimeout(function(){ show(r, auto ? "" : text, cat); }, calm ? 0 : 700);
+    });
+  });
+
+  /* ---------- the news: public news feeds, refreshed every 15 minutes (data/news.json) ---------- */
+  var NEWS = null;
+  var newsReady = fetch("data/news.json", { cache:"no-cache" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ NEWS = j; return j; }).catch(function(){ return null; });
+  var MONEY_RE = /\b(invest\w*|investi\w*|placement\w*|trading|traders?|day ?trad\w*|crypto\w*|bitcoin|btc|ethereum|dogecoin|solana|altcoin\w*|blockchain|nft\w*|memecoin\w*|stocks|stock market|share prices?|bourse|nasdaq|nyse|tsx|s&p|dow jones|etfs?|forex|dividend\w*|portfolio|hedge funds?|ipos?|penny stocks?|rrsp|reer|tfsa|celi|brokerage|robinhood|wealthsimple|questrade|coinbase|binance|kraken)\b/i;
+  // words that match each search option
+  var KW = {
+    platform:{pc:"pc|steam|windows|epic games",ps5:"ps5|playstation|ps plus|sony",xbox:"xbox|game pass",switch:"switch|nintendo",mobile:"mobile|ios|android|iphone",vr:"vr|quest|virtual reality|psvr"},
+    gtype:{releases:"release|launch|out now|available now|arrives",updates:"update|patch|season|dlc|expansion",deals:"deal|sale|free|discount|% off|price drop",upcoming:"trailer|reveal|announce|coming|release date|teaser",esports:"esports|tournament|championship|league|finals",hardware:"console|controller|hardware|gpu|handheld|headset"},
+    genre:{shooter:"shooter|fps|call of duty|battlefield|halo|valorant|counter-strike",rpg:"rpg|role-playing|final fantasy|elder scrolls|baldur|pok[eé]mon",sports:"fifa|ea sports fc|madden|nba 2k|nhl|mlb the show",racing:"racing|forza|gran turismo|mario kart|need for speed",battleroyale:"battle royale|fortnite|warzone|apex|pubg",horror:"horror|resident evil|silent hill",adventure:"adventure|zelda|uncharted|spider-man|assassin",strategy:"strategy|civilization|total war|xcom|rts",indie:"indie",family:"family|kids|mario|kirby|lego|minecraft|animal crossing"},
+    store:{amazon:"amazon|prime day",walmart:"walmart",costco:"costco",bestbuy:"best buy|bestbuy",canadiantire:"canadian tire",ikea:"ikea",homedepot:"home depot",rona:"\\brona\\b|r[eé]no-d[eé]p[oô]t",loblaw:"loblaw|provigo|\\bmaxi\\b|no frills|superstore",metro:"metro inc|[eé]picerie|\\bmetro\\b.*(grocer|[eé]picerie|store|magasin)|super c|food basics",iga:"\\biga\\b|sobeys|safeway|freshco",shoppers:"shoppers drug mart|pharmaprix",jeancoutu:"jean coutu",dollarama:"dollarama",gianttiger:"giant tiger",winners:"winners|homesense|marshalls|tj maxx",simons:"\\bsimons\\b",sportchek:"sport chek|sports experts|atmosphere",staples:"staples|bureau en gros",apple:"apple",nike:"nike|jordan",lululemon:"lululemon",sephora:"sephora",lego:"lego",target:"target",gamestop:"gamestop|eb games",shein:"shein",temu:"temu",furniture:"leon's|leons|the brick|structube",toysrus:"toys.{0,3}r.{0,3}us"},
+    stype:{deals:"deal|sale|% off|discount|clearance|black friday|cyber monday|boxing day",drops:"new|launch|drop|release|collab|collection",openings:"open|opening|closing|closes|locations",recalls:"recall",prices:"price|prices|cost|cheaper|increase"},
+    product:{electronics:"tv|laptop|headphones|airpods|ipad|iphone|camera|monitor|tablet|console|speaker|electronics",clothing:"shoe|sneaker|jacket|hoodie|clothing|apparel|dress|jeans|boots",home:"home|furniture|kitchen|vacuum|bed|sofa|mattress|appliance",beauty:"beauty|makeup|skincare|fragrance|perfume",toys:"toy|toys|lego|kids",grocery:"grocery|food|snack|coffee",outdoor:"outdoor|camping|bike|ski|fitness"},
+    chain:{mcdonalds:"mcdonald|big mac|mcflurry",timhortons:"tim hortons|timbits|tims",starbucks:"starbucks",aw:"a&w|a & w",burgerking:"burger king|whopper",subway:"subway",tacobell:"taco bell",popeyes:"popeyes",kfc:"kfc|kentucky fried",wendys:"wendy",dominos:"domino",sthubert:"st-hubert|st hubert|saint-hubert",chickfila:"chick-fil-a",fiveguys:"five guys",pizzahut:"pizza hut",chipotle:"chipotle"},
+    ftype:{menu:"menu|new item|launch|debut|introduc|flavou?r|burger|sandwich|drink|dessert|returns|is back",limited:"limited|for a limited time|seasonal|holiday|returns|is back",deals:"deal|promo|coupon|free|discount|bogo|% off|offer",openings:"open|opening|closing|closes|locations|restaurant",prices:"price|prices|cost|cheaper|increase|value",recalls:"recall|rappel"},
+    tbrand:{apple:"apple|iphone|ipad|mac|airpods|vision pro|ios",samsung:"samsung|galaxy",google:"google|pixel|android|gemini",microsoft:"microsoft|windows|copilot|surface",meta:"meta|facebook|instagram|whatsapp|quest",amazon:"amazon|alexa|kindle|echo",nvidia:"nvidia|amd|intel|ryzen|geforce|radeon",sony:"sony",openai:"openai|chatgpt|gpt",tesla:"tesla|spacex|starlink|musk"},
+    ttype:{phones:"phone|iphone|galaxy|pixel|smartphone",computers:"laptop|pc\\b|macbook|computer|chromebook|desktop|cpu|gpu",ai:"\\bai\\b|artificial intelligence|chatgpt|gemini|copilot|openai|llm",apps:"app\\b|apps|update|software|ios|android|windows",gadgets:"watch|wearable|headphone|earbuds|airpods|ring|glasses|tablet|ipad|gadget",tvaudio:"\\btv\\b|television|oled|speaker|soundbar|audio|headphone",deals:"deal|sale|% off|discount|price drop|black friday|cyber monday",security:"security|hack|breach|privacy|scam|malware|vulnerab"},
+    mtype:{trailers:"trailer|teaser|first look",releases:"release date|coming|premiere|arrives|out now|in theaters|in theatres|streaming",boxoffice:"box office|opening weekend|grosses",reviews:"review|critics",casting:"cast|casting|sequel|joins|reboot|spinoff",awards:"award|oscar|golden globe|emmy|nominat"},
+    mplat:{theatres:"theater|theatre|cinema|box office|imax",netflix:"netflix",disney:"disney\\+|disney plus|marvel|star wars|pixar",prime:"prime video|amazon",max:"\\bhbo\\b|\\bmax\\b",apple:"apple tv",crave:"crave",paramount:"paramount"},
+    mutype:{albums:"album|\\blp\\b|\\bep\\b|record",singles:"single|new song|track|listen",videos:"video|visual",tours:"tour|concert|festival|live|show|dates",awards:"award|grammy|juno|nominat|amas|vmas",charts:"chart|billboard|hot 100|number one|no\\. 1|streams"},
+    mugenre:{hiphop:"hip-hop|hip hop|rap|rapper|drake|kendrick",pop:"\\bpop\\b|taylor swift|sabrina|olivia|ariana|billie",rock:"rock|metal|punk|band|guitar",country:"country|nashville",electronic:"electronic|edm|\\bdj\\b|house|techno",rnb:"r&b|rnb|soul",kpop:"k-pop|kpop|bts|blackpink",latin:"latin|reggaeton|bad bunny",quebec:"qu[eé]bec|chanson|francophone|adisq|montr[eé]al"},
+    league:{nhl:"nhl|lnh|hockey|canadiens|maple leafs|oilers|senators|jets|flames|canucks",nba:"nba|basketball|raptors",nfl:"nfl|super bowl|quarterback",cfl:"cfl|alouettes|grey cup",mlb:"mlb|baseball|blue jays|world series",soccer:"soccer|mls|premier league|fifa|world cup|champions league|cf montr[eé]al",f1:"f1|formula 1|formule 1|grand prix|nascar|indycar",ufc:"ufc|mma|boxing|boxe",tennis:"tennis|atp|wta",golf:"golf|pga"},
+    sptype:{scores:"beat|defeat|win|wins|loss|score|final|vs\\.?|victoire|d[eé]faite",trades:"trade|sign|signs|contract|free agent|acquire|deal",injuries:"injur|bless|out for|day-to-day|ir\\b",playoffs:"playoff|standings|series|clinch|seed|finals",highlights:"highlights|watch|video|goal|dunk|touchdown"},
+    prov:{qc:"qu[eé]bec|montr[eé]al|laval|gatineau|sherbrooke|trois-rivi[eè]res|saguenay|l[eé]vis|longueuil",on:"ontario|toronto|ottawa|hamilton|mississauga|london, ont|windsor|sudbury",bc:"british columbia|b\\.c\\.|vancouver|victoria|surrey|kelowna",ab:"alberta|calgary|edmonton",prairies:"manitoba|winnipeg|saskatchewan|regina|saskatoon",atlantic:"nova scotia|halifax|new brunswick|moncton|newfoundland|labrador|p\\.e\\.i\\.|prince edward island|sheshatshiu|n\\.l\\.",north:"yukon|nunavut|northwest territories|iqaluit|whitehorse|yellowknife"},
+    ctopic:{politics:"carney|poilievre|parliament|minister|election|government|gouvernement|premier|legault|mp\\b|ndp|liberal|conservative|bloc",weather:"weather|storm|snow|neige|temp[eê]te|rain|cold|heat|environment canada|m[eé]t[eé]o|freezing",crime:"police|rcmp|grc|spvm|arrest|charged|court|murder|shooting|crime|sq\\b",health:"health|hospital|h[oô]pital|doctor|nurse|vaccine|flu|virus|sant[eé]",housing:"housing|rent|logement|loyer|home prices|mortgage|homeless",jobs:"job|unemployment|ch[oô]mage|layoff|economy|[eé]conomie|wage|strike|gr[eè]ve|union|tariff",roads:"road|highway|transit|stm|bus|train|via rail|bridge|pont|traffic|airport",school:"school|[eé]cole|teacher|university|college|student",environment:"climate|environment|wildfire|flood|pollution|emissions"},
+    carbrand:{toyota:"toyota|lexus",honda:"honda|acura",ford:"ford|mustang|f-150|bronco",chevrolet:"chevrolet|chevy|gmc|cadillac|corvette|general motors|\\bgm\\b",tesla:"tesla|cybertruck",hyundai:"hyundai|genesis|ioniq",kia:"kia",nissan:"nissan",infiniti:"infiniti",subaru:"subaru",mazda:"mazda|miata",bmw:"bmw|mini cooper",mercedes:"mercedes|amg|benz",audi:"audi",porsche:"porsche",ferrari:"ferrari",volkswagen:"volkswagen|\\bvw\\b|gti"},
+    ctype:{models:"new|reveal|debut|unveil|first look|202[6-8]",recalls:"recall",ev:"\\bev\\b|evs|electric|hybrid|battery|charging|plug-in",deals:"price|deal|lease|msrp|cheaper|cost",racing:"f1|formula 1|nascar|indycar|le mans|rally|race|motorsport|grand prix",reviews:"review|tested|driven|first drive|test drive",mods:"mod|tuned|tuning|custom|build|drift|jdm|car culture|car show"},
+    where:{canada:"canada|canadian|ontario|quebec|québec|toronto|montreal|montréal|vancouver|alberta|calgary|edmonton|ottawa|manitoba|saskatchewan|nova scotia|british columbia",quebec:"quebec|québec|montreal|montréal|laval|gatineau|sherbrooke|trois-rivières|saguenay",usa:"u\\.s\\.|united states|american|washington|california|new york|texas|florida|nfl|nba|mlb",europe:"europe|european|\\beu\\b|\\buk\\b|britain|british|london|france|paris|germany|berlin|italy|spain|premier league"}
+  };
+  function localDay(ms){ var d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  /* ---------- the search: understands plurals, French, synonyms and typos ---------- */
+  function norm(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]s\b/g, ""); }
+  function stem(w){
+    if (/^\d/.test(w)) return w;
+    if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
+    if (w.length > 5 && /ing$/.test(w)) return w.slice(0, -3);
+    if (w.length > 4 && /(ches|shes|xes|sses)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && /s$/.test(w) && !/(ss|us|is)$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function toks(s){ return norm(s).split(/[^a-z0-9+#]+/).filter(function(w){ return w.length > 1 || /\d/.test(w); }); }
+  var SYN = {};
+  ["car auto voiture vehicle automobile","game gaming jeu jeux videogame","hockey nhl lnh","canadien habs","soccer mls","movie film cinema","music musique song album singer chanson",
+   "food restaurant burger menu bouffe","store shop magasin retailer","phone smartphone iphone android cellulaire cell","ev electric electrique","sale deal solde rabais discount",
+   "price prix cost","recall rappel","weather meteo storm snow neige tempete","election vote","christmas noel holiday","trailer bande-annonce teaser","playstation ps5","f1 formula",
+   "montreal mtl","canada canadian canadienne","government gouvernement","police sq spvm rcmp grc","fire incendie feu","hospital hopital health sante","school ecole",
+   "job emploi layoff","basketball nba","baseball mlb","nfl superbowl","console xbox nintendo playstation ps5 ps4 switch"].forEach(function(g){
+    var w = g.split(" ").map(stem); w.forEach(function(a){ SYN[a] = (SYN[a] || []).concat(w.filter(function(b){ return b !== a; })); });
+  });
+  var STOP = /^(the|a|an|and|or|of|in|on|at|by|for|to|from|with|about|new|newest|latest|news|what|whats|is|are|was|be|this|that|these|those|it|its|my|me|i|you|show|find|get|give|any|all|some|more|most|big|biggest|top|right|now|thing|things|everything|stuff|item|items|story|stories|update|le|la|les|l|de|des|du|d|et|ou|un|une|en|au|aux|sur|pour|avec|dans|quoi|nouveau|nouveaux|nouvelle|nouvelles|dernier|derniere|derniers)$/;
+  var WHEN_WORDS = [[/\b(today|tonight|aujourd'?hui|ce soir)\b/, "today"], [/\b(yesterday|hier)\b/, "yesterday"], [/\b(this week|cette semaine|week|semaine)\b/, "week"], [/\b(this month|ce mois|month|mois)\b/, "month"]];
+  function editDist(a, b, max){
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var p2 = null, p1 = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) p1[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var low = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (p2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], p2[j - 2] + 1);
+        if (cur[j] < low) low = cur[j];
+      }
+      if (low > max) return max + 1;
+      p2 = p1; p1 = cur;
+    }
+    return p1[b.length];
+  }
+  // every story we have: the newest news plus the saved daily pages
+  var POOL = null, VOCAB = null, DF = {}, LOWER = {};
+  var TOPICS = "trailer review release launch leak update patch dlc remaster remake sequel season deal sale price recall menu tour album single concert trade injury playoff final record electric hybrid reveal preview beta demo console pc ps5 xbox switch".split(" ").map(stem);
+  var ROMAN = { 2:"ii", 3:"iii", 4:"iv", 5:"v", 6:"vi", 7:"vii", 8:"viii", 9:"ix", 10:"x" };
+  // "gta 6", "switch 2", "iphone 18": the name and its number must appear together (also "gta6", "gta vi")
+  var PHRASES = ["best buy","canadian tire","home depot","tim hortons","burger king","taco bell","giant tiger","jean coutu","no frills","super c","eb games","five guys","pizza hut","sport chek","sports experts","bureau en gros","shoppers drug mart","dollar tree","toys r us","the brick","apple tv","prime video","game pass","call of duty","red dead","elder scrolls","final fantasy","mario kart","maple leafs","blue jays","golden knights","grey cup","super bowl","world cup","formula 1","grand prix","black friday","cyber monday","boxing day","box office","taylor swift","bad bunny","new york","los angeles","quebec city","st-hubert"];
+  function compoundAt(x, p){ if (x.phrase) return p.txt.indexOf(" " + x.raw + " ") >= 0 ? 2 : 0; if (!x.num) return 0; var re = new RegExp(" " + x.raw + " ?(" + x.num + (ROMAN[x.num] ? "|" + ROMAN[x.num] : "") + ") "); return re.test(p.txt) ? 2 : 0; }
+  function storyText(it){ var r = window.__NS && window.__NS.read && window.__NS.read[it.id]; return r ? r.blocks.filter(function(b){ return b.t === "p"; }).slice(0, 8).map(function(b){ return b.text; }).join(" ") : ""; }
+  function indexItem(it){
+    if (it._ix) return it._ix;
+    var t = toks(it.title), w = toks(it.what), b = toks(it.source + " " + (it.store || "") + " " + storyText(it));
+    function pack(list){ var s = {}; list.forEach(function(x){ s[stem(x)] = 1; }); return { set:s, raw:list }; }
+    var o = { t:pack(t), w:pack(w), b:pack(b) }; o.t.txt = " " + t.join(" ") + " "; o.w.txt = " " + w.join(" ") + " "; o.b.txt = " " + b.join(" ") + " ";
+    return (it._ix = o);
+  }
+  function buildPool(){
+    if (POOL) return POOL;
+    var seen = {}, all = []; VOCAB = {};
+    function add(it){ if (!it || !it.url || seen[it.url]) return; seen[it.url] = 1; all.push(it); }
+    var cats = (NEWS && NEWS.categories) || {}; Object.keys(cats).forEach(function(k){ cats[k].forEach(add); });
+    var days = window.__NS && window.__NS.days; if (days) Object.keys(days).forEach(function(d){ (days[d].items || []).forEach(add); });
+    DF = {}; LOWER = {};
+    all.forEach(function(it){ (it.title + " " + it.what).replace(/(^|[^\p{L}])(\p{Ll}[\p{L}'’-]*)/gu, function(m, a, w){ LOWER[stem(norm(w))] = 1; return m; }); });
+    all.forEach(function(it){ var ix = indexItem(it), once = {}; [ix.t, ix.w, ix.b].forEach(function(p){ p.raw.forEach(function(x){ var s = stem(x); if (!once[s]) { once[s] = 1; DF[s] = (DF[s] || 0) + 1; } if (s.length < 3 || /^\d+$/.test(s)) return; var v = VOCAB[s] || (VOCAB[s] = { n:0, form:x }); v.n++; }); }); });
+    return (POOL = all);
+  }
+  function known(w){ if (VOCAB[w] || SYN[w] || NAMES.indexOf(w) >= 0) return true; if (w.length < 4) return false; for (var k in VOCAB) if (k.indexOf(w) === 0) return true; return false; }
+  var NAMES = ("amazon walmart costco best buy canadian tire ikea home depot rona reno depot loblaws provigo maxi frills superstore metro super iga sobeys shoppers drug mart pharmaprix jean coutu dollarama giant tiger winners homesense marshalls simons sport chek experts staples bureau gros apple nike lululemon sephora lego target gamestop shein temu brick structube toys " +
+    "mcdonald tim hortons starbucks subway wendy burger king popeyes kfc taco bell pizza domino chipotle a&w harvey poutine " +
+    "playstation xbox nintendo switch steam fortnite minecraft pokemon zelda mario gta rockstar call duty " +
+    "toyota honda ford chevrolet tesla hyundai kia nissan infiniti subaru mazda bmw mercedes audi porsche ferrari volkswagen lexus acura jeep dodge ram " +
+    "iphone samsung google pixel android netflix disney spotify youtube tiktok instagram " +
+    "canadiens hockey basketball football soccer baseball raptors maple leafs blue jays alouettes " +
+    "montreal quebec toronto ottawa vancouver calgary laval gatineau sherbrooke christmas halloween").split(" ").map(stem);
+  var JOINED = { bestbuy:"best buy", canadiantire:"canadian tire", homedepot:"home depot", gianttiger:"giant tiger", jeancoutu:"jean coutu", sportchek:"sport chek", timhortons:"tim hortons", burgerking:"burger king", tacobell:"taco bell", mcdonalds:"mcdonald", mcdo:"mcdonald", macdo:"mcdonald", timmies:"tim hortons", walmart:"walmart", ps5:"ps5", gta6:"gta 6", nofrills:"no frills", superc:"super c", homesense:"homesense", ebgames:"eb games", gamestop:"gamestop" };
+  function isSub(a, b){ for (var i = 0, j = 0; j < b.length && i < a.length; j++) if (a[i] === b[j]) i++; return i === a.length; }
+  function fixWord(w){
+    var best = null, max = w.length >= 6 ? 2 : 1;
+    if (w.length < 4) return null;
+    var cands = Object.keys(VOCAB).concat(Object.keys(SYN), NAMES).filter(function(k, i, a){ return a.indexOf(k) === i; });
+    cands.forEach(function(k){
+      var d = editDist(w, k, max); if (d > max) return;
+      if (d === 2 && (k[0] !== w[0] || !(isSub(w, k) || isSub(k, w)))) return;
+      var rank = d * 100 - (isSub(w, k) || isSub(k, w) ? 50 : 0) - (k[0] === w[0] ? 20 : 0) - (NAMES.indexOf(k) >= 0 ? 15 : 0) - Math.min(VOCAB[k] ? VOCAB[k].n : 3, 19);
+      if (!best || rank < best.rank) best = { k:k, rank:rank };
+    });
+    return best ? best.k : null;
+  }
+  function wordScore(alts, prefix, p){
+    var best = 0;
+    for (var i = 0; i < alts.length; i++) if (p.set[alts[i]]) { best = i === 0 ? 2 : 1.6; break; }
+    if (!best && prefix.length >= 4) for (var j = 0; j < p.raw.length; j++) if (p.raw[j].indexOf(prefix) === 0 || (alts[0].length >= 4 && p.raw[j].indexOf(alts[0]) === 0)) { best = 1.2; break; }
+    return best;
+  }
+  // returns { items, close, fixed:[[typed, used]], words, when }
+  function localSearch(text, cat, opts){
+    var pool = buildPool().filter(function(it){ return cat === "all" || it.category === cat; });
+    var q = norm(text), when = opts.when || "";
+    WHEN_WORDS.forEach(function(p){ if (p[0].test(q)) { if (!when) when = p[1]; q = q.replace(p[0], " "); } });
+    var since = "", until = "";
+    if (when === "yesterday") { since = until = localDay(Date.now() - 864e5); }
+    else if (when) since = localDay(Date.now() - ({ today:0, week:6, month:30 }[when] || 0) * 864e5);
+    var tests = Object.keys(opts).filter(function(k){ return k !== "when" && KW[k] && KW[k][opts[k]]; }).map(function(k){ return { k:k, v:opts[k], re:new RegExp("(?:^|[^\\p{L}\\p{N}])(?:" + KW[k][opts[k]] + ")", "iu") }; });
+    var fixed = [], words = [];
+    q = q.split(/\s+/).map(function(w){ return JOINED[w] || w; }).join(" ").replace(/\bcanadien(ne)? tire\b/g, "canadian tire").replace(/\bmac ?donald/g, "mcdonald").replace(/\bmc donald/g, "mcdonald");
+    q = q.replace(/\b([a-z]{3,})(\d{1,2})\b/g, function(m, a, d){ return VOCAB[m] ? m : a + " " + d; });
+    // known multi-word names ("best buy", "tim hortons") are searched as one name
+    PHRASES.forEach(function(ph){ var n = toks(ph).join(" "), re = new RegExp("(^| )" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "( |$)"); if (re.test(" " + toks(q).join(" ") + " ")) { words.push({ s:n, raw:n, phrase:true, rare:true }); q = toks(q).join(" ").replace(re, " "); } });
+    var ROMAN_N = { ii:2, iii:3, iv:4, v:5, vi:6, vii:7, viii:8, ix:9, x:10 };
+    toks(q).filter(function(w){ return !STOP.test(w); }).forEach(function(w){
+      var prev = words[words.length - 1];
+      if (ROMAN_N[w] && prev && !prev.num && !prev.phrase && /^[a-z]{2,}$/.test(prev.raw)) w = String(ROMAN_N[w]);
+      if (/^\d{1,2}$/.test(w) && prev && !prev.num && !prev.phrase && /^[a-z]/.test(prev.raw)) { prev.num = w; prev.rare = true; return; }
+      var s = stem(w);
+      if (!/^\d/.test(s) && !known(s)) { var f = fixWord(s); if (f) { fixed.push([w, VOCAB[f] ? VOCAB[f].form : f]); s = f; w = VOCAB[f] ? VOCAB[f].form : f; } }
+      if (!words.some(function(x){ return x.s === s; })) words.push({ s:s, raw:w });
+    });
+    // what the search is about: rare words (names, titles) must all be in a story; common words
+    // (console, price, new...) only help the ranking
+    var N = Math.max(1, POOL.length);
+    words.forEach(function(x){ if (x.phrase) return; var alts = [x.s].concat(SYN[x.s] || []), df = 0; alts.forEach(function(a){ df += DF[a] || 0; }); x.df = df; if (df / N < .05) x.rare = true; });
+    var rare = words.filter(function(x){ return x.rare; });
+    var CATW = { gaming:"game gaming jeu videogame", food:"food restaurant menu burger", store:"store shop sale deal magasin", tech:"tech phone iphone android ai", movies:"movie film tv show series", music:"music song album concert", sport:"sport hockey nhl nba nfl soccer mlb", cars:"car auto voiture vehicle ev", canada:"canada quebec ottawa montreal toronto" }, catWords = {};
+    Object.keys(CATW).forEach(function(c){ var l = CATW[c].split(" ").map(stem); if (words.some(function(x){ return l.indexOf(x.s) >= 0; })) catWords[c] = 1; });
+    var phrase = words.map(function(x){ return x.raw + (x.num ? " " + x.num : ""); }).join(" "), n = words.length, need = n <= 2 ? n : Math.ceil(n * .67);
+    var out = [], close = [], now = Date.now();
+    pool.forEach(function(it){
+      if (since && it.date < since) return;
+      if (until && it.date > until) return;
+      var hay = it.title + " " + it.what + " " + it.source + " " + (it.store || "");
+      for (var i = 0; i < tests.length; i++) {
+        var t = tests[i];
+        if (t.k === "where" && ((t.v === "canada" && it.ca) || (t.v === "quebec" && it.qc))) continue;
+        if (!t.re.test(hay)) return;
+      }
+      var ix = indexItem(it), score = 0, got = 0, gotRare = 0, hits = {};
+      words.forEach(function(x){
+        var alts = [x.s].concat(SYN[x.s] || []), a, b, c;
+        if (x.num || x.phrase) { a = compoundAt(x, ix.t) * 4; b = compoundAt(x, ix.w) * 2; c = compoundAt(x, ix.b); }
+        else { a = wordScore(alts, x.raw, ix.t) * 4; b = wordScore(alts, x.raw, ix.w) * 2; c = wordScore(alts, x.raw, ix.b); }
+        var s = Math.max(a, b, c);
+        if (s) { got++; if (x.rare) gotRare++; score += s * (x.rare ? 2 : 1); alts.forEach(function(k){ hits[k] = 1; }); hits["^" + x.raw] = 1; if (x.num) { hits[x.num] = 1; if (ROMAN[x.num]) hits[ROMAN[x.num]] = 1; } if (x.phrase) toks(x.raw).forEach(function(k){ hits[stem(k)] = 1; }); }
+      });
+      if (n > 1 && norm(it.title).indexOf(phrase) >= 0) score += 8;
+      if (catWords[it.category]) score += 5;
+      if (it.category === "gaming") score += 4;
+      var age = (now - new Date(it.iso || it.date)) / 864e5;
+      score += age < 1 ? 3 : age < 2 ? 2 : age < 4 ? 1 : 0;
+      var row = { it:it, score:score + got * 10, hits:hits, iso:it.iso || it.date };
+      var ok = rare.length ? gotRare === rare.length : got >= need;
+      if (ok) out.push(row); else if (n > 1 && (rare.length ? gotRare >= 1 : got >= 1)) close.push(row);
+    });
+    var byScore = function(a, b){ return b.score - a.score || (b.iso > a.iso ? 1 : -1); };
+    out.sort(n ? byScore : function(a, b){ return b.iso > a.iso ? 1 : -1; }); close.sort(byScore);
+    return { items:out, close:close.slice(0, 6), fixed:fixed, words:words, when:when, refine: refineWords(out, words) };
+  }
+  // "narrow it down": words that come up in several of the results (and aren't already searched)
+  function refineWords(rows, words){
+    if (rows.length < 5) return [];
+    var N = Math.max(1, POOL.length), have = {}, count = {}, form = {};
+    words.forEach(function(x){ have[x.s] = 1; (SYN[x.s] || []).forEach(function(a){ have[a] = 1; }); });
+    rows.slice(0, 40).forEach(function(r){
+      var seen = {};
+      toks(r.it.title).forEach(function(t){ var k = stem(t); if (seen[k] || have[k] || STOP.test(t) || t.length < 3 || /^\d+$/.test(t) || MONEY_RE.test(t)) return; seen[k] = 1; count[k] = (count[k] || 0) + 1; form[k] = form[k] || t; });
+    });
+    var lim = Math.min(rows.length, 40);
+    return Object.keys(count).filter(function(k){ return count[k] >= 2 && count[k] < lim * .8 && (DF[k] || 0) / N < .12 && (!LOWER[k] || TOPICS.indexOf(k) >= 0) && !/^(cyber|monday|black|friday|december|november|canada|best)$/.test(k) && !/^(says|said|will|could|would|after|year|first|more|best|look|just|here|what|your|with|from|about|into|over|than|that|this|they|their|have|has|been|just|when|where|which|while|week|today|how|why|who|get|gets|got|can|now|out|off|its)$/.test(k); })
+      .sort(function(a, b){ return count[b] - count[a]; }).slice(0, 6).map(function(k){ return form[k]; });
+  }
+  // what people are talking about: names that show up in many of the last two days' titles
+  function trending(cat, max){
+    var cut = localDay(Date.now() - 864e5), proper = {}, count = {}, form = {};
+    var COMMON = /^(the|this|that|what|why|how|new|first|after|with|from|will|your|here|says|over|into|year|week|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|black|canadian|canadians|il|elle|les|des|une|pour|avec|dans|sur|est|qui|que|plus|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/i;
+    var list = buildPool().filter(function(it){ return it.date >= cut && (cat === "all" || it.category === cat); });
+    var lower = {};
+    buildPool().forEach(function(it){ (it.title + " " + it.what).replace(/(^|[^\p{L}])(\p{Ll}[\p{L}'’-]*)/gu, function(m, a, w){ lower[stem(norm(w))] = 1; return m; }); });
+    list.forEach(function(it){
+      String(it.what || "").replace(/([^.!?:"“«]\s+)(\p{Lu}[\p{L}'’-]{2,})/gu, function(m, pre, w){ w = w.replace(/['’]s$/, ""); var k = stem(norm(w)); if (!/^\p{Lu}+$/u.test(w) && !COMMON.test(w) && !lower[k] && k.length > 2) proper[k] = w; return m; });
+    });
+    list.forEach(function(it){
+      var seen = {};
+      toks(it.title + " " + it.what).forEach(function(t){ var k = stem(t); if (proper[k] && !seen[k]) { seen[k] = 1; count[k] = (count[k] || 0) + 1; } });
+    });
+    return Object.keys(count).filter(function(k){ return count[k] > 2 && !MONEY_RE.test(proper[k]); }).sort(function(a, b){ return count[b] - count[a]; }).slice(0, max || 8).map(function(k){ return proper[k]; });
+  }
+  function hl(text, hits){
+    var s = esc(text); if (!hits) return s;
+    return s.replace(/[\p{L}\p{N}+#]+/gu, function(w){
+      var n = norm(w), st = stem(n);
+      for (var k in hits) if (k[0] === "^" && k.length > 4 && n.indexOf(k.slice(1)) === 0) return "<mark>" + w + "</mark>";
+      return hits[st] ? "<mark>" + w + "</mark>" : w;
+    });
+  }
+
+  function done(){ busy = false; go.disabled = false; setSearching(false); }
+  function fail(msg, text, extra){
+    done(); statusEl.textContent = "";
+    var n = Object.keys(chosenOpts()).length;
+    grid.innerHTML = '<li class="notice">' + esc(msg) + (extra || "") + '<div class="acts">' + (text && !/^les (plus grosses|dernières)/.test(text) ? '<button type="button" class="retry mono" data-retry data-clearq>Voir le plus récent à la place</button>' : '<button type="button" class="retry mono" data-retry>Réessayer</button>') +
+      (n ? ' <button type="button" class="retry mono" data-clear>Chercher sans ' + (n > 1 ? 'les ' + n + ' options' : 'l’option') + '</button>' : '') + '</div></li>';
+    $("results").focus({ preventScroll:true }); $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  }
+  function manifesto(text){
+    summary.innerHTML = String(text || "").split(/[ \t\n]+/).filter(Boolean).map(function(w, i){
+      return '<span class="w"><span style="--i:' + i + '">' + esc(w) + '</span></span>';
+    }).join(" ");
+  }
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold:.12 }) : null;
+  function reveal(list){
+    list.querySelectorAll(".item").forEach(function(el, i){ el.style.setProperty("--k", i % 4); if (io && !calm) io.observe(el); else el.classList.add("in"); });
+    numberChips(list.parentNode || list);
+  }
+  function numberChips(root){ (root || document).querySelectorAll(".qchip").forEach(function(b, i){ b.style.setProperty("--n", i % 12); }); }
+  // section titles rise in as you scroll to them
+  var sio = "IntersectionObserver" in window && !calm ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.remove("pre"); sio.unobserve(e.target); } });
+  }, { threshold:.2 }) : null;
+  if (sio) document.querySelectorAll(".sect, .panelwrap > .kicker").forEach(function(el){
+    var r = el.getBoundingClientRect(); if (r.top > innerHeight) { el.classList.add("pre"); sio.observe(el); }
+  });
+  // cards lean toward the mouse, with a soft light (mouse only, not touch)
+  if (!calm && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    var tiltEl = null;
+    document.addEventListener("pointermove", function(e){
+      var el = e.target.closest && e.target.closest(".item");
+      if (tiltEl && tiltEl !== el) { tiltEl.classList.remove("tilt"); tiltEl = null; }
+      if (!el || document.documentElement.classList.contains("calm")) return;
+      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--ry", ((x - .5) * 7).toFixed(2) + "deg"); el.style.setProperty("--rx", ((.5 - y) * 6).toFixed(2) + "deg");
+      el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      el.classList.add("tilt"); tiltEl = el;
+    }, { passive:true });
+    document.addEventListener("pointerleave", function(){ if (tiltEl) { tiltEl.classList.remove("tilt"); tiltEl = null; } });
+  }
+  var RES = null, HITS = {};
+  var WHEN_LABEL = { today:"d’aujourd’hui", yesterday:"d’hier", week:"de cette semaine", month:"de ce mois-ci" };
+  function chipsHTML(list, cls){ return list.map(function(w){ return '<button type="button" class="qchip" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(""); }
+  function show(r, text, cat){
+    var where = cat === "all" ? "" : " en " + LABEL[cat];
+    RES = { r:r, text:text, cat:cat, sort: r.words.length ? "best" : "new", shown:12 };
+    if (!r.items.length) {
+      done(); statusEl.textContent = "";
+      var extra = "";
+      if (r.close.length) { RES.closeOnly = true; }
+      var hot = trending(cat, 8);
+      extra += hot.length ? '<p class="sugg">Les gens lisent sur : ' + chipsHTML(hot) + '</p>' : "";
+      if (!r.close.length) return fail(text ? "Aucune nouvelle" + where + " ne correspond à « " + text + " »" + (r.when ? " " + WHEN_LABEL[r.when] : "") + ". Essaie moins de mots ou d’autres mots" + (cat !== "all" ? ", ou cherche partout." : ".") : "Rien de nouveau" + where + " en ce moment.", text,
+        (cat !== "all" ? '<p class="sugg"><button type="button" class="qchip" data-all="1">Chercher « ' + esc(text) + ' » partout</button></p>' : "") + extra);
+      r.items = r.close; RES.closeOnly = true;
+    }
+    if (window.simonCar) simonCar.found();
+    renderResults();
+    $("results").focus({ preventScroll:true }); $("results").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  }
+  function renderResults(){
+    done();
+    var r = RES.r, text = RES.text, cat = RES.cat, list = r.items.slice();
+    if (RES.sort === "new") list.sort(function(a, b){ return b.iso > a.iso ? 1 : -1; });
+    var total = list.length, where = cat === "all" ? "" : " · " + LABEL[cat], when = r.when ? " · " + WHEN_LABEL[r.when] : "";
+    statusEl.textContent = "// " + total + (total === 1 ? " nouvelle" : " nouvelles") + (RES.closeOnly ? (total === 1 ? " qui s’en approche" : " qui s’en approchent") : "") + where + when;
+    var head = "";
+    if (r.fixed.length) head += '<p class="fixnote">Résultats pour <b>' + esc(r.fixed.reduce(function(t, f){ return t.replace(new RegExp(f[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), f[1]); }, text)) + '</b> (tu as tapé « ' + esc(text) + ' »)</p>';
+    if (r.widened) head += '<p class="fixnote">Pas grand-chose là-dessus dans les jeux vidéo, alors voici toutes les nouvelles sur le sujet.</p>';
+    if (RES.closeOnly) head += '<p class="fixnote">Aucune nouvelle n’a tous les mots de « ' + esc(text) + ' ». Celles-ci en ont quelques-uns.</p>';
+    manifesto(text && r.words.length ? total + (total === 1 ? " nouvelle" : " nouvelles") + " sur « " + text + " »" : "Le plus récent en " + (cat === "all" ? "tout" : LABEL[cat].toLowerCase()) + (r.when ? " " + WHEN_LABEL[r.when] : " en ce moment"));
+    var bar = '<li class="rbar">' + head + '<div class="sortbar mono" role="group" aria-label="Ordre">' +
+      (r.words.length ? '<button type="button" data-sort="best" aria-pressed="' + (RES.sort === "best") + '">Meilleur résultat</button>' : '') +
+      '<button type="button" data-sort="new" aria-pressed="' + (RES.sort === "new") + '">Plus récent d’abord</button></div>' +
+      (r.refine && r.refine.length && !RES.closeOnly ? '<p class="refine">Préciser : ' + r.refine.map(function(w){ return '<button type="button" class="qchip" data-add="' + esc(w) + '">+ ' + esc(w) + '</button>'; }).join("") + '</p>' : '') + '</li>';
+    HITS = {}; list.forEach(function(x){ HITS[x.it.url] = x.hits; });
+    var items = list.slice(0, RES.shown).map(function(x){ return x.it; });
+    grid.innerHTML = bar + cardsHTML(items) + (total > RES.shown ? '<li class="more"><button type="button" class="retry mono" data-more>Voir ' + Math.min(12, total - RES.shown) + ' de plus (encore ' + (total - RES.shown) + ')</button></li>' : "");
+    reveal(grid);
+  }
+  grid.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-sort],[data-more]"); if (!b || !RES) return;
+    if (b.hasAttribute("data-more")) { RES.shown += 12; renderResults(); var c = grid.querySelectorAll(".item")[RES.shown - 12]; if (c) { var a = c.querySelector("a"); if (a) a.focus({ preventScroll:true }); c.scrollIntoView({ behavior: calm ? "auto" : "smooth", block:"start" }); } return; }
+    RES.sort = b.getAttribute("data-sort"); RES.shown = 12; renderResults();
+  });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest(".qchip"); if (!b) return;
+    if (b.hasAttribute("data-add")) { q.value = (RES && RES.text ? RES.text + " " : q.value + " ") + b.getAttribute("data-add"); form.requestSubmit(); return; }
+    if (b.hasAttribute("data-all")) { var all = document.querySelector('input[name=cat][value=all]'); if (all) { all.checked = true; useCategory("all"); } }
+    else q.value = b.getAttribute("data-q");
+    form.requestSubmit();
+  });
+  // a story's picture from the packed picture sheets (one-file version)
+  function tileHTML(it){
+    var T = window.__NS && window.__NS.thumbs, t = T && it && T.map[it.id]; if (!t) return "";
+    var cols = t[4] || T.cols;
+    return '<span class="tile tsh' + t[0] + '" style="background-size:' + cols * 100 + '% ' + t[3] * 100 + '%;background-position:' + (cols > 1 ? t[1] / (cols - 1) * 100 : 0) + '% ' + (t[3] > 1 ? t[2] / (t[3] - 1) * 100 : 0) + '%"></span>';
+  }
+  window.tileHTML = tileHTML;
+  function when(it){
+    var t = Date.parse(it.iso || ""), m = (Date.now() - t) / 6e4;
+    if (!isFinite(m)) return it.date ? dayWord(it.date) : "";
+    if (m < 1) return "À l’instant"; if (m < 60) return "Il y a " + Math.floor(m) + " min"; if (m < 24 * 60) return "Il y a " + Math.floor(m / 60) + " h";
+    return dayWord(localDay(t));
+  }
+  // times stay right while the page is open
+  setInterval(function(){
+    document.querySelectorAll("time[datetime]").forEach(function(el){
+      var v = el.getAttribute("datetime"); if (v.length > 10) { var w = when({ iso:v, date:v.slice(0, 10) }); if (w && el.textContent !== w) el.textContent = w; }
+    });
+  }, 60000);
+  function dayWord(d){ var t = localDay(Date.now()), y = localDay(Date.now() - 864e5); return d === t ? "Aujourd’hui" : d === y ? "Hier" : new Date(d + "T12:00:00Z").toLocaleDateString("fr-CA", { month:"short", day:"numeric" }); }
+  function cardsHTML(items){
+    rememberItems(items);
+    return items.map(function(it, i){
+      var c = ACC[it.category] ? it.category : "all", photo = /^https:\/\//.test(it.image || "") ? it.image : "", tile = photo ? "" : tileHTML(it), src = photo || tile || world.thumb(c);
+      var name = c === "all" ? (it.category || "nouveau") : LABEL[c];
+      return '<li class="item" style="--i:' + i + '">' +
+        '<div class="obj' + (photo || tile ? ' has-photo' : '') + '" aria-hidden="true"><span class="idx mono">// ' + String(i + 1).padStart(2, "0") + '</span>' +
+          (photo ? '<img class="photo" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb="' + c + '" src="' + esc(photo) + '">' : tile ? tile : (src ? '<img alt="" src="' + src + '">' : '')) + '</div>' +
+        '<div class="body"><div class="label mono">' + (it.checked ? '<b class="ok" title="Vérifié sur la page source">✓ Vérifié</b>' : '') +
+        '<b>' + esc(name) + '</b>' + (it.date ? '<time datetime="' + esc(it.iso || it.date) + '" title="' + esc(it.iso ? new Date(it.iso).toLocaleString("fr-CA") : it.date) + '">' + esc(when(it)) + '</time>' : '') + (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
+        (it.popular ? '<span class="pop mono"><span aria-hidden="true">🔥 </span>' + esc(it.popular) + '</span>' : '') +
+        (it.brand ? '<p class="brand mono">' + esc(it.brand) + '</p>' : '') +
+        '<h3>' + hl(it.title, HITS[it.url]) + '</h3><p class="what">' + hl(it.what, HITS[it.url]) + '</p>' +
+        '<a class="open mono" data-read="' + esc(it.url) + '" href="' + readHref(it) + '">Lire sur Simon Site Searcher →</a></div></li>';
+    }).join("");
+  }
+
+  // a photo that can't load: show the 3D object instead
+  document.addEventListener("error", function(e){
+    var img = e.target; if (!img || !img.classList || !img.classList.contains("photo")) return;
+    img.classList.remove("photo"); img.parentNode.classList.remove("has-photo");
+    var t = world.thumb(img.dataset.fb || "all"); if (t) img.src = t; else img.remove();
+  }, true);
+
+  /* ---------- "Big right now": the checked feed ---------- */
+  var feed = null, sceneReady = false;
+  function ago(iso){
+    var m = Math.round((Date.now() - new Date(iso)) / 6e4), h = Math.round(m / 60);
+    return m < 1 ? "à l’instant" : m < 60 ? "il y a " + m + " minute" + (m > 1 ? "s" : "") : h < 48 ? "il y a " + h + " heure" + (h > 1 ? "s" : "") : "il y a " + Math.round(h / 24) + " jours";
+  }
+  // newest first, stories with a photo a little higher
+  function top(list, n){ return list.slice(0, n * 2).map(function(it, i){ return { it:it, k:i - (it.image ? 3 : 0) }; }).sort(function(a, b){ return a.k - b.k; }).slice(0, n).map(function(x){ return x.it; }); }
+  function renderFeed(){
+    if (!feed || !sceneReady) return;
+    var cat = currentCat, items = [];
+    $("nowCat").textContent = cat === "all" ? "partout" : "en " + LABEL[cat].toLowerCase();
+    if (cat === "all") {
+      // games first, then a little of everything else
+      items = top((feed.categories || {}).gaming || [], 6);
+      var lists = Object.keys(feed.categories || {}).filter(function(k){ return k !== "gaming"; }).map(function(k){ return top(feed.categories[k] || [], 2); });
+      while (items.length < 18 && lists.some(function(l){ return l.length; }))
+        lists.forEach(function(l){ if (l.length && items.length < 18) items.push(l.shift()); });
+    } else items = top((feed.categories || {})[cat] || [], cat === "gaming" ? 12 : 8);
+    var fm = $("feedMore"); fm.hidden = !items.length; fm.textContent = cat === "all" ? "Voir toutes les dernières nouvelles →" : "Tout voir en " + LABEL[cat] + " →";
+    $("nowMeta").textContent = feed.updatedAt
+      ? "Le plus récent de " + feed.sources + " sites de nouvelles · mis à jour " + ago(feed.updatedAt) + " · nouvelles aux 15 minutes"
+      : "La première mise à jour n’a pas encore eu lieu. Reviens bientôt.";
+    if (!calm && feedGrid.children.length && feedGrid.dataset.cat !== cat) { feedGrid.classList.remove("swap"); void feedGrid.offsetWidth; feedGrid.classList.add("swap"); }
+    feedGrid.dataset.cat = cat;
+    feedGrid.innerHTML = items.length ? cardsHTML(items) : (feed.updatedAt ? '<li class="notice">Rien de nouveau dans cette section en ce moment. Essaie une recherche plus haut.</li>' : "");
+    reveal(feedGrid); updateHud();
+  }
+  $("feedMore").addEventListener("click", function(){ q.value = ""; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable:true })); });
+  newsReady.then(function(j){
+    if (!j) throw 0; feed = j; renderFeed();
+    var hot = trending("gaming", 5); trending("all", 8).forEach(function(w){ if (hot.length < 8 && hot.indexOf(w) < 0) hot.push(w); });
+    if (hot.length) { $("hot").innerHTML = "Populaire en ce moment : " + hot.map(function(w){ return '<button type="button" class="qchip link" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join(" "); $("hot").hidden = false; numberChips($("hot")); }
+  }).catch(function(){ $("nowMeta").textContent = "Les nouvelles ne sont pas disponibles en ce moment. Réessaie dans une minute."; });
+
+  /* ---------- "Welcome back, Simon" when he opens the site ---------- */
+  (function(){
+    var w = $("welcome"), last = 0, timer;
+    try { last = +localStorage.getItem("ns-visit") || 0; localStorage.setItem("ns-visit", String(Date.now())); } catch (e) {}
+    var h = new Date().getHours();
+    $("welcomeWhen").textContent = (h < 5 ? "Bonne nuit" : h < 12 ? "Bon matin" : h < 18 ? "Bon après-midi" : "Bonsoir") + " · " + new Date().toLocaleDateString("fr-CA", { weekday:"long", month:"long", day:"numeric" });
+    function close(){ if (w.hidden || w.classList.contains("out")) return; w.classList.add("out"); clearTimeout(timer); setTimeout(function(){ w.hidden = true; }, 650); }
+    w.hidden = false;
+    w.addEventListener("click", close);
+    document.addEventListener("keydown", function(e){ if (!w.hidden && (e.key === "Escape" || e.key === "Enter")) close(); });
+    timer = setTimeout(close, 4200);
+    newsReady.then(function(j){
+      if (!j) return;
+      var cats = j.categories || {}, games = 0, other = 0, cut = last || Date.now() - 864e5;
+      Object.keys(cats).forEach(function(k){ cats[k].forEach(function(it){ if (Date.parse(it.iso) > cut) { if (k === "gaming") games++; else other++; } }); });
+      $("welcomeSub").textContent = (games || other)
+        ? games + (games === 1 ? " nouvelle" : " nouvelles") + " en jeux vidéo" + (other ? " et " + other + " dans les autres sections" : "") + (last ? " depuis ta dernière visite." : " aujourd’hui.")
+        : "Tu es à jour. Voici le plus récent en jeux vidéo.";
+    });
+  })();
+
+  /* ---------- "What's new today": a brief + highlights every day, with the days before ---------- */
+  var day = null, lastSeen = "";
+  try { lastSeen = localStorage.getItem("ns-last-day") || ""; } catch (e) {}
+  function isoToday(){ return localDay(Date.now()); }
+  function longDate(d){ return new Date(d + "T12:00:00Z").toLocaleDateString("fr-CA", { weekday:"long", month:"long", day:"numeric" }); }
+  function updateTimes(){ return "aux 15 minutes"; }
+  function renderDay(){
+    var list = $("todayList"), d = day;
+    if (!d || !d.date){
+      $("todayWhen").textContent = "aujourd’hui"; $("todayBrief").textContent = "La page du jour n’est pas encore prête. Elle se met à jour " + updateTimes() + ".";
+      $("todayMeta").textContent = ""; list.innerHTML = ""; $("dayPrev").disabled = $("dayNext").disabled = true; return;
+    }
+    var i = d.dates.indexOf(d.date), isToday = d.date === isoToday();
+    $("todayWhen").textContent = isToday ? "aujourd’hui" : longDate(d.date);
+    $("dayPrev").disabled = i < 0 || i >= d.dates.length - 1;
+    $("dayNext").disabled = i <= 0;
+    $("todayBrief").textContent = d.brief || "Voici les faits saillants du jour.";
+    $("todayMeta").textContent = longDate(d.date) + " · " + (d.items || []).length + " faits saillants parmi les nouvelles du jour" +
+      (d.updatedAt ? " · mis à jour " + ago(d.updatedAt) : "") + " · nouvelles " + updateTimes();
+    rememberItems(d.items);
+    list.innerHTML = (d.items || []).map(function(it){
+      var c = ACC[it.category] ? it.category : "all";
+      var fresh = it.date && it.date === d.date ? "Nouveau aujourd’hui" : it.fresh ? "Nouveau" : (lastSeen && it.date && it.date > lastSeen ? "Depuis ta dernière visite" : "");
+      var tl = tileHTML(it);
+      return '<li style="--c:' + ACC[c] + '">' + (tl ? '<div class="dthumb" aria-hidden="true">' + tl + '</div>' : '') + '<div class="tagrow"><span class="tag">' + esc(LABEL[c] || it.category) + '</span>' +
+        (fresh ? '<span class="new">' + fresh + '</span>' : '') + (it.date ? '<time datetime="' + esc(it.iso || it.date) + '">' + esc(when(it)) + '</time>' : '') +
+        (it.source ? '<span>' + esc(it.source) + '</span>' : '') + '</div>' +
+        '<h3><a data-read="' + esc(it.url) + '" href="' + readHref(it) + '">' + esc(it.title) + '</a></h3>' +
+        '<p>' + esc(it.what) + '</p></li>';
+    }).join("");
+    list.scrollLeft = 0; railState();
+  }
+  function railStep(){ var c = $("todayList").firstElementChild; return c ? c.getBoundingClientRect().width + 16 : 300; }
+  function railState(){
+    var l = $("todayList"), max = l.scrollWidth - l.clientWidth - 4;
+    $("railPrev").disabled = l.scrollLeft <= 4; $("railNext").disabled = l.scrollLeft >= max;
+    $("railPrev").hidden = $("railNext").hidden = max <= 0;
+  }
+  function railGo(dir){ $("todayList").scrollBy({ left: dir * railStep(), behavior: calm ? "auto" : "smooth" }); }
+  $("railPrev").addEventListener("click", function(){ railGo(-1); });
+  $("railNext").addEventListener("click", function(){ railGo(1); });
+  $("todayList").addEventListener("scroll", function(){ railState(); }, { passive:true });
+  $("todayList").addEventListener("keydown", function(e){
+    if (e.target !== this) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); railGo(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); railGo(-1); }
+  });
+  addEventListener("resize", function(){ railState(); });
+  function loadDay(date){
+    var json = function(u){ return fetch(u, { cache:"no-cache" }).then(function(r){ return r.ok ? r.json() : null; }); };
+    json("data/daily/index.json").then(function(ix){
+      if (!ix || !ix.dates || !ix.dates.length) return { date:null, dates:[], items:[], brief:"" };
+      var want = date && ix.dates.indexOf(date) >= 0 ? date : ix.dates[0];
+      return json("data/daily/" + want + ".json").then(function(d){ if (!d) throw 0; d.dates = ix.dates; return d; });
+    }).then(function(j){
+      if (!j) throw 0; day = j; renderDay();
+      if (!date && j.date) try { localStorage.setItem("ns-last-day", isoToday()); } catch (e) {}
+    }).catch(function(){ $("todayBrief").textContent = "Le résumé du jour n’est pas disponible en ce moment."; });
+  }
+  $("dayPrev").addEventListener("click", function(){ if (day && day.dates) loadDay(day.dates[day.dates.indexOf(day.date) + 1]); });
+  $("dayNext").addEventListener("click", function(){ if (day && day.dates) loadDay(day.dates[day.dates.indexOf(day.date) - 1]); });
+  loadDay();
+
+  /* ======================================================================
+     THE 3D WORLD (Three.js): foggy snow mountains, objects that assemble
+     inside an ice crystal on a glowing pedestal, portal rings, a camera
+     that drifts on scroll, and chromatic aberration while it moves.
+     ====================================================================== */
+  window.addEventListener("load", function(){
+    var ready = function(){ root.classList.add("ready"); sceneReady = true; renderFeed(); updateHud(); };
+    if (!window.THREE) { ready(); return; }
+    var canvas = $("world"), renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true }); } catch (e) { ready(); return; }
+    var small = innerWidth < 760;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = .72;
+
+    var FROST = new THREE.Color(0x2a2420);
+    var scene = new THREE.Scene();
+    scene.background = FROST.clone();
+    scene.fog = new THREE.FogExp2(FROST.clone(), .09);
+
+    /* studio reflections built from glowing panels (no image files needed) */
+    function studioEnv(r){
+      var s = new THREE.Scene(), box = new THREE.BoxGeometry(1, 1, 1);
+      var room = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color:0x3a3029, side:THREE.BackSide })); room.scale.setScalar(20); s.add(room);
+      [[0, 9, 0, 14, .2, 14, 0xffe2c4, 1.1], [-9, 2, 0, .2, 8, 10, 0xffa95e, 1.3], [9, 1, 2, .2, 7, 8, 0xffd2a0, .6], [0, -6, 0, 14, .2, 14, 0x3a2c22, 1]].forEach(function(p){
+        var m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color:new THREE.Color(p[6]).multiplyScalar(p[7]) }));
+        m.position.set(p[0], p[1], p[2]); m.scale.set(p[3], p[4], p[5]); s.add(m);
+      });
+      var pm = new THREE.PMREMGenerator(r), tex = pm.fromScene(s, .04).texture; pm.dispose();
+      return tex;
+    }
+    scene.environment = studioEnv(renderer);
+    scene.add(new THREE.HemisphereLight(0xffd9b0, 0x2a1e16, .32));
+    var sun = new THREE.DirectionalLight(0xffa860, 1.05); sun.position.set(-40, 18, 10); scene.add(sun);
+    var glow = new THREE.PointLight(new THREE.Color(ACC.all), 2.2, 26); glow.position.set(3, 6, 5); scene.add(glow);
+
+    /* ---- procedural snowy terrain ---- */
+    function hash(x, y){ var s = Math.sin(x*127.1 + y*311.7) * 43758.5453; return s - Math.floor(s); }
+    function vnoise(x, y){
+      var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf*xf*(3-2*xf), v = yf*yf*(3-2*yf);
+      var a = hash(xi, yi), b = hash(xi+1, yi), c = hash(xi, yi+1), d = hash(xi+1, yi+1);
+      return a + (b-a)*u + (c-a)*v + (a-b-c+d)*u*v;
+    }
+    function fbm(x, y){ var t = 0, amp = .5, f = 1; for (var i = 0; i < 5; i++){ t += amp*vnoise(x*f, y*f); f *= 2.03; amp *= .5; } return t; }
+    function smooth(a, b, x){ var t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); }
+    function H(x, z){
+      var d = Math.hypot(x, z), m = smooth(9, 70, d);
+      var ridge = 1 - Math.abs(fbm(x*.016 + 3, z*.016) * 2 - 1);
+      return fbm(x*.04, z*.04) * 2.4 * (.35 + m) + ridge*ridge*30*m + 1.3*Math.exp(-d*d/60) - 1.4;
+    }
+    var seg = small ? 110 : 170, tg = new THREE.PlaneGeometry(340, 340, seg, seg); tg.rotateX(-Math.PI/2);
+    var tp = tg.attributes.position;
+    for (var i = 0; i < tp.count; i++) tp.setY(i, H(tp.getX(i), tp.getZ(i)));
+    tg.computeVertexNormals();
+    var tn = tg.attributes.normal, cols = new Float32Array(tp.count * 3);
+    for (i = 0; i < tp.count; i++){
+      var steep = smooth(.94, .68, tn.getY(i)), shade = .34 - steep*.2 - (hash(i, 7)*.05);
+      cols[i*3] = shade; cols[i*3+1] = shade*.92; cols[i*3+2] = shade*.84;
+    }
+    tg.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+    scene.add(new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.95, metalness:0, flatShading:true, envMapIntensity:.25 })));
+    var BASE = H(0, 0);
+
+    /* ---- falling snow ---- */
+    var SN = small ? 700 : 1500, sp = new Float32Array(SN*3);
+    for (i = 0; i < SN; i++){ sp[i*3] = (Math.random()-.5)*80; sp[i*3+1] = Math.random()*30; sp[i*3+2] = (Math.random()-.5)*80; }
+    var sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+    var snow = new THREE.Points(sg, new THREE.PointsMaterial({ color:0xffe2c0, size:.09, transparent:true, opacity:.55, depthWrite:false }));
+    scene.add(snow);
+
+    /* ---- constellation line network (intro "wireframe" look) ---- */
+    var NP = 70, pts = [], lp = [];
+    for (i = 0; i < NP; i++) pts.push(new THREE.Vector3((Math.random()-.5)*22, BASE + 1 + Math.random()*9, (Math.random()-.5)*14 - 2));
+    for (i = 0; i < NP; i++) for (var j = i+1; j < NP; j++) if (pts[i].distanceTo(pts[j]) < 3.4) lp.push(pts[i].x, pts[i].y, pts[i].z, pts[j].x, pts[j].y, pts[j].z);
+    var lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lp, 3));
+    var net = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color:0xc9a27a, transparent:true, opacity:0, depthWrite:false }));
+    scene.add(net);
+
+    /* ---- pedestal with glowing rings ---- */
+    var accentMats = [];
+    function accentMat(op){ var m = new THREE.MeshBasicMaterial({ color:new THREE.Color(ACC.all), transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, toneMapped:false }); m.userData.op = op; accentMats.push(m); return m; }
+    var ped = new THREE.Group(); ped.position.y = BASE + .1; scene.add(ped);
+    ped.add(new THREE.Mesh(new THREE.CylinderGeometry(3, 3.4, .4, 72), new THREE.MeshPhysicalMaterial({ color:0x3b322b, roughness:.35, clearcoat:1, clearcoatRoughness:.15 })));
+    var rings = [];
+    [[2.55, 2.68, 2*Math.PI, .9], [3.7, 3.78, Math.PI*1.55, .6], [4.5, 4.54, Math.PI*.9, .45], [5.4, 5.43, Math.PI*1.8, .3]].forEach(function(r, k){
+      var m = new THREE.Mesh(new THREE.RingGeometry(r[0], r[1], 120, 1, 0, r[2]), accentMat(r[3]));
+      m.rotation.x = -Math.PI/2; m.position.y = .22 + k*.01; ped.add(m); rings.push(m);
+    });
+
+    /* ---- holographic screen texture ---- */
+    var holoCv = document.createElement("canvas"); holoCv.width = holoCv.height = 256;
+    var hctx = holoCv.getContext("2d"), holo = new THREE.CanvasTexture(holoCv); holo.encoding = THREE.sRGBEncoding;
+    function paintHolo(t){
+      var g = hctx.createLinearGradient(0, 0, 256, 256);
+      for (var k = 0; k <= 4; k++) g.addColorStop(k/4, "hsl(" + ((t*35 + k*55) % 360) + ",85%,66%)");
+      hctx.fillStyle = g; hctx.fillRect(0, 0, 256, 256);
+      hctx.globalAlpha = .35; hctx.fillStyle = "#fff";
+      for (var b = 0; b < 5; b++){ var y = ((t*60 + b*60) % 320) - 40; hctx.beginPath(); hctx.moveTo(0, y); hctx.lineTo(256, y - 90); hctx.lineTo(256, y - 70); hctx.lineTo(0, y + 20); hctx.fill(); }
+      hctx.globalAlpha = .12; hctx.fillStyle = "#000";
+      for (var s = 0; s < 256; s += 4) hctx.fillRect(0, s, 256, 1);
+      hctx.globalAlpha = 1; holo.needsUpdate = true;
+    }
+    paintHolo(0);
+
+    function gloss(color, o){ return new THREE.MeshPhysicalMaterial(Object.assign({ color:color, metalness:.1, roughness:.22, clearcoat:1, clearcoatRoughness:.08, envMapIntensity:.45 }, o || {})); }
+    function chrome(color){ return new THREE.MeshPhysicalMaterial({ color:color || 0xe8e8ee, metalness:1, roughness:.12, clearcoat:1 }); }
+    function glass(color){ return new THREE.MeshPhysicalMaterial({ color:color || 0xffffff, metalness:0, roughness:.04, clearcoat:1, transparent:true, opacity:.18, depthWrite:false }); }
+    function screen(){ return new THREE.MeshBasicMaterial({ map:holo, toneMapped:false }); }
+    function M(g, m, x, y, z){ var o = new THREE.Mesh(g, m); o.position.set(x||0, y||0, z||0); return o; }
+
+    var BUILD = {
+      all: function(g){ /* magnifying glass: the Simon Site Searcher "scope" */
+        g.add(M(new THREE.TorusGeometry(1.25, .2, 24, 80), chrome()));
+        var lens = M(new THREE.CircleGeometry(1.12, 64), new THREE.MeshBasicMaterial({ map:holo, transparent:true, opacity:.85, toneMapped:false })); g.add(lens);
+        g.add(M(new THREE.SphereGeometry(1.12, 48, 24, 0, Math.PI*2, 0, .5), glass(), 0, 0, -.82).rotateX(Math.PI/2));
+        var h = M(new THREE.CylinderGeometry(.17, .22, 1.9, 32), gloss(0x0d0d0d), 1.55, -1.55, 0); h.rotation.z = Math.PI/4; g.add(h);
+        var c = M(new THREE.CylinderGeometry(.26, .26, .3, 32), chrome(), 1.02, -1.02, 0); c.rotation.z = Math.PI/4; g.add(c);
+        g.rotation.z = .12;
+      },
+      gaming: function(g){ /* game console */
+        var body = gloss(0x5b3cff);
+        g.add(M(new THREE.BoxGeometry(2.6, 1.5, .6), body));
+        g.add(M(new THREE.SphereGeometry(.82, 32, 20), body, -1.35, -.2, 0)); g.add(M(new THREE.SphereGeometry(.82, 32, 20), body, 1.35, -.2, 0));
+        g.add(M(new THREE.BoxGeometry(2.9, 1.9, .9), glass(0xbfd8ff), 0, -.05, 0));
+        g.add(M(new THREE.PlaneGeometry(1.1, .72), screen(), 0, .2, .31));
+        g.add(M(new THREE.BoxGeometry(.6, .18, .16), gloss(0x111111), -1.3, 0, .38)); g.add(M(new THREE.BoxGeometry(.18, .6, .16), gloss(0x111111), -1.3, 0, .38));
+        [[1.15,.22,0xff4f6d],[1.5,-.05,0x3dff8a],[1.15,-.32,0x3db8ff],[.8,-.05,0xffd23d]].forEach(function(b){ g.add(M(new THREE.SphereGeometry(.13, 20, 14), gloss(b[2]), b[0], b[1], .36)); });
+      },
+      canada: function(g){ /* maple leaf */
+        var half = [[0,1],[.13,.74],[.3,.82],[.24,.36],[.5,.6],[.56,.47],[.82,.52],[.72,.24],[.86,.18],[.5,-.08],[.56,-.22],[.06,-.15],[.04,-.55]], sh = new THREE.Shape(), pts = half.concat(half.slice(1).reverse().map(function(p){ return [-p[0], p[1]]; }));
+        pts.forEach(function(p, i){ if (i) sh.lineTo(p[0] * 1.55, p[1] * 1.55); else sh.moveTo(p[0] * 1.55, p[1] * 1.55); });
+        var leaf = M(new THREE.ExtrudeGeometry(sh, { depth:.22, bevelEnabled:true, bevelThickness:.06, bevelSize:.05, bevelSegments:3 }), gloss(0xd81f26, { clearcoatRoughness:.15 }), 0, -.38, -.11);
+        g.add(leaf);
+        g.add(M(new THREE.ExtrudeGeometry(sh, { depth:.02, bevelEnabled:false }), glass(0xffffff), 0, -.38, .2));
+        g.rotation.z = -.08;
+      },
+      cars: function(g){ /* Simon's car: black G35-style coupe (1 unit = 1 m), SIMON plates */
+        function smooth(keys, x, k){ // smooth interpolation through keyframes [x, v1, v2...] (keys sorted by x descending)
+          if (x >= keys[0][0]) return keys[0][k]; if (x <= keys[keys.length-1][0]) return keys[keys.length-1][k];
+          for (var i = 0; i < keys.length - 1; i++){ var a = keys[i], b = keys[i+1];
+            if (x <= a[0] && x >= b[0]){ // Catmull-Rom: smooth curve through every key, no flat steps
+              var t = (a[0] - x) / (a[0] - b[0]), p0 = (keys[i-1] || a)[k], p1 = a[k], p2 = b[k], p3 = (keys[i+2] || b)[k];
+              return .5 * (2*p1 + (-p0 + p2)*t + (2*p0 - 5*p1 + 4*p2 - p3)*t*t + (-p0 + 3*p1 - 3*p2 + p3)*t*t*t); } }
+        }
+        function sp(v, e){ return (v < 0 ? -1 : 1) * Math.pow(Math.abs(v), e); }
+        function loft(xs, ring, section, closed){ // sweep a cross-section along the car's length
+          var pos = [], idx = [], n = ring + (closed ? 0 : 1);
+          xs.forEach(function(x){ for (var j = 0; j < n; j++){ var p = section(x, j / ring); pos.push(x, p[0], p[1]); } });
+          for (var i = 0; i < xs.length - 1; i++) for (var j = 0; j < ring; j++){
+            var a = i*n + j, b = i*n + (j + 1) % n, c = (i+1)*n + j, d = (i+1)*n + (j + 1) % n;
+            idx.push(a, c, b, b, c, d);
+          }
+          var geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); return geo;
+        }
+        var paint = new THREE.MeshPhysicalMaterial({ color:0x020203, metalness:.1, roughness:.3, clearcoat:1, clearcoatRoughness:.02, envMapIntensity:.55, side:THREE.DoubleSide });
+        var glassM = new THREE.MeshPhysicalMaterial({ color:0x0b0e13, metalness:.35, roughness:.02, clearcoat:1, envMapIntensity:1.4, side:THREE.DoubleSide });
+        var trim = new THREE.MeshStandardMaterial({ color:0x0a0a0b, roughness:.6, metalness:.3 });
+        var silver = new THREE.MeshPhysicalMaterial({ color:0xd8dee4, metalness:1, roughness:.08, clearcoat:1 });
+        // ---- body: side profile (top, bottom) and plan width, front (+x) to rear
+        var BODY = [[2.36,.4,.36,.04],[2.35,.45,.31,.36],[2.32,.5,.27,.6],[2.24,.58,.23,.78],[2.05,.68,.2,.87],[1.7,.76,.2,.9],
+                    [1.2,.83,.2,.91],[.75,.9,.2,.92],[0,.95,.2,.92],[-.8,.98,.2,.92],[-1.5,1.0,.21,.91],[-1.9,1.0,.22,.89],
+                    [-2.15,.96,.26,.84],[-2.28,.83,.31,.73],[-2.33,.66,.38,.56],[-2.36,.56,.44,.3],[-2.375,.5,.48,.04]];
+        var WHEELS = [1.42, -1.43];
+        function bodySec(x, t){
+          var top = smooth(BODY, x, 1), bot = smooth(BODY, x, 2), w = smooth(BODY, x, 3);
+          WHEELS.forEach(function(cx){ var dx = x - cx; if (Math.abs(dx) < .41) bot = Math.max(bot, .33 + Math.sqrt(.41*.41 - dx*dx)); });
+          var a = t * Math.PI * 2, py = sp(Math.sin(a), .45), pz = sp(Math.cos(a), .45);
+          var mid = (top + bot) / 2, hh = (top - bot) / 2;
+          return [mid + py*hh, w * pz * (py > 0 ? 1 - .16*py : 1)];
+        }
+        var xs = []; for (var i = 0; i <= 180; i++) xs.push(2.375 - i * 4.75 / 180);
+        g.add(new THREE.Mesh(loft(xs, 56, bodySec, true), paint));
+        // ---- greenhouse: windshield, roof, long fastback glass
+        var CAB = [[.82,.93],[.55,1.06],[.25,1.24],[0,1.33],[-.3,1.385],[-.65,1.375],[-.95,1.3],[-1.25,1.17],[-1.55,1.04],[-1.78,.99]];
+        function cabSec(x, t){
+          var base = smooth(BODY, x, 1) - .02, top = Math.max(base + .002, smooth(CAB, x, 1));
+          var a = t * Math.PI, py = Math.pow(Math.sin(a), .5), pz = sp(Math.cos(a), .45);
+          return [base + py * (top - base), pz * (.79 - .22*py)];
+        }
+        var cx = []; for (i = 0; i <= 90; i++) cx.push(.82 - i * 2.6 / 90);
+        g.add(new THREE.Mesh(loft(cx, 40, cabSec, false), glassM));
+        // painted roof panel, so the side windows read as real windows
+        var rx = []; for (i = 0; i <= 50; i++) rx.push(.05 - i * 1.25 / 50);
+        g.add(new THREE.Mesh(loft(rx, 24, function(x, t){ var q = cabSec(x, .3 + t * .4); return [q[0] + .006, q[1] * 1.012]; }, false), paint));
+        // ---- front: swept silver headlights, slatted grille, intake, fog lights
+        [-1, 1].forEach(function(sd){
+          var h = M(new THREE.SphereGeometry(1, 32, 16), silver, 2.11, .6, sd*.55); h.scale.set(.3, .05, .12); h.rotation.y = -sd*.6; h.rotation.z = -.22; g.add(h);
+          g.add(M(new THREE.SphereGeometry(.045, 16, 10), new THREE.MeshBasicMaterial({ color:0xfff2dc, toneMapped:false }), 2.2, .6, sd*.52));
+          g.add(M(new THREE.SphereGeometry(.05, 16, 10), new THREE.MeshBasicMaterial({ color:0xffb24a, toneMapped:false }), 2.27, .37, sd*.6));
+          // taillights and exhaust
+          var tl = M(new THREE.BoxGeometry(.04, .08, .36), new THREE.MeshBasicMaterial({ color:0xd8201a, toneMapped:false }), -2.25, .86, sd*.52); tl.rotation.y = sd*.45; g.add(tl);
+          var ex = M(new THREE.CylinderGeometry(.045, .045, .12, 20), silver, -2.32, .3, sd*.45); ex.rotation.z = Math.PI/2; g.add(ex);
+          // mirrors and door handles
+          var mr = M(new THREE.SphereGeometry(1, 20, 12), paint, .58, .97, sd*.83); mr.scale.set(.09, .06, .1); g.add(mr);
+          g.add(M(new THREE.BoxGeometry(.12, .02, .015), silver, -.25, .88, sd*.905));
+        });
+        g.add(M(new THREE.BoxGeometry(.05, .17, .6), trim, 2.28, .56, 0));
+        for (i = 0; i < 4; i++) g.add(M(new THREE.BoxGeometry(.06, .012, .58), silver, 2.3, .5 + i*.04, 0));
+        g.add(M(new THREE.BoxGeometry(.05, .1, .86), trim, 2.3, .36, 0));
+        // ---- plates
+        var pc = document.createElement("canvas"); pc.width = 256; pc.height = 80; var px = pc.getContext("2d");
+        px.fillStyle = "#f4efe6"; px.fillRect(0, 0, 256, 80); px.strokeStyle = "#1c3f8f"; px.lineWidth = 6; px.strokeRect(3, 3, 250, 74);
+        px.fillStyle = "#1c3f8f"; px.font = "bold 50px Arial, sans-serif"; px.textAlign = "center"; px.textBaseline = "middle"; px.fillText("SIMON", 128, 44);
+        var plate = new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(pc), toneMapped:false, side:THREE.DoubleSide });
+        var fp = M(new THREE.PlaneGeometry(.38, .12), plate, 2.335, .42, 0); fp.rotation.y = Math.PI/2; g.add(fp);
+        var rp = M(new THREE.PlaneGeometry(.38, .12), plate, -2.345, .6, 0); rp.rotation.y = -Math.PI/2; g.add(rp);
+        // ---- wheels: tyre, black 10-spoke rim, lip, centre cap
+        var tyre = new THREE.MeshStandardMaterial({ color:0x080808, roughness:.95, envMapIntensity:.3 }), rim = new THREE.MeshPhysicalMaterial({ color:0x0b0b0d, metalness:.6, roughness:.3, clearcoat:1, envMapIntensity:.6 });
+        WHEELS.forEach(function(wx){ [-1, 1].forEach(function(sd){
+          var wz = sd*.79;
+          var t = M(new THREE.CylinderGeometry(.33, .33, .23, 48), tyre, wx, .33, wz); t.rotation.x = Math.PI/2; g.add(t);
+          g.add(M(new THREE.TorusGeometry(.235, .014, 10, 48), rim, wx, .33, wz + sd*.116));
+          for (var k = 0; k < 10; k++){ var a = k * Math.PI / 5;
+            var s = M(new THREE.BoxGeometry(.034, .2, .02), rim, wx + Math.cos(a)*.135, .33 + Math.sin(a)*.135, wz + sd*.118); s.rotation.z = a - Math.PI/2; g.add(s); }
+          g.add(M(new THREE.CylinderGeometry(.045, .045, .03, 20), silver, wx, .33, wz + sd*.12).rotateX(Math.PI/2));
+        }); });
+        g.position.y = -.66; g.rotation.y = -.55; g.scale.setScalar(.95);
+      },
+      food: function(g){
+        g.add(M(new THREE.SphereGeometry(1.3, 40, 20, 0, Math.PI*2, 0, Math.PI/2), gloss(0xa9541a, { clearcoatRoughness:.3 }), 0, .45, 0));
+        g.add(M(new THREE.CylinderGeometry(1.45, 1.42, .14, 48), gloss(0x1f9e3a), 0, .38, 0));
+        g.add(M(new THREE.CylinderGeometry(1.38, 1.38, .1, 48), gloss(0xf2b300), 0, .26, 0));
+        g.add(M(new THREE.CylinderGeometry(1.32, 1.32, .42, 48), gloss(0x3a1a0a, { roughness:.5 }), 0, 0, 0));
+        g.add(M(new THREE.CylinderGeometry(1.3, 1.18, .36, 48), gloss(0xa9541a, { clearcoatRoughness:.3 }), 0, -.38, 0));
+        for (var i = 0; i < 16; i++){ var a = i*2.4, rr = .35 + (i%4)*.22; g.add(M(new THREE.SphereGeometry(.055, 10, 8), gloss(0xfff6dc), Math.cos(a)*rr, 1.05 + .25 - rr*.28, Math.sin(a)*rr)); }
+        g.rotation.x = .18;
+      },
+      store: function(g){
+        g.add(M(new THREE.BoxGeometry(2, 2.2, .95), gloss(0x0d0d0d)));
+        g.add(M(new THREE.TorusGeometry(.58, .08, 16, 48, Math.PI), chrome(), 0, 1.1, 0));
+        var tag = M(new THREE.BoxGeometry(.9, .55, .06), screen(), .95, .2, .55); tag.rotation.z = -.35; g.add(tag);
+        g.add(M(new THREE.PlaneGeometry(1.3, .6), screen(), 0, -.2, .48));
+      },
+      tech: function(g){
+        g.add(M(new THREE.BoxGeometry(1.55, 3, .2), chrome(0x2a2a33)));
+        g.add(M(new THREE.PlaneGeometry(1.38, 2.75), screen(), 0, 0, .105));
+        g.add(M(new THREE.CylinderGeometry(.14, .14, .08, 24), glass(), -.45, 1.2, -.13).rotateX(Math.PI/2));
+        g.rotation.z = -.15;
+      },
+      movies: function(g){
+        g.add(M(new THREE.BoxGeometry(2.6, 1.6, .25), gloss(0x0d0d0d)));
+        g.add(M(new THREE.PlaneGeometry(2.2, 1.2), screen(), 0, 0, .13));
+        var top = new THREE.Group(); top.position.set(-1.3, .85, 0);
+        top.add(M(new THREE.BoxGeometry(2.6, .4, .25), gloss(0xffffff), 1.3, .2, 0));
+        for (var i = 0; i < 5; i++) top.add(M(new THREE.BoxGeometry(.25, .41, .26), gloss(0x0d0d0d), .3 + i*.5, .2, 0));
+        top.rotation.z = .3; g.add(top);
+      },
+      music: function(g){
+        g.add(M(new THREE.CylinderGeometry(1.5, 1.5, .08, 64), gloss(0x0d0d0d, { roughness:.25 })).rotateX(Math.PI/2));
+        g.add(M(new THREE.CircleGeometry(.55, 48), screen(), 0, 0, .05));
+        g.add(M(new THREE.TorusGeometry(1.1, .012, 6, 80), chrome(), 0, 0, .05)); g.add(M(new THREE.TorusGeometry(.8, .012, 6, 80), chrome(), 0, 0, .05));
+        g.add(M(new THREE.SphereGeometry(.06, 12, 8), chrome(), 0, 0, .06));
+      },
+      sport: function(g){
+        g.add(M(new THREE.IcosahedronGeometry(1.5, 1), gloss(0xffffff, { flatShading:true })));
+        g.add(M(new THREE.IcosahedronGeometry(1.515, 1), new THREE.MeshBasicMaterial({ color:0x0d0d0d, wireframe:true })));
+      }
+    };
+
+    function build(id){ var grp = new THREE.Group(); (BUILD[id] || BUILD.all)(grp); return grp; }
+    function dispose(o){ o.traverse(function(n){ if (n.geometry) n.geometry.dispose(); if (n.material && n.material.map !== holo && accentMats.indexOf(n.material) < 0) n.material.dispose(); }); }
+
+    /* ---- ice crystal that grows around the object ---- */
+    function crystalGeo(seed){
+      var g = new THREE.IcosahedronGeometry(2.45, 1), p = g.attributes.position, v = new THREE.Vector3(), cache = {};
+      for (var k = 0; k < p.count; k++){
+        v.fromBufferAttribute(p, k); var key = v.x.toFixed(3) + "," + v.y.toFixed(3) + "," + v.z.toFixed(3);
+        if (!cache[key]) cache[key] = .86 + hash(k + seed, seed * 3.1) * .3;
+        v.multiplyScalar(cache[key]); v.y *= 1.12; p.setXYZ(k, v.x, v.y, v.z);
+      }
+      g.computeVertexNormals(); return g;
+    }
+    function makeCrystal(seed){
+      var c = new THREE.Group(), g = crystalGeo(seed);
+      c.add(new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color:0xffd9a8, roughness:.06, metalness:0, clearcoat:1, transparent:true, opacity:.1, flatShading:true, side:THREE.DoubleSide, depthWrite:false })));
+      c.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 8), new THREE.LineBasicMaterial({ color:0xffe6c8, transparent:true, opacity:.6 })));
+      return c;
+    }
+    var stageGrp = new THREE.Group(); stageGrp.position.y = BASE + 2.85; scene.add(stageGrp);
+    var crystal = makeCrystal(1); crystal.scale.setScalar(.001); stageGrp.add(crystal);
+    var dome = new THREE.Mesh(new THREE.IcosahedronGeometry(2.75, 2), new THREE.MeshBasicMaterial({ color:0xb08a66, wireframe:true, transparent:true, opacity:0, depthWrite:false }));
+    stageGrp.add(dome);
+    var holder = new THREE.Group(); stageGrp.add(holder);
+
+    /* ---- portal rings (searching + category change) ---- */
+    var portal = new THREE.Group(); stageGrp.add(portal); var pRings = [];
+    for (i = 0; i < 6; i++){ var pr = new THREE.Mesh(new THREE.TorusGeometry(2.3, .03, 8, 140), accentMat(0)); portal.add(pr); pRings.push(pr); }
+
+    /* ---- assembling / disassembling the object piece by piece ---- */
+    var current = null, leaving = [], shapeId = "", tAssemble = -10;
+    function rnd(){ return Math.random(); }
+    function prepare(group, now){
+      var parts = []; group.traverse(function(n){ if (n.isMesh) parts.push(n); });
+      parts.forEach(function(m, k){
+        var dir = new THREE.Vector3(rnd()-.5, rnd()-.2, rnd()-.5).normalize().multiplyScalar(5 + rnd()*6);
+        m.userData.to = { p:m.position.clone(), q:m.quaternion.clone(), s:m.scale.clone() };
+        m.userData.from = { p:m.position.clone().add(dir), q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd()*6, rnd()*6, rnd()*6)) };
+        m.userData.delay = k * Math.min(.045, 1.6 / parts.length);
+      });
+      group.userData = { parts:parts, t0:now };
+    }
+    function backOut(k){ var c = 1.6; return 1 + (c+1)*Math.pow(k-1, 3) + c*Math.pow(k-1, 2); }
+    function setShape(id){
+      if (!BUILD[id]) id = "all"; if (id === shapeId) return; shapeId = id;
+      var now = performance.now() / 1000;
+      if (current) { current.userData.out = now; leaving.push(current); }
+      current = build(id); prepare(current, now + (leaving.length ? .25 : 0)); holder.add(current);
+      tAssemble = now; crystal.scale.setScalar(.001);
+      var c = new THREE.Color(ACC[id] || ACC.all);
+      accentMats.forEach(function(m){ m.color.copy(c); }); glow.color.copy(c);
+      redraw();
+    }
+    function animateParts(now){
+      if (current) current.userData.parts.forEach(function(m){
+        var u = m.userData, k = calm ? 1 : Math.min(1, Math.max(0, (now - current.userData.t0 - u.delay) / .9)), e = backOut(k);
+        m.position.lerpVectors(u.from.p, u.to.p, e);
+        m.quaternion.copy(u.from.q).slerp(u.to.q, Math.min(1, e));
+        m.scale.copy(u.to.s).multiplyScalar(Math.max(.001, Math.min(1, k * 1.6)));
+      });
+      leaving = leaving.filter(function(g){
+        var k = Math.min(1, (now - g.userData.out) / .45);
+        g.userData.parts.forEach(function(m){
+          var u = m.userData, e = k*k*k;
+          m.position.lerpVectors(u.to.p, u.from.p, e);
+          m.scale.copy(u.to.s).multiplyScalar(Math.max(.001, 1 - k));
+        });
+        if (k >= 1 || calm) { holder.remove(g); dispose(g); return false; }
+        return true;
+      });
+    }
+
+    /* ---- post-processing: chromatic aberration, vignette, film grain ---- */
+    var rt = new THREE.WebGLRenderTarget(1, 1); rt.texture.encoding = THREE.sRGBEncoding;
+    var post = new THREE.ShaderMaterial({
+      uniforms:{ tDiffuse:{ value:rt.texture }, uAmt:{ value:0 }, uTime:{ value:0 } },
+      vertexShader:"varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }",
+      fragmentShader:[
+        "uniform sampler2D tDiffuse; uniform float uAmt; uniform float uTime; varying vec2 vUv;",
+        "float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }",
+        "void main(){",
+        "  vec2 d = vUv - .5; float r2 = dot(d, d); vec2 o = d * uAmt * (.6 + r2 * 2.5);",
+        "  vec3 c = vec3(texture2D(tDiffuse, vUv + o).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - o).b);",
+        "  c *= 1. - r2 * .62;",
+        "  c += (h(vUv * 900. + uTime) - .5) * .018;",
+        "  gl_FragColor = vec4(c, 1.);",
+        "}"].join("\n"),
+      depthTest:false, depthWrite:false
+    });
+    var postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
+
+    /* ---- camera path keyed to scroll ---- */
+    var cam = new THREE.PerspectiveCamera(38, 1, .1, 400);
+    var KEYS = [
+      { p:0,   pos:[0, BASE + 5.2, 14.5], look:[0, BASE + 2.6, 0] },
+      { p:.45, pos:[8, BASE + 9, 19],    look:[0, BASE + 3, 0] },
+      { p:1,   pos:[-7, BASE + 17, 36],  look:[0, BASE + 7, -40] }
+    ];
+    var camPos = new THREE.Vector3(0, BASE + 3.8, 8.5), camLook = new THREE.Vector3(0, BASE + 2.9, 0);
+    var tPos = new THREE.Vector3(), tLook = new THREE.Vector3(), lastPos = camPos.clone();
+    function pathAt(p){
+      for (var k = 0; k < KEYS.length - 1; k++){
+        var a = KEYS[k], b = KEYS[k+1];
+        if (p <= b.p || k === KEYS.length - 2){
+          var e = smooth(0, 1, (p - a.p) / (b.p - a.p));
+          tPos.set(a.pos[0] + (b.pos[0]-a.pos[0])*e, a.pos[1] + (b.pos[1]-a.pos[1])*e, a.pos[2] + (b.pos[2]-a.pos[2])*e);
+          tLook.set(a.look[0] + (b.look[0]-a.look[0])*e, a.look[1] + (b.look[1]-a.look[1])*e, a.look[2] + (b.look[2]-a.look[2])*e);
+          return;
+        }
+      }
+    }
+    var W = 1, Hh = 1;
+    function resize(){
+      W = innerWidth; Hh = innerHeight; small = W < 760;
+      renderer.setSize(W, Hh, false);
+      var pr = renderer.getPixelRatio(); rt.setSize(Math.round(W*pr), Math.round(Hh*pr));
+      cam.aspect = W / Hh; cam.fov = small ? 60 : 38;
+      // shift the view so the object sits to the right of the text (or above it on phones)
+      if (small) cam.setViewOffset(W, Hh, 0, Hh * .27, W, Hh); else cam.setViewOffset(W, Hh, -W * .2, 0, W, Hh);
+      cam.updateProjectionMatrix(); redraw();
+    }
+    addEventListener("resize", resize);
+
+    var mx = 0, my = 0, tmx = 0, tmy = 0;
+    addEventListener("pointermove", function(e){ tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; });
+    var t0 = performance.now() / 1000, searchLevel = 0, burstAt = -10, lastHolo = 0, hudV = new THREE.Vector3();
+
+    function frame(nowMs){
+      var now = nowMs / 1000, t = now - t0, intro = calm ? 1 : smooth(0, 2.6, t);
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight), p = Math.min(1, scrollY / maxScroll);
+      pathAt(p);
+      mx += (tmx - mx) * .05; my += (tmy - my) * .05;
+      tPos.x += mx * 1.2; tPos.y -= my * .6;
+      if (!calm && intro < 1) { tPos.lerp(new THREE.Vector3(0, BASE + 3.8, 8.5), 1 - intro); }
+      if (calm) { camPos.copy(tPos); camLook.copy(tLook); } else { camPos.lerp(tPos, .07); camLook.lerp(tLook, .07); }
+      cam.position.copy(camPos); cam.lookAt(camLook);
+      var vel = camPos.distanceTo(lastPos); lastPos.copy(camPos);
+
+      scene.fog.density = calm ? .0105 : .0105 + (1 - smooth(.5, 2.4, t)) * .08;
+      net.material.opacity = calm ? .25 : smooth(0, .8, t) * (.55 - smooth(1.6, 3.2, t) * .3) * (1 - p);
+      animateParts(now);
+
+      var ta = calm ? 9 : now - tAssemble;
+      crystal.scale.setScalar(Math.max(.001, backOut(Math.min(1, Math.max(0, (ta - .55) / .7)))));
+      dome.material.opacity = calm ? 0 : Math.max(0, .5 * (1 - Math.abs(ta - .35) / .45));
+      dome.scale.setScalar(1 + ta * .04);
+
+      searchLevel += ((searching ? 1 : 0) - searchLevel) * .05;
+      var burst = Math.max(0, 1 - (now - burstAt) / 1.1);
+      var lvl = calm ? 0 : Math.max(searchLevel, burst);
+      pRings.forEach(function(r, k){
+        var f = ((t * (searching ? .55 : .9)) + k / pRings.length) % 1;
+        r.scale.setScalar(1 + f * 3.2); r.material.opacity = lvl * (1 - f) * .9;
+        r.quaternion.copy(cam.quaternion);
+      });
+
+      if (!calm) {
+        holder.rotation.y = (searching ? holder.rotation.y + .05 : Math.sin(t * .5) * .5 + mx * 1.2);
+        holder.rotation.x = my * .4; holder.position.y = Math.sin(t * 1.2) * .12;
+        crystal.rotation.y = t * .12; rings.forEach(function(r, k){ r.rotation.z = t * (k % 2 ? -.2 : .15) * (1 + k * .3); });
+        var a = snow.geometry.attributes.position;
+        for (var s = 0; s < SN; s++){ var y = a.getY(s) - .025 - (s % 7) * .004; if (y < BASE - 2) y = 30; a.setY(s, y); a.setX(s, a.getX(s) + Math.sin(t + s) * .004); }
+        a.needsUpdate = true;
+        if (t - lastHolo > .04) { paintHolo(t); lastHolo = t; }
+      }
+      accentMats.forEach(function(m){ if (m.userData.op) m.opacity = m.userData.op * (.75 + .25 * Math.sin(t * 2)); });
+
+      /* HUD label follows a point next to the object */
+      hudV.set(2.4, 2.4, 0).add(stageGrp.position).project(cam);
+      var hx = (hudV.x * .5 + .5) * W, hy = (-hudV.y * .5 + .5) * Hh;
+      hud.style.transform = "translate(" + Math.round(hx) + "px," + Math.round(hy) + "px)";
+      hud.classList.toggle("off", p > .18 || hudV.z > 1 || hx > W - 230);
+
+      var amt = calm ? 0 : Math.min(.03, .0012 + vel * .05 + burst * .014 + searchLevel * (.003 + .003 * Math.sin(t * 6)));
+      if (amt < .0005) { renderer.setRenderTarget(null); renderer.render(scene, cam); }
+      else {
+        post.uniforms.uAmt.value = amt; post.uniforms.uTime.value = t % 10;
+        renderer.setRenderTarget(rt); renderer.render(scene, cam);
+        renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+      }
+    }
+    var looping = false;
+    function loop(ms){ frame(ms); if (!calm) requestAnimationFrame(loop); else looping = false; }
+    function redraw(){
+      if (calm) { requestAnimationFrame(frame); return; }
+      if (!looping) { looping = true; requestAnimationFrame(loop); }
+    }
+    addEventListener("scroll", function(){ if (calm) redraw(); }, { passive:true });
+
+    /* ---- small 3D snapshots (object in its ice crystal) for the cards ---- */
+    var thumbs = {}, thumbR = null, thumbScene = null;
+    function thumb(id){
+      if (thumbs[id] !== undefined) return thumbs[id];
+      try {
+        if (!thumbR) {
+          var c = document.createElement("canvas");
+          thumbR = new THREE.WebGLRenderer({ canvas:c, antialias:true, alpha:true, preserveDrawingBuffer:true });
+          thumbR.setSize(380, 380, false); thumbR.outputEncoding = THREE.sRGBEncoding; thumbR.toneMapping = THREE.ACESFilmicToneMapping;
+          thumbScene = new THREE.Scene(); thumbScene.environment = studioEnv(thumbR);
+          thumbScene.add(new THREE.HemisphereLight(0xffe2c4, 0x3a2c22, .8));
+          var k = new THREE.DirectionalLight(0xffc890, 1.4); k.position.set(-3, 5, 4); thumbScene.add(k);
+        }
+        var grp = new THREE.Group(), o = build(id); o.rotation.y -= .45; o.rotation.x += .15; o.scale.setScalar(.8);
+        grp.add(o); var cr = makeCrystal(id.length * 7); cr.scale.setScalar(.85); grp.add(cr);
+        var ring = new THREE.Mesh(new THREE.RingGeometry(2.15, 2.25, 96), new THREE.MeshBasicMaterial({ color:new THREE.Color(ACC[id] || ACC.all), side:THREE.DoubleSide, toneMapped:false }));
+        ring.rotation.x = -Math.PI/2 + .25; ring.position.y = -2.1; grp.add(ring);
+        thumbScene.add(grp);
+        var tc = new THREE.PerspectiveCamera(32, 1, .1, 100); tc.position.set(0, 1.2, 11); tc.lookAt(0, -.2, 0);
+        thumbR.render(thumbScene, tc);
+        thumbs[id] = thumbR.domElement.toDataURL("image/png");
+        thumbScene.remove(grp); dispose(grp);
+      } catch (e) { thumbs[id] = ""; }
+      return thumbs[id];
+    }
+
+    world = {
+      setShape:setShape,
+      setSearching:function(){ redraw(); },
+      redraw:redraw,
+      burst:function(){ burstAt = performance.now() / 1000; redraw(); },
+      thumb:thumb
+    };
+    resize(); setShape(currentCat); redraw();
+    setTimeout(ready, calm ? 0 : 1400);
+  });
+
+  /* ======================================================================
+     PARTICLE FOOTER: particles morph into each category's shape on hover
+     ====================================================================== */
+  (function(){
+    var cv = $("pfx"), ctx = cv.getContext("2d", { willReadFrequently:true }), parts = [], targets = [], mouse = { x:-999, y:-999 }, running = false, shape = "text";
+    var morphs = $("morphs");
+    CATS.forEach(function(c){
+      var b = document.createElement("button"); b.type = "button"; b.dataset.s = c.id;
+      b.textContent = c.label; b.setAttribute("aria-label", "Afficher " + c.label + " et chercher");
+      morphs.appendChild(b);
+    });
+    function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath(); }
+    var DRAW = {
+      text: function(w, h){ var fs = Math.min(h * .42, w / 7.2); ctx.font = "800 " + fs + "px Unbounded, 'Arial Black', sans-serif"; var tw = ctx.measureText("QUOI DE NEUF?").width; if (tw > w * .92) { fs *= w * .92 / tw; ctx.font = "800 " + fs + "px Unbounded, 'Arial Black', sans-serif"; } ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("QUOI DE NEUF?", w/2, h/2); },
+      all: function(w, h, s){ ctx.lineWidth = s*.1; ctx.beginPath(); ctx.arc(w/2 - s*.1, h/2 - s*.08, s*.28, 0, 7); ctx.stroke(); ctx.lineWidth = s*.12; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(w/2 + s*.12, h/2 + s*.14); ctx.lineTo(w/2 + s*.36, h/2 + s*.38); ctx.stroke(); },
+      gaming: function(w, h, s){ rr(w/2 - s*.55, h/2 - s*.22, s*1.1, s*.44, s*.2); ctx.fill(); ctx.beginPath(); ctx.arc(w/2 - s*.45, h/2 + s*.1, s*.24, 0, 7); ctx.arc(w/2 + s*.45, h/2 + s*.1, s*.24, 0, 7); ctx.fill(); },
+      food: function(w, h, s){ ctx.beginPath(); ctx.ellipse(w/2, h/2 - s*.08, s*.5, s*.32, 0, Math.PI, 0); ctx.fill(); rr(w/2 - s*.52, h/2 - s*.02, s*1.04, s*.1, s*.04); ctx.fill(); rr(w/2 - s*.5, h/2 + s*.12, s*1, s*.14, s*.06); ctx.fill(); rr(w/2 - s*.48, h/2 + s*.3, s*.96, s*.16, s*.08); ctx.fill(); },
+      store: function(w, h, s){ rr(w/2 - s*.38, h/2 - s*.18, s*.76, s*.6, s*.05); ctx.fill(); ctx.lineWidth = s*.07; ctx.beginPath(); ctx.arc(w/2, h/2 - s*.18, s*.18, Math.PI, 0); ctx.stroke(); },
+      tech: function(w, h, s){ rr(w/2 - s*.22, h/2 - s*.42, s*.44, s*.84, s*.07); ctx.fill(); ctx.globalCompositeOperation = "destination-out"; rr(w/2 - s*.17, h/2 - s*.34, s*.34, s*.64, s*.03); ctx.fill(); ctx.globalCompositeOperation = "source-over"; },
+      movies: function(w, h, s){ ctx.fillRect(w/2 - s*.5, h/2 - s*.12, s, s*.5); ctx.save(); ctx.translate(w/2 - s*.5, h/2 - s*.16); ctx.rotate(-.25); ctx.fillRect(0, -s*.16, s, s*.14); ctx.restore(); },
+      music: function(w, h, s){ ctx.beginPath(); ctx.ellipse(w/2 - s*.3, h/2 + s*.3, s*.15, s*.11, -.4, 0, 7); ctx.ellipse(w/2 + s*.25, h/2 + s*.2, s*.15, s*.11, -.4, 0, 7); ctx.fill(); ctx.fillRect(w/2 - s*.19, h/2 - s*.35, s*.06, s*.65); ctx.fillRect(w/2 + s*.36, h/2 - s*.45, s*.06, s*.65); ctx.beginPath(); ctx.moveTo(w/2 - s*.19, h/2 - s*.35); ctx.lineTo(w/2 + s*.42, h/2 - s*.45); ctx.lineTo(w/2 + s*.42, h/2 - s*.3); ctx.lineTo(w/2 - s*.19, h/2 - s*.2); ctx.fill(); },
+      cars: function(w, h, s){ var x = w/2, y = h/2 + s*.12; ctx.beginPath(); ctx.moveTo(x - s*.62, y + s*.06); ctx.lineTo(x - s*.6, y - s*.1); ctx.quadraticCurveTo(x - s*.5, y - s*.16, x - s*.3, y - s*.18);
+        ctx.quadraticCurveTo(x - s*.12, y - s*.4, x + s*.1, y - s*.38); ctx.quadraticCurveTo(x + s*.28, y - s*.34, x + s*.36, y - s*.18); ctx.quadraticCurveTo(x + s*.56, y - s*.15, x + s*.62, y - s*.06); ctx.lineTo(x + s*.62, y + s*.08); ctx.closePath(); ctx.fill();
+        ctx.globalCompositeOperation = "destination-out"; [-.36, .38].forEach(function(o){ ctx.beginPath(); ctx.arc(x + s*o, y + s*.08, s*.15, 0, 7); ctx.fill(); }); ctx.globalCompositeOperation = "source-over";
+        [-.36, .38].forEach(function(o){ ctx.beginPath(); ctx.arc(x + s*o, y + s*.08, s*.115, 0, 7); ctx.fill(); }); },
+      canada: function(w, h, s){ var half = [[0,1],[.13,.74],[.3,.82],[.24,.36],[.5,.6],[.56,.47],[.82,.52],[.72,.24],[.86,.18],[.5,-.08],[.56,-.22],[.06,-.15],[.04,-.55]]; var pts = half.concat(half.slice(1).reverse().map(function(p){ return [-p[0], p[1]]; }));
+        ctx.beginPath(); pts.forEach(function(p, i){ var X = w/2 + p[0]*s*.42, Y = h/2 + s*.05 - p[1]*s*.42; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.closePath(); ctx.fill(); },
+      sport: function(w, h, s){ ctx.lineWidth = s*.07; ctx.beginPath(); ctx.arc(w/2, h/2, s*.42, 0, 7); ctx.stroke(); ctx.beginPath(); for (var k = 0; k < 5; k++){ var a = -Math.PI/2 + k * 2*Math.PI/5; ctx.lineTo(w/2 + Math.cos(a)*s*.16, h/2 + Math.sin(a)*s*.16); } ctx.fill(); }
+    };
+    function sample(name){
+      var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = ctx.strokeStyle = "#000";
+      (DRAW[name] || DRAW.text)(w, h, Math.min(h * .95, w * .5));
+      var data = ctx.getImageData(0, 0, w, h).data, out = [], step = w < 600 ? 4 : 5;
+      for (var y = 0; y < h; y += step) for (var x = 0; x < w; x += step) if (data[(y*w + x)*4 + 3] > 128) out.push([x, y]);
+      ctx.clearRect(0, 0, w, h); return out;
+    }
+    function setup(){
+      cv.width = cv.clientWidth; cv.height = cv.clientHeight;
+      var n = Math.min(1800, Math.round(cv.width * 1.6));
+      while (parts.length < n) parts.push({ x:Math.random()*cv.width, y:Math.random()*cv.height, vx:0, vy:0 });
+      parts.length = n; morph(shape);
+    }
+    function morph(name){
+      shape = name; targets = sample(name); if (!targets.length) return;
+      parts.forEach(function(p, i){ var t = targets[i % targets.length]; p.tx = t[0] + (Math.random()-.5)*2; p.ty = t[1] + (Math.random()-.5)*2; });
+      if (calm) { parts.forEach(function(p){ p.x = p.tx; p.y = p.ty; }); draw(); } else start();
+    }
+    function draw(){
+      ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = (getComputedStyle(root).getPropertyValue("--ink") || "#f2e9dd").trim();
+      parts.forEach(function(p){ ctx.fillRect(p.x, p.y, 2, 2); });
+    }
+    function step(){
+      var moving = 0;
+      parts.forEach(function(p){
+        var dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx*dx + dy*dy;
+        if (d2 < 3600) { var f = (3600 - d2) / 3600 * 2.2; p.vx += dx / Math.sqrt(d2 + 1) * f; p.vy += dy / Math.sqrt(d2 + 1) * f; }
+        p.vx = (p.vx + (p.tx - p.x) * .035) * .84; p.vy = (p.vy + (p.ty - p.y) * .035) * .84;
+        p.x += p.vx; p.y += p.vy; if (Math.abs(p.vx) + Math.abs(p.vy) > .05) moving++;
+      });
+      draw();
+      if (moving > 3 || mouse.x > -999) requestAnimationFrame(step); else running = false;
+    }
+    function start(){ if (!running && !calm) { running = true; requestAnimationFrame(step); } }
+    cv.addEventListener("pointermove", function(e){ var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; start(); });
+    cv.addEventListener("pointerleave", function(){ mouse.x = mouse.y = -999; start(); });
+    morphs.addEventListener("pointerover", function(e){ var b = e.target.closest("button"); if (b) morph(b.dataset.s); });
+    morphs.addEventListener("focusin", function(e){ var b = e.target.closest("button"); if (b) morph(b.dataset.s); });
+    morphs.addEventListener("pointerleave", function(){ morph("text"); });
+    morphs.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if (!b) return;
+      useCategory(b.dataset.s);
+      window.scrollTo({ top:0, behavior: calm ? "auto" : "smooth" }); q.focus({ preventScroll:true });
+    });
+    var rt; addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(setup, 200); });
+    pfx = { calmChanged:function(){ if (parts.length) morph(shape); } };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup); else setup();
+  })();
+})();
+</script>
+
+<script defer>
+/* Simon's G35 on the search bar: his real car (cut out of his photo), shown in live 3D.
+   It drives in, idles, follows the pointer, and reacts to searches (lights, rev, light sweep). */
+function simonCarInit(){
+  "use strict";
+  var cv = document.getElementById("carcv"), bar = document.querySelector(".bar"), rc = bar && bar.querySelector(".barrefl"), rx = rc && rc.getContext("2d");
+  if (!cv || !bar || !window.THREE) return;
+  var root = document.documentElement;
+  var R; try { R = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, premultipliedAlpha:false }); } catch (e) { return; }
+  R.setPixelRatio(Math.min(devicePixelRatio, 2));
+  var FOV = 24, TAN = Math.tan(FOV / 2 * Math.PI / 180);
+  var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 2, .1, 60);
+
+  // Simon's car, from his own photo (front three-quarter view), cut out and cleaned: 2106 x 917 px.
+  // Measured in the picture (px): where the tyres touch the ground, the wheels, the lights.
+  var PW = 2106, PH = 917;
+  var FRONT = [1080, 859], REAR = [180, 714];                      // tyre contact points
+  var SLOPE = (FRONT[1] - REAR[1]) / (FRONT[0] - REAR[0]);          // the ground line in the picture (perspective)
+  var WHEELS = [[1047, 645, 120, 168], [157, 546, 70, 118]];        // hub x, y, ellipse half-width, half-height
+  var CW = 3.6, SC = CW / PW, CH = PH * SC;
+  var uni = { uMap:{value:null}, uSweep:{value:-1}, uHead:{value:0}, uFade:{value:0}, uSpin:{value:0} };
+  var common = [
+    "uniform sampler2D uMap; uniform float uSweep, uHead, uFade, uSpin; varying vec2 vUv;",
+    "const vec2 S = vec2(" + PW + ".," + PH + ".);",
+    // turn a wheel: rotate the picture inside the wheel's ellipse (soft at the rim of the ellipse)
+    "vec2 spin(vec2 q, vec4 w){ vec2 n = (q - w.xy) / w.zw; float r = length(n); float k = 1. - smoothstep(.9, 1., r);",
+    "  float a = -uSpin * k, s = sin(a), c = cos(a); return w.xy + vec2(c * n.x - s * n.y, s * n.x + c * n.y) * w.zw; }",
+    "vec4 carAt(vec2 q){",
+    "  q = spin(q, vec4(" + WHEELS[0] + ")); q = spin(q, vec4(" + WHEELS[1] + "));",
+    "  return texture2D(uMap, vec2(q.x / S.x, 1. - q.y / S.y)); }",
+    "vec3 lights(vec2 q, vec3 rgb){",
+    "  float h = exp(-length((q - vec2(1309., 413.)) / vec2(60., 34.)) * 2.2) + exp(-length((q - vec2(1979., 379.)) / vec2(40., 34.)) * 2.4);",
+    "  float t = exp(-length((q - vec2(41., 299.)) / vec2(18., 30.)) * 2.4);",
+    "  return rgb + vec3(1.,.95,.86) * h * uHead * 1.3 + vec3(1.,.12,.16) * t * uHead; }"].join("\n");
+  var carMat = new THREE.ShaderMaterial({
+    uniforms: uni, transparent:true, depthWrite:false,
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: common + [
+      "void main(){ vec2 q = vec2(vUv.x, 1. - vUv.y) * S; vec4 c = carAt(q); if (c.a < .004) discard;",
+      "  float lum = dot(c.rgb, vec3(.3,.59,.11));",
+      "  float band = exp(-pow((vUv.x - vUv.y * .3 - uSweep) * 8., 2.));",          // a soft studio light glides over the paint
+      "  c.rgb += vec3(1.,.9,.76) * band * smoothstep(.05,.4,lum) * .6;",
+      "  gl_FragColor = vec4(lights(q, c.rgb), c.a * uFade); }"].join("\n")
+  });
+  // Its own reflection in the glossy bar: mirrored across the car's ground line (so every point reflects
+  // from right under itself, like a real mirror floor), fading with distance.
+  var RH = CH * .55;
+  var reflMat = new THREE.ShaderMaterial({
+    uniforms: uni, transparent:true, depthWrite:false,
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: common + [
+      "void main(){",
+      "  float x = vUv.x * S.x, y = " + FRONT[1] + ". + (1. - vUv.y) * " + (RH / SC).toFixed(2) + ";",
+      "  float g = " + REAR[1] + ". + " + SLOPE.toFixed(5) + " * (x - " + REAR[0] + ".);",
+      "  float d = y - g; if (d < 0.) discard;",
+      "  vec4 c = carAt(vec2(x, g - d)); if (c.a < .004) discard;",
+      "  float f = 1. - smoothstep(0., 300., d);",
+      "  gl_FragColor = vec4(lights(vec2(x, g - d), c.rgb) * .8, c.a * uFade * .5 * f * f); }"].join("\n")
+  });
+  // the car group's origin is the front tyre's contact point, which stands on the bar's top edge
+  var car = new THREE.Group(); scene.add(car);
+  var body = new THREE.Group(); car.add(body);
+  var paint = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), carMat);
+  paint.position.set((PW / 2 - FRONT[0]) * SC, (FRONT[1] - PH / 2) * SC, 0); body.add(paint);
+  var refl = new THREE.Mesh(new THREE.PlaneGeometry(CW, RH), reflMat);
+  refl.position.set((PW / 2 - FRONT[0]) * SC, -RH / 2, 0); refl.renderOrder = -1; car.add(refl);
+  var CENTER_X = (PW / 2 - FRONT[0]) * SC;                          // to centre the car on the bar
+  function local(px, py){ return new THREE.Vector3((px - FRONT[0]) * SC, (FRONT[1] - py) * SC, 0); }
+
+  // light flares when it flashes
+  function flareTex(rgb){ var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d");
+    var g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(" + rgb + ",1)"); g.addColorStop(.25, "rgba(" + rgb + ",.42)"); g.addColorStop(1, "rgba(" + rgb + ",0)");
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128); x.globalCompositeOperation = "lighter"; x.fillStyle = "rgba(" + rgb + ",.4)"; x.fillRect(0, 62, 128, 4); return new THREE.CanvasTexture(c); }
+  var flares = [[1309, 413, .8, "255,242,220"], [1979, 379, .62, "255,242,220"], [41, 299, .36, "255,50,60"]].map(function(f){
+    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map:flareTex(f[3]), transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthTest:false }));
+    s.position.copy(local(f[0], f[1])); s.position.z = .05; s.scale.setScalar(f[2]); s.renderOrder = 5; body.add(s); return s; });
+
+  // tyre smoke: billows from behind the rear tyre, trails back and rises
+  var smokeTex = (function(){ var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d");
+    for (var i = 0; i < 9; i++){ var px = 64 + (Math.random() - .5) * 46, py = 64 + (Math.random() - .5) * 46, r = 22 + Math.random() * 20;
+      var g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, "rgba(128,120,112,.62)"); g.addColorStop(1, "rgba(128,120,112,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+    var m = x.createRadialGradient(64, 64, 30, 64, 64, 64); x.globalCompositeOperation = "destination-in"; m.addColorStop(0, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = m; x.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c); })();
+  var puffs = [], tmp = new THREE.Vector3(), REAR_L = local(REAR[0], REAR[1]);
+  for (var i = 0; i < 300; i++){ var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:smokeTex, transparent:true, opacity:0, depthWrite:false, depthTest:false }));
+    sp.visible = false; sp.renderOrder = 4; scene.add(sp); puffs.push({ s:sp, life:0 }); }
+  function puff(power, from){
+    from = from || REAR_L;
+    for (var i = 0; i < puffs.length; i++){ var p = puffs[i]; if (p.life > 0) continue;
+      tmp.set(from.x - (.05 + Math.random() * .45), from.y + .02 + Math.random() * .1, .05 + Math.random() * .25); car.localToWorld(tmp);
+      p.s.position.copy(tmp); p.max = p.life = 1.4 + Math.random() * 1.4;
+      p.vx = -(.05 + Math.random() * .45) * power; p.vy = .06 + Math.random() * .2; p.vz = (Math.random() - .3) * .3;
+      p.size = .4 + Math.random() * .5; p.peak = (.22 + Math.random() * .16) * Math.min(1, power + .3); p.rot = (Math.random() - .5) * 1.2;
+      p.s.material.rotation = Math.random() * 6.28; p.s.visible = true; return; } }
+  function smoke(dt){ var any = false;
+    for (var i = 0; i < puffs.length; i++){ var p = puffs[i]; if (p.life <= 0) continue; any = true;
+      p.life -= dt; if (p.life <= 0){ p.s.visible = false; continue; } var a = 1 - p.life / p.max;
+      p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt; p.vx *= Math.pow(.6, dt); p.vy *= Math.pow(.8, dt);
+      p.s.material.rotation += p.rot * dt; p.s.scale.setScalar(p.size * (1 + a * 4.2)); p.s.material.opacity = p.peak * Math.min(1, a * 7) * Math.pow(1 - a, 1.4); }
+    return any; }
+
+  // skid marks: dark rubber the tyres leave on the bar while the car slides; they fade away
+  var FRONT_L = local(FRONT[0], FRONT[1]);
+  var skidTex = (function(){ var c = document.createElement("canvas"); c.width = 64; c.height = 16; var x = c.getContext("2d");
+    var g = x.createRadialGradient(32, 8, 0, 32, 8, 30); g.addColorStop(0, "rgba(22,18,16,.95)"); g.addColorStop(1, "rgba(22,18,16,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 16); return new THREE.CanvasTexture(c); })();
+  var skids = [], skidI = 0;
+  for (var j = 0; j < 260; j++){ var ks = new THREE.Sprite(new THREE.SpriteMaterial({ map:skidTex, transparent:true, opacity:0, depthWrite:false, depthTest:false }));
+    ks.visible = false; ks.renderOrder = 1; scene.add(ks); skids.push({ s:ks, life:0 }); }
+  function skid(lp, power){ var k = skids[skidI++ % skids.length]; tmp.copy(lp); car.localToWorld(tmp);
+    k.s.position.copy(tmp); k.s.scale.set(.34, .05, 1); k.max = k.life = 5.5; k.peak = .5 * power; k.s.visible = true; }
+  function skidsFade(dt){ var any = false;
+    for (var i = 0; i < skids.length; i++){ var k = skids[i]; if (k.life <= 0) continue; any = true; k.life -= dt;
+      if (k.life <= 0){ k.s.visible = false; continue; } k.s.material.opacity = k.peak * Math.min(1, k.life / 2.5); }
+    return any; }
+  // motion blur: faint copies of the car trailing behind it while it's fast
+  var ghostMats = [];
+  [1, 2, 3, 4].forEach(function(i){ var m = new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false });
+    var g = new THREE.Mesh(paint.geometry, m); g.position.copy(paint.position); g.renderOrder = -2; body.add(g); ghostMats.push({ m:m, g:g, i:i }); });
+
+  new THREE.TextureLoader().load("simon/car34.webp", function(t){
+    t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    uni.uMap.value = t; ghostMats.forEach(function(o){ o.m.map = t; o.m.needsUpdate = true; }); start(); });
+
+  // Camera: level, like the photo. The ground line (front tyre) is locked to the top edge of the search bar,
+  // measured in pixels whenever the layout changes, so the car always stands exactly on it.
+  var W = 0, H = 0, groundPx = -1, barX = -1;
+  function size(){
+    var r = cv.getBoundingClientRect(), b = bar.getBoundingClientRect(), g = b.top - r.top + 2;
+    if (r.width === W && r.height === H && g === groundPx && b.left - r.left === barX) return; barX = b.left - r.left;
+    W = r.width; H = r.height; groundPx = g; R.setSize(W, H, false); cam.aspect = W / H;
+    var D = CW / (.88 * 2 * TAN * cam.aspect) * (W / b.width);  // the parked car is 88% as wide as the bar
+    var ndc = 1 - 2 * g / H;
+    var cx = ((b.left + b.width / 2) - (r.left + W / 2)) / W * 2 * D * TAN * cam.aspect;
+    cam.position.set(-cx, -ndc * D * TAN, D); cam.lookAt(-cx, cam.position.y, 0); cam.updateProjectionMatrix(); camBase.copy(cam.position); START_X = Math.max(4, D * TAN * cam.aspect * 2 + .2); }
+  var camBase = new THREE.Vector3(), START_X = 10;
+  // copy what lies over the bar onto the bar's own layer (under the text): the reflection on the glossy bar
+  function mirrorOnBar(){
+    if (!rx) return; var r = cv.getBoundingClientRect(), b = bar.getBoundingClientRect(), dpr = cv.width / r.width;
+    var w = Math.round(b.width * dpr), h = Math.round(b.height * dpr);
+    if (rc.width !== w || rc.height !== h){ rc.width = w; rc.height = h; }
+    rx.clearRect(0, 0, w, h);
+    var sx = (b.left - r.left) * dpr, sy = (b.top - r.top) * dpr, sh = Math.min(h, cv.height - sy);
+    if (sh > 0) rx.drawImage(cv, sx, sy, w, sh, 0, 0, w, sh); }
+  var px = 0, tx = 0;
+  addEventListener("pointermove", function(e){ tx = e.clientX / innerWidth * 2 - 1; });
+
+  var last = 0, clock = 0, searching = false, rev = 0, flashes = [], nextSweep = 4.2, sweepT = -10, running = false;
+  var spin = 0, puffAcc = 0, TURNS = 9;
+  function calm(){ return root.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function flash(at){ flashes.push(at, at + .4); }
+  window.simonCar = {
+    searching: function(v){ searching = v; if (v){ rev = 1; flash(clock); sweepT = clock; } wake(); },
+    found: function(){ flash(clock + .1); flash(clock + .55); wake(); }
+  };
+  function head(t){ var a = searching ? .85 : 0;
+    for (var i = 0; i < flashes.length; i++){ var d = t - flashes[i]; if (d >= 0 && d < .3) a = Math.max(a, Math.sin(d / .3 * Math.PI)); } return a; }
+  function start(){ last = performance.now(); if (calm()) { flash(.6); flash(1.05); } running = true; requestAnimationFrame(frame); }
+  function wake(){ if (!running && uni.uMap.value){ running = true; last = performance.now(); requestAnimationFrame(frame); } }
+
+  // THE DRIFT (seconds), driven by springs so it moves like a real car:
+  // 0-1.5  it comes in from the left, from a little further back, sideways at about 20 degrees,
+  //        rear tyre spinning, smoke pouring off both tyres, rubber marks left on the bar;
+  // 1.5    Simon catches it: the counter-steer snaps the car straight, it overshoots once,
+  //        rocks on its springs, the screen gives a small thump and the lights flash;
+  // after  it idles: slight engine shake, follows the pointer, a light sweep now and then.
+  // Calm mode (reduced motion): simply parked.
+  var DRIFT = 2.5, SLIDE = 1.6;
+  var yaw = -.5, yawV = 0, roll = .035, rollV = 0, prevX = null, shake = 0, landed = false;
+  function spring(x, v, target, k, zeta, dt){ var n = Math.max(1, Math.ceil(dt / .004)), h = dt / n, c = 2 * zeta * Math.sqrt(k);
+    for (var i = 0; i < n; i++){ v += (k * (target - x) - c * v) * h; x += v * h; } return [x, v]; }
+  function frame(now){
+    size();
+    var dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; var t = clock, quiet = calm();
+    var k = quiet ? 1 : Math.min(1, t / DRIFT), ease = 1 - Math.pow(1 - k, 2.3);
+    // path: sweeps in on a gentle arc (further back at first, then right up to the bar)
+    car.position.x = CENTER_X - (1 - ease) * START_X;
+    car.position.z = quiet ? 0 : -2.6 * Math.pow(1 - ease, 1.6);
+    var vx = prevX === null || dt <= 0 ? 0 : (car.position.x - prevX) / dt; prevX = car.position.x;
+    var sliding = !quiet && t < SLIDE, slip = sliding ? 1 : 0;
+    // drift angle and body roll on springs: held sideways while sliding, then the snap and the overshoot
+    if (quiet){ yaw = yawV = roll = rollV = 0; }
+    else {
+      var r1 = spring(yaw, yawV, sliding ? -.5 : 0, 30, .3, dt); yaw = r1[0]; yawV = r1[1];
+      var r2 = spring(roll, rollV, sliding ? .035 : 0, 70, .28, dt); roll = r2[0]; rollV = r2[1];
+      if (!landed && t >= SLIDE){ landed = true; rollV -= .55; shake = 1; flash(t + .05); flash(t + .4); for (var b2 = 0; b2 < 26; b2++){ puff(1.4); if (b2 % 2) puff(.9, FRONT_L); } }
+    }
+    var idle = Math.min(1, Math.max(0, t - DRIFT - .6) / 1.5);
+    car.rotation.y = yaw + (quiet ? 0 : (px * .05 + Math.sin(t * .33) * .02) * idle);
+    // wheels: rolling + wheelspin during the drift, always coming to rest on whole turns,
+    // so the parked wheels are exactly the ones in his photo
+    var base = quiet ? 0 : TURNS * 2 * Math.PI * (1 - Math.pow(1 - Math.min(1, t / (DRIFT + .2)), 2.4));
+    if (searching) spin += dt * 9; else if (spin > 0){ var goal = Math.ceil(spin / (2 * Math.PI) - 1e-6) * 2 * Math.PI; spin = Math.min(goal, spin + Math.max(.4, (goal - spin) * 2.5) * dt); if (goal - spin < 1e-3) spin = 0; }
+    uni.uSpin.value = base + spin;
+    // smoke from both tyres while sliding (most from the spinning rear one), a little while searching
+    if (!quiet){
+      var drift = Math.min(1, Math.abs(yaw) / .5);
+      puffAcc += dt * (sliding ? 70 + 40 * drift : (Math.abs(yaw) > .05 ? 40 * drift : searching ? 3.5 : 0));
+      while (puffAcc >= 1){ puffAcc -= 1; puff(sliding ? .7 + drift * .6 : .15); if (sliding && Math.random() < .35) puff(.5, FRONT_L); }
+      if (Math.abs(vx) > .4 && (sliding || Math.abs(yaw) > .06)){ skid(REAR_L, .5 + .5 * drift); skid(FRONT_L, .35 + .3 * drift); }
+    }
+    var smoking = smoke(dt), marks = skidsFade(dt);
+    // motion blur trail
+    var blur = quiet ? 0 : Math.min(1, Math.abs(vx) / 9);
+    ghostMats.forEach(function(o){ o.g.position.x = paint.position.x - vx * .012 * o.i; o.m.opacity = blur * .34 / o.i; o.g.visible = blur > .01; });
+    // the body: lean while sliding, the dip when it stops, a light engine shake at idle
+    body.rotation.z = roll;
+    rev = Math.max(searching ? .35 : 0, rev - dt * .8);
+    body.position.y = quiet ? 0 : (.0015 + rev * .008) * Math.sin(t * (60 + rev * 40));
+    uni.uFade.value = Math.min(1, t / .2);
+    px += (tx - px) * .05;
+    // the thump: a short, damped camera shake when the car catches
+    shake = Math.max(0, shake - dt * 3.2);
+    cam.position.copy(camBase);
+    if (shake > 0){ cam.position.y += Math.sin(t * 62) * .028 * shake * shake; cam.position.x += Math.sin(t * 47) * .014 * shake * shake; }
+    if (!quiet && t > nextSweep){ sweepT = t; nextSweep = t + (searching ? 1.4 : 7 + Math.random() * 5); }
+    uni.uSweep.value = -.3 + (t - sweepT) / (searching ? 1.1 : 2.4) * 1.7;
+    var h = head(t); uni.uHead.value = h; flares.forEach(function(f){ f.material.opacity = h; });
+    R.render(scene, cam); mirrorOnBar();
+    var busy = !quiet || searching || h > 0 || t - sweepT < 3 || k < 1 || smoking || marks;
+    if (busy) requestAnimationFrame(frame); else running = false;
+  }
+  new MutationObserver(wake).observe(root, { attributes:true, attributeFilter:["class"] });
+  addEventListener("resize", function(){ size(); wake(); });
+  (function(){ var on = false; function chk(){ var v = scrollY > innerHeight * .55; if (v !== on) { on = v; document.documentElement.classList.toggle("scrolled", v); } } addEventListener("scroll", chk, { passive:true }); chk(); })();
+}
+if (document.readyState === "complete") simonCarInit(); else window.addEventListener("load", simonCarInit);
+</script>
+</body>
+</html>
